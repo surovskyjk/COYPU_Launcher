@@ -13,7 +13,9 @@ You will get an answer as soon as possible; fixes are released as a new launcher
 - **Verified downloads.** Packages come only from the GitHub Releases of the COYPU repositories over HTTPS
   (redirects are followed only to GitHub's own hosts). Each package's SHA-256 is compared with the digest
   GitHub publishes for the release asset, or with a `SHA256SUMS` file in the release; a mismatch is never
-  installed. Packages without any published checksum are installed only after an explicit warning.
+  installed. A package without any published checksum is not downloaded at all. Only a package file you
+  downloaded yourself (**Install from a downloaded file…**) can be installed without a published checksum, and
+  only after you explicitly confirm it; the tool card then marks it as installed without a published checksum.
 - **Safe unpacking.** ZIP entries with absolute paths, `..`, drive letters or symbolic links are rejected;
   size and entry-count limits stop archive bombs. Packages are unpacked into a staging folder and moved
   into place only when complete.
