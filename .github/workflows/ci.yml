@@ -76,3 +76,5 @@ jobs:
       - name: Tests
         working-directory: src-tauri
         run: cargo test --locked
+      - name: Installer (debug build, not published)
+        run: npx tauri build --debug --bundles nsis

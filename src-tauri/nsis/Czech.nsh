@@ -1,4 +1,4 @@
-﻿; Czech strings of the Tauri NSIS installer (Tauri ships none). Keys follow its English.nsh.
+; Czech strings of the Tauri NSIS installer (Tauri ships none). Keys follow its English.nsh.
 ; ${PRODUCTNAME} is used instead of {{product_name}} so the text is right whether or not the file is templated.
 LangString addOrReinstall ${LANG_CZECH} "Přidat nebo přeinstalovat součásti"
 LangString alreadyInstalled ${LANG_CZECH} "Již nainstalováno"
