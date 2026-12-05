@@ -1,0 +1,80 @@
+# 3 Files
+
+[Contents](index.md) · Previous: [Home and tools](02-home-and-tools.md) · Next: [Guides and Academy](04-guides-and-academy.md)
+
+The **Files** screen shows what is inside the files the COYPU tools exchange, without starting the tools, and
+passes a file on to the next tool.
+
+![A LandXML alignment in the Files screen](../img/en/05-files-landxml.png)
+
+## Choose a file
+
+There are three ways to open a file:
+
+- drag it from Windows Explorer and drop it anywhere on the **Files** screen (**Drop a file to preview
+  it**);
+- click **Open a file…** and choose it;
+- pick it from **Workspace files**, the list of files in your workspace.
+
+**Workspace files** lists the files in the workspace and its subfolders, newest first. The chips above the
+list filter it by type (**All**, **COYPU project**, **CSV table**, **LandXML alignment** and so on); each
+chip shows how many files of that type there are. **Rescan** reads the workspace again, for example after a
+tool has saved a new file.
+
+The launcher only reads the files. It never changes them.
+
+## What the preview shows
+
+| File | Preview |
+|---|---|
+| LandXML alignment (`.xml`) | Program that wrote it, coordinate system; for every alignment its length, start chainage, number of straights, transition curves and circular curves, the smallest radius, the **plan view** and the **vertical profile** |
+| COYPU project (`.coypu`) | COYPU version, format version, when it was saved, the project properties (title, date, standard, coordinate system…), whether it contains the COYPU Karto dataset, and the line with its length, stops and a schematic map |
+| COYPU Feeder project (`.coypuf`) | Project name, Feeder version, format version, working coordinate system, the step it was saved at, the OSM reference line with the tangent polygon |
+| CSV table (for example COYPU Feeder's stations) | The first rows as a table and the number of rows |
+| JSON, text | A summary and the beginning of the text |
+| Image (PNG, JPEG, WebP) | The image; SVG files are shown as text |
+| Other types (PDF, DXF, Excel, Word…) | Name, size, date; open them in their own program |
+
+At the bottom of every preview, the file's name unfolds to its size, date and full path.
+
+### LandXML alignment
+
+![Plan view and vertical profile of an alignment](../img/en/06-files-landxml-profile.png)
+
+The **plan view** draws straights in white, transition curves in green and circular curves in yellow; the
+blue dot marks the start of the alignment, the orange dot its end. Transition curves are drawn schematically through their
+PI — the plan view is for orientation, not for measurement. The **vertical profile** shows the PVI polygon of
+the alignment's profile, with the lowest and the highest elevation.
+
+### COYPU project
+
+![A COYPU project](../img/en/07-files-coypu.png)
+
+A COYPU project saved in format 2 carries a dataset for COYPU Karto. The preview says
+**Contains the COYPU Karto dataset**, or tells you to open the project in COYPU and save it again after a
+calculation.
+
+![The line of a COYPU project](../img/en/08-files-coypu-map.png)
+
+The map of the line is schematic (WGS 84, no basemap) and shows the stops; **Stops** unfolds their list with
+their kilometres.
+
+## Pass a file on
+
+The buttons above the preview depend on the type of the file.
+
+| Button | What it does |
+|---|---|
+| **Add to COYPU Karto** (`.coypu`) | Copies the project into COYPU Karto's data folder (by default `Karto\Data\CZ` in the workspace). A file of the same name there is replaced. Start COYPU Karto, or reload its data, to see the line on the map. |
+| **Open in COYPU Builder** (LandXML, `.coypu`, `.coypub`) | Starts COYPU Builder from its source checkout with this file. Available once the checkout is set (see [Home and tools](02-home-and-tools.md#coypu-builder-from-a-source-checkout)). |
+| **Show in folder** | Opens the folder in Windows Explorer with the file selected. |
+| **Open with the default app** | Opens the file in the program Windows uses for its type. |
+
+For your safety, **Open with the default app** is offered only for documents and data — PDF, images, CSV,
+text, Markdown, HTML, JSON, GeoJSON, XML, LandXML, Excel, Word and DXF. The launcher never opens programs,
+scripts or shortcuts this way.
+
+## Limits
+
+Large files are read only as far as a preview needs: LandXML up to 512 MB, images up to 20 MB, the first
+256 kB of a text file. Plots are thinned to 20 000 points; the shape stays the same.

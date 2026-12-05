@@ -1,0 +1,191 @@
+//! Starting tools and handing folders, files and web pages to the operating system.
+
+use crate::catalog::Tool;
+use crate::error::{AppError, AppResult};
+use crate::install::launch_target;
+use crate::settings::{expand, Paths};
+use std::path::Path;
+use std::process::{Child, Command};
+
+pub fn start(tool: &Tool, install_dir: &Path, paths: &Paths) -> AppResult<Child> {
+    let spec = tool.launch.as_ref().ok_or_else(|| AppError::new("not_installable", tool.id.clone()))?;
+    let target = launch_target(tool, install_dir).ok_or_else(|| AppError::new("program_missing", spec.search.clone()))?;
+    let workdir = target.parent().unwrap_or(install_dir).to_path_buf();
+    let is_script = target.extension().is_some_and(|e| e.eq_ignore_ascii_case("cmd") || e.eq_ignore_ascii_case("bat"));
+    let args: Vec<String> = spec.args.iter().map(|a| expand(a, paths)).collect();
+    for a in &args {
+        if a.contains('"') {
+            return Err(AppError::new("launch_failed", "argument contains a quote"));
+        }
+    }
+
+    let mut cmd = if is_script { script_command(&target, &args)? } else {
+        let mut c = Command::new(&target);
+        c.args(&args);
+        c
+    };
+    cmd.current_dir(&workdir);
+    for (k, v) in &spec.env {
+        cmd.env(k, expand(v, paths));
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NEW_CONSOLE: u32 = 0x0000_0010;
+        const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
+        let mut flags = CREATE_NEW_PROCESS_GROUP;
+        if spec.console {
+            flags |= CREATE_NEW_CONSOLE;
+        }
+        cmd.creation_flags(flags);
+    }
+    cmd.spawn().map_err(|e| AppError::new("launch_failed", e.to_string()))
+}
+
+/// Start a tool from the user's source checkout, optionally opening `file`.
+pub fn start_dev(tool: &Tool, checkout: &Path, file: Option<&Path>) -> AppResult<Child> {
+    let spec = tool.dev_launch.as_ref().ok_or_else(|| AppError::new("not_installable", tool.id.clone()))?;
+    if !checkout.join(&spec.marker).is_file() {
+        return Err(AppError::new("no_checkout", checkout.display().to_string()));
+    }
+    let dir = checkout.join(&spec.dir);
+    let program = std::fs::read_dir(&dir)
+        .ok()
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| {
+            let n = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            p.is_file() && n.starts_with(&spec.prefix) && n.ends_with(&spec.suffix)
+        })
+        .max()
+        .ok_or_else(|| AppError::new("program_missing", format!("{}/{}*{}", spec.dir, spec.prefix, spec.suffix)))?;
+    let mut cmd = Command::new(&program);
+    cmd.current_dir(checkout).args(&spec.args);
+    if let Some(f) = file {
+        if !f.is_file() {
+            return Err(AppError::new("not_a_file", f.display().to_string()));
+        }
+        let fs = f.display().to_string();
+        cmd.args(spec.file_args.iter().map(|a| a.replace("{file}", &fs)));
+    }
+    cmd.spawn().map_err(|e| AppError::new("launch_failed", e.to_string()))
+}
+
+#[cfg(windows)]
+fn script_command(target: &Path, args: &[String]) -> AppResult<Command> {
+    use std::os::windows::process::CommandExt;
+    let path = target.display().to_string();
+    // cmd.exe expands %VAR% even inside quotes; refuse such paths instead of guessing
+    if path.contains(['"', '%']) || args.iter().any(|a| a.contains('%')) {
+        return Err(AppError::new("launch_failed", "the installation path contains a character cmd.exe cannot start"));
+    }
+    let quoted_args: String = args.iter().map(|a| format!(" \"{a}\"")).collect();
+    let mut c = Command::new("cmd.exe");
+    // cmd /C strips the outer pair of quotes: ""C:\path with spaces\Karto.cmd" "arg""
+    c.raw_arg(format!("/D /C \"\"{path}\"{quoted_args}\""));
+    Ok(c)
+}
+
+#[cfg(not(windows))]
+fn script_command(target: &Path, args: &[String]) -> AppResult<Command> {
+    // Development builds on Linux/macOS: run the tool's POSIX launcher next to the .cmd if there is one
+    let sh = target.with_file_name("karto.sh");
+    if !sh.is_file() {
+        return Err(AppError::new("launch_failed", "this tool can only be started on Windows"));
+    }
+    let mut c = Command::new("sh");
+    c.arg(sh).args(args);
+    Ok(c)
+}
+
+pub fn open_folder(dir: &Path) -> AppResult<()> {
+    #[cfg(windows)]
+    {
+        Command::new("explorer.exe").arg(dir).spawn().map(|_| ()).map_err(AppError::from)
+    }
+    #[cfg(not(windows))]
+    {
+        open::that_detached(dir).map_err(AppError::from)
+    }
+}
+
+pub fn reveal(file: &Path) -> AppResult<()> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        let path = file.display().to_string();
+        if path.contains('"') {
+            return Err(AppError::new("not_a_file", path));
+        }
+        Command::new("explorer.exe").raw_arg(format!("/select,\"{path}\"")).spawn().map(|_| ()).map_err(AppError::from)
+    }
+    #[cfg(not(windows))]
+    {
+        open_folder(file.parent().unwrap_or(file))
+    }
+}
+
+/// Web pages the launcher opens in the user's browser: the COYPU repositories and a short list of
+/// reference sites used by the Academy. Everything else is refused.
+const ALLOWED_HOSTS: &[&str] = &[
+    "www.openstreetmap.org",
+    "wiki.openstreetmap.org",
+    "osmfoundation.org",
+    "www.openrailwaymap.org",
+    "openrailwaymap.org",
+    "spravazeleznic.cz",
+    "www.spravazeleznic.cz",
+    "provoz.spravazeleznic.cz",
+    "www.era.europa.eu",
+    "eur-lex.europa.eu",
+    "transport.ec.europa.eu",
+    "cuzk.gov.cz",
+    "www.cuzk.gov.cz",
+    "geoportal.cuzk.gov.cz",
+    "www.landxml.org",
+    "opendatacommons.org",
+    "creativecommons.org",
+    "www.naturalearthdata.com",
+    "epsg.io",
+    "uoou.gov.cz",
+    "www.uoou.gov.cz",
+    "www.mdcr.cz",
+    "nodejs.org",
+    "developer.microsoft.com",
+    "tauri.app",
+];
+
+pub fn url_allowed(url: &str) -> bool {
+    let Some(rest) = url.strip_prefix("https://") else { return false };
+    if url.len() > 2048 || url.chars().any(|c| c.is_whitespace() || c.is_control() || c == '\\' || c == '@') {
+        return false;
+    }
+    let (host, path) = match rest.find(['/', '?', '#']) {
+        Some(i) => (&rest[..i], &rest[i..]),
+        None => (rest, ""),
+    };
+    if host == "github.com" {
+        return path.starts_with("/surovskyjk/");
+    }
+    ALLOWED_HOSTS.contains(&host)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn url_allowlist() {
+        assert!(url_allowed("https://github.com/surovskyjk/COYPU/releases"));
+        assert!(url_allowed("https://www.openstreetmap.org/copyright"));
+        assert!(!url_allowed("http://www.openstreetmap.org/"));
+        assert!(!url_allowed("https://github.com/someone-else/repo"));
+        assert!(!url_allowed("https://github.com.evil.example/surovskyjk/"));
+        assert!(!url_allowed("https://www.openstreetmap.org@evil.example/"));
+        assert!(!url_allowed("https://evil.example/?https://www.openstreetmap.org"));
+        assert!(!url_allowed("file:///C:/Windows/System32/calc.exe"));
+        assert!(!url_allowed("https://www.openstreetmap.org:8443/"));
+    }
+}

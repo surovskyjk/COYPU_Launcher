@@ -1,0 +1,96 @@
+# 6 Nastavení a soukromí
+
+[Obsah](index.md) · Předchozí: [Data a složky](05-data-and-folders.md) · Další: [Řešení potíží](07-troubleshooting.md)
+
+## Nastavení
+
+![Obrazovka Nastavení](../img/cs/17-settings.png)
+
+Každá změna se uloží okamžitě.
+
+**Jazyk** — Čeština, English nebo Deutsch. Totéž jako přepínač **CS / EN / DE** v postranním panelu. Příručky
+nástrojů existují česky a anglicky; při němčině launcher otevírá anglické příručky.
+
+**Aktualizace**
+
+- **Při spuštění launcheru kontrolovat nová vydání** — ve výchozím stavu vypnuto. Je-li zapnuto, launcher se
+  při každém spuštění zeptá GitHubu na nejnovější vydání. Je-li vypnuto, ptá se jen po kliknutí na
+  **Zkontrolovat aktualizace**.
+- **Ponechat předchozí verzi každého nástroje pro návrat** — ve výchozím stavu zapnuto. Po aktualizaci zůstane
+  verze, ze které jste aktualizovali, nainstalovaná a na kartě nástroje se k ní můžete vrátit (**Používat tuto
+  verzi**).
+
+**Animace** — **Podle nastavení systému** (výchozí), **Omezené** nebo **Vypnuté**. Týká se mapy sítě, vlaků
+a přechodů mezi obrazovkami.
+
+**Zdrojový kód COYPU Builder** — složka git repozitáře COYPU Builder, ze které ho launcher spouští (viz
+[Úvod a nástroje](02-home-and-tools.md#coypu-builder-ze-zdrojového-kódu)). **Změnit…** ji vybere, **Zapomenout
+složku** vazbu zruší.
+
+**Soukromí** — **Přečíst informace o ochraně soukromí** otevře obrazovku **O aplikaci**.
+
+**Odstranit data launcheru**
+
+1. Klikněte na **Odstranit data launcheru…**.
+2. Chcete-li odebrat i nástroje, zaškrtněte v dialogu **Odinstalovat také všechny nástroje nainstalované
+   launcherem**.
+3. Potvrďte tlačítkem **Odstranit data launcheru**.
+
+Launcher smaže své nastavení, uložené informace o vydáních a mezipaměť stahování (a pokud jste to zaškrtli,
+i nainstalované nástroje a jejich seznam) a spustí se jako poprvé. Vaší pracovní složky se nikdy nedotkne,
+stejně jako dat, která si nástroje ukládají samy.
+
+## Ochrana soukromí
+
+![Obrazovka O aplikaci s informacemi o ochraně soukromí](../img/cs/18-about.png)
+
+Obrazovka **O aplikaci** obsahuje úplné informace o ochraně soukromí. Stručně:
+
+- Launcher neshromažďuje, neukládá ani nepředává osobní údaje. Nemá účty, analytiku, sledování ani reklamu.
+- Na internet se připojuje jen kvůli kontrole a stažení vydání: anonymní dotazy HTTPS na GitHub
+  (`api.github.com`, `github.com` a úložiště stahování GitHubu). Jako každý webový server dostává GitHub vaši
+  IP adresu; na to se vztahují jeho vlastní zásady ochrany osobních údajů. Launcher neposílá žádný token, klíč
+  ani identifikátor.
+- Kontrola aktualizací je vypnutá, dokud ji nezapnete.
+- Nastavení, seznam nainstalovaných nástrojů a mezipaměti se ukládají jen v tomto počítači, ve vašem
+  uživatelském profilu. **Odstranit data launcheru** je smaže.
+- Rozhraní launcheru nic nenačítá z internetu: písma, obrázky i texty jsou součástí aplikace. Vynucuje to
+  přísná Content Security Policy.
+- Odkazy se otevírají ve vašem webovém prohlížeči, a to jen na adresy ze seznamu povolených stránek launcheru.
+
+Informace o ochraně soukromí launcheru jsou také v souboru [PRIVACY.md](../../../PRIVACY.md) v jeho
+repozitáři.
+
+### Nástroje
+
+Nástroje, které launcher instaluje, jsou samostatné programy s vlastním přístupem k síti, popsaným v jejich
+příručkách. Dva příklady: COYPU Feeder stahuje data OpenStreetMap z veřejných serverů Overpass
+a TrackDesignUtility zpracovává data katastru nemovitostí, která mohou obsahovat osobní údaje vlastníků — jeho
+příručka vysvětluje, jak s nimi podle GDPR zacházet.
+
+## Soulad s předpisy
+
+- **Ochrana osobních údajů** — navrženo s minimalizací údajů a ochranou soukromí jako výchozím nastavením podle
+  GDPR (nařízení (EU) 2016/679, čl. 25) a zákona č. 110/2019 Sb., o zpracování osobních údajů. Launcher sám
+  žádné osobní údaje nezpracovává.
+- **Elektronické komunikace** — v zařízení se neukládají cookies ani podobné identifikátory nad rámec toho, co
+  aplikace nezbytně potřebuje ke svému chodu (směrnice 2002/58/ES, zákon č. 127/2005 Sb., o elektronických
+  komunikacích).
+- **Integrita softwaru** — stahuje se jen přes HTTPS; každý balíček se před instalací ověří proti zveřejněnému
+  kontrolnímu součtu SHA-256; archivy se kontrolují na nebezpečné cesty; programy se instalují pro
+  uživatele, bez práv správce.
+- **Přístupnost** — ovládání klávesnicí, viditelné zaměření, dostatečný kontrast a režim omezených animací,
+  podle WCAG 2.1 AA v rozsahu, v jakém je to proveditelné.
+- **Obsah třetích stran** — licence open-source a uvedení zdrojů mapových dat jsou na obrazovce **O aplikaci**
+  a v souboru `THIRD_PARTY_NOTICES.md`. Technické normy jsou pouze citovány, nikdy reprodukovány.
+
+Launcher se poskytuje „tak, jak je“, bez jakékoli záruky, pod licencí MIT. Inženýrské výsledky nástrojů COYPU
+musí zkontrolovat kvalifikovaná osoba.
+
+## Ovládání klávesnicí
+
+- **Tab** a **Shift+Tab** přecházejí mezi ovládacími prvky; prvek se zaměřením je orámován.
+- První **Tab** na obrazovce nabídne **Přeskočit na obsah**, které přeskočí postranní panel.
+- **Enter** nebo **mezerník** aktivuje tlačítka a zaškrtávací políčka; **Enter** otevírá odkazy a z řádku
+  tabule odjezdů obrazovku **Nástroje**.
+- **Esc** zavře dialog.
