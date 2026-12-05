@@ -1,0 +1,32 @@
+# Security policy
+
+## Reporting a vulnerability
+
+Please report security problems **privately** through GitHub's
+[private vulnerability reporting](https://github.com/surovskyjk/COYPU_Launcher/security/advisories/new)
+rather than in a public issue (if that form is not available, open an issue that only asks for a private
+contact, without details). Include the launcher version, Windows version and steps to reproduce.
+You will get an answer as soon as possible; fixes are released as a new launcher version.
+
+## How the launcher protects you
+
+- **Verified downloads.** Packages come only from the GitHub Releases of the COYPU repositories over HTTPS
+  (redirects are followed only to GitHub's own hosts). Each package's SHA-256 is compared with the digest
+  GitHub publishes for the release asset, or with a `SHA256SUMS` file in the release; a mismatch is never
+  installed. Packages without any published checksum are installed only after an explicit warning.
+- **Safe unpacking.** ZIP entries with absolute paths, `..`, drive letters or symbolic links are rejected;
+  size and entry-count limits stop archive bombs. Packages are unpacked into a staging folder and moved
+  into place only when complete.
+- **No secrets.** The launcher uses no GitHub token or API key and never asks for one. It stores no
+  credentials. Tool-specific keys (for example a basemap key) stay in the tools themselves, in the
+  operating system's credential store.
+- **Least privilege.** Per-user installation, no administrator rights. The web interface has a strict
+  Content Security Policy, loads nothing remote, and may only call the launcher's own commands plus the
+  system file/folder picker. Web pages open in your browser only for an allowlisted set of sites, and files
+  are handed to their default program only for document types (never executables or scripts).
+- **Reproducible CI.** Release builds run on GitHub-hosted runners with first-party actions pinned to
+  commit hashes, and publish a `SHA256SUMS` file with the installer.
+
+## Supported versions
+
+Only the latest release receives fixes.

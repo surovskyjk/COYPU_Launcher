@@ -1,0 +1,86 @@
+// Settings: language, updates, animations, the Builder checkout, and removing the launcher's data.
+import { open } from '@tauri-apps/plugin-dialog';
+import { api, type Settings } from '../api';
+import { h, icon, modal, toast } from '../dom';
+import { dictFor, LANGS, setLang, t, type Lang } from '../i18n';
+import { errorText, saveSettings, store } from '../state';
+import type { View } from './view';
+
+export function settingsView(): View {
+  const d = t();
+  const s = store.info.settings;
+  const err = (e: unknown) => toast(errorText(e), 'error');
+  const save = (patch: Partial<Settings>) => saveSettings(patch).then(() => toast(d.settings.saved, 'ok', 1200)).catch(err);
+
+  const radio = <T extends string>(name: string, value: T, options: [T, string][], onPick: (v: T) => void) =>
+    h('div', { class: 'radios', role: 'radiogroup' }, ...options.map(([v, label]) =>
+      h('label', { class: `radio${v === value ? ' active' : ''}` },
+        h('input', { type: 'radio', name, value: v, checked: v === value, onchange: () => onPick(v) }), h('span', null, label))));
+
+  const check = (label: string, help: string | null, checked: boolean, onChange: (v: boolean) => void) =>
+    h('label', { class: 'check' },
+      h('input', { type: 'checkbox', checked, onchange: (e: Event) => onChange((e.target as HTMLInputElement).checked) }),
+      h('span', null, h('span', null, label), help ? h('small', null, help) : null));
+
+  const checkout = s.devCheckouts.builder ?? null;
+
+  async function reset() {
+    let removeTools = false;
+    const answer = await modal({
+      title: d.settings.resetTitle,
+      body: [
+        h('p', null, d.settings.resetConfirm),
+        check(d.settings.resetAlsoTools, null, false, (v) => { removeTools = v; }),
+      ],
+      buttons: [{ value: 'no', label: d.common.cancel, kind: 'primary' }, { value: 'yes', label: d.settings.resetButton.replace('…', ''), kind: 'danger' }],
+    });
+    if (answer !== 'yes') return;
+    try {
+      await api.resetLauncher(removeTools);
+      location.hash = '#/home';
+      location.reload();
+    } catch (e) {
+      err(e);
+    }
+  }
+
+  const el = h('div', { class: 'view settings' },
+    h('header', { class: 'view-head' }, h('div', null, h('h1', null, d.settings.title))),
+    h('section', { class: 'card' },
+      h('h2', null, d.settings.language),
+      radio('lang', (s.language || 'en') as Lang, LANGS.map((l) => [l, dictFor(l).langName] as [Lang, string]), (l) => {
+        setLang(l);
+        save({ language: l });
+      })),
+    h('section', { class: 'card' },
+      h('h2', null, d.settings.updates),
+      check(d.settings.autoCheck, d.settings.autoCheckHelp, s.autoCheckUpdates, (v) => save({ autoCheckUpdates: v })),
+      check(d.settings.keepPrevious, null, s.keepPreviousVersion, (v) => save({ keepPreviousVersion: v }))),
+    h('section', { class: 'card' },
+      h('h2', null, d.settings.motion),
+      radio('motion', s.motion, [['auto', d.settings.motionAuto], ['reduced', d.settings.motionReduced], ['off', d.settings.motionOff]], (v) => save({ motion: v }))),
+    h('section', { class: 'card' },
+      h('h2', null, d.settings.builder),
+      h('p', { class: 'muted' }, d.settings.builderHelp),
+      h('div', { class: 'path-row' },
+        h('code', { class: 'path' }, checkout ?? d.settings.notSet),
+        h('button', { class: 'btn small', type: 'button', onclick: async () => {
+          const dir = await open({ directory: true, multiple: false });
+          if (typeof dir === 'string') save({ devCheckouts: { ...store.info.settings.devCheckouts, builder: dir } });
+        } }, icon('code', 14), d.common.change),
+        checkout ? h('button', { class: 'btn small ghost', type: 'button', onclick: () => {
+          const rest = { ...store.info.settings.devCheckouts };
+          delete rest.builder;
+          save({ devCheckouts: rest });
+        } }, d.tools.devCheckoutClear) : null)),
+    h('section', { class: 'card' },
+      h('h2', null, d.settings.privacy),
+      h('a', { class: 'btn small ghost', href: '#/about' }, icon('shield', 14), d.settings.privacyOpen)),
+    h('section', { class: 'card danger-zone' },
+      h('h2', null, d.settings.resetTitle),
+      h('p', { class: 'muted' }, d.settings.resetHelp),
+      h('button', { class: 'btn danger', type: 'button', onclick: reset }, icon('trash', 16), d.settings.resetButton)),
+  );
+
+  return { el };
+}
