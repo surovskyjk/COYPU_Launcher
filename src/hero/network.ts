@@ -377,9 +377,10 @@ export class NetworkMap {
     el('path', { class: 'n-electric main', d: pick((c) => c.electrified && c.main) }, lines);
     el('path', { class: 'n-main', d: pick((c) => c.main) }, lines);
     el('g', { class: 'n-modes-over' }, svg);
+    // Trains run under the names and numbers, so a passing train never hides a label.
+    this.trainLayer = el('g', { class: 'n-trains' }, svg);
     this.numberLayer = el('g', { class: 'n-numbers' }, svg);
     this.labelLayer = el('g', { class: 'n-labels' }, svg);
-    this.trainLayer = el('g', { class: 'n-trains' }, svg);
     this.marker = el('circle', { class: 'n-marker', r: 0, cx: -999, cy: -999 }, svg);
 
     this.sign = document.createElement('div');
