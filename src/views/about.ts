@@ -1,4 +1,5 @@
 // About: version, privacy notice, compliance, third-party components.
+import { mascot, MASCOT_ORDER } from '../content/art';
 import { h, icon, toast } from '../dom';
 import { fmt, t } from '../i18n';
 import { launcherUpdate, openUrl, REPO_URL, store } from '../state';
@@ -26,6 +27,13 @@ export function aboutView(): View {
         h('p', { class: 'lead' }, d.app.tagline),
         h('p', null, h('strong', null, d.app.name), ' · ', fmt(d.about.version, { v: store.info.version }), update ? h('span', { class: 'pill small accent' }, fmt(d.home.launcherUpdate, { v: update.version })) : null),
         h('p', { class: 'muted' }, d.about.license, ' ', link(REPO_URL(owner, repo), d.about.sourceCode)))),
+    h('section', { class: 'family', 'aria-label': d.about.familyTitle },
+      h('h2', { class: 'section-title' }, d.about.familyTitle),
+      h('ul', null, ...MASCOT_ORDER.map((id) => {
+        const tl = store.info.catalog.tools.find((x) => x.id === id);
+        return h('li', { class: tl?.status === 'planned' ? 'planned' : null }, mascot(id, 150), h('strong', null, tl?.name ?? id),
+          h('small', null, (d.tool as Record<string, { role: string }>)[id]?.role ?? ''));
+      }))),
     h('section', { class: 'card', id: 'privacy' },
       h('h2', null, d.about.privacyTitle),
       h('ul', { class: 'bullets' }, ...d.about.privacy.map((x) => h('li', null, x)))),

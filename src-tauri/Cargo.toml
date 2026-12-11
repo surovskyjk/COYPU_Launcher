@@ -26,6 +26,7 @@ sha2 = "0.11"
 hex = "0.4"
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 quick-xml = "0.42"
+uuid = { version = "1", features = ["v4"] }
 dirs = "7"
 open = "5"
 thiserror = "2"

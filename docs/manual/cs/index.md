@@ -16,7 +16,9 @@ COYPU Launcher je jedna desktopová aplikace pro celý řetězec nástrojů COYP
 - v **Akademii** vysvětluje železniční inženýrství, na kterém nástroje stojí: články, česko-anglicko-německý
   slovník, příručky všech nástrojů a přehled zdrojů;
 - v části **Předpisy a normy** odkazuje na nejdůležitější české a evropské právní předpisy, technické normy
-  a předpisy Správy železnic.
+  a předpisy Správy železnic;
+- vede **projekty** v malém místním společném datovém prostředí (CDE): dohodnuté složky a názvy kontejnerů,
+  plán předávání se stavy informací podle ISO 19650 a připomínky vyměňované ve formátu BCF.
 
 Rozhraní je **česky, anglicky a německy**.
 
@@ -54,7 +56,9 @@ Ukazují cesty ke složkám testovacího počítače; ve Windows vypadají vaše
    nástrojů, mezipaměť stahování
 6. [Nastavení a soukromí](06-settings-and-privacy.md) — jazyk, aktualizace, animace, odstranění dat
    launcheru, ochrana soukromí a soulad s předpisy
-7. [Řešení potíží](07-troubleshooting.md) — hlášení a co s nimi, jak nahlásit problém
+7. [Projekty (CDE)](07-projects.md) — místní společné datové prostředí: složky a konvence projektu, plán
+   předávání a stavy podle ISO 19650, připomínky v BCF, záznam změn a kontrola integrity, šablony
+8. [Řešení potíží](08-troubleshooting.md) — hlášení a co s nimi, jak nahlásit problém
 
 ## Důležité
 

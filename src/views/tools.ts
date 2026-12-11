@@ -1,6 +1,7 @@
 // Tools: install, update, start and remove the COYPU tools.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, type Tool } from '../api';
+import { toolIcon } from '../content/art';
 import { clear, h, icon, modal, toast } from '../dom';
 import { fmt, fmtBytes, fmtDate, lang, t } from '../i18n';
 import { checkUpdates, errorText, manualUrl, openUrl, REPO_URL, saveSettings, statusLabel, store, toolState } from '../state';
@@ -99,6 +100,7 @@ export function toolsView(): View {
 
     return h('article', { class: `tool-card s-${s.key}${tool.status === 'planned' ? ' planned' : ''}${s.running ? ' running' : ''}` },
       h('div', { class: 'tool-top' },
+        toolIcon(tool.id, 56, tool.id === 'tdu' ? 'TDU' : ''),
         h('div', { class: 'tool-title' }, h('h3', null, tool.name), h('span', { class: 'role' }, roles[tool.id].role)),
         h('span', { class: 'pill' }, statusLabel(s))),
       h('p', { class: 'summary' }, roles[tool.id].summary),

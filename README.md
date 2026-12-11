@@ -7,6 +7,13 @@ One desktop app for the whole COYPU railway toolchain: it **installs and updates
 a travel-time map and a 3D model with **step-by-step guides**, teaches the railway engineering behind it
 in the **Academy** and links the key laws, standards and regulations under **References**. Czech, English and German.
 
+**Projects (CDE)** is a small common data environment on your own computer: agreed folders and container
+names, a delivery plan with the ISO 19650 information states (work in progress, shared, published,
+archived) and issues exchanged as **BCF 3.0**. Presets (ISO 19650 / UK National Annex, a Czech railway
+project, a simple one) can be edited, imported and shared as JSON. Everything stays in the project folder.
+
+![Projects: delivery plan](docs/manual/img/en/22-projects-plan.png)
+
 ![COYPU Launcher home screen](docs/manual/img/en/01-home.png)
 
 | Tool | What it does | In the launcher |
@@ -42,6 +49,18 @@ The [user manual](docs/manual/README.md) (English and Czech) explains every scre
 - Every package is verified against the SHA-256 GitHub publishes for it before it is unpacked; archives are
   checked for unsafe paths. See [SECURITY.md](SECURITY.md) for details and how to report a vulnerability.
 - The interface loads nothing from the internet (strict Content Security Policy, bundled fonts).
+- Projects (CDE) use no network at all. Imported BCF, CSV and preset files are treated as untrusted: size
+  and ratio limits, no XML entities, no paths outside the project, formula-safe CSV export.
+
+## Standards and compliance
+
+The [compliance and standards audit](docs/compliance/AUDIT.md) ([česky](docs/compliance/AUDIT.cs.md))
+reviews the launcher against EU and Czech law (CRA, PLD, Act 264/2025 Sb., GDPR, accessibility, AI Act,
+copyright, trademarks, building and BIM law) and against ISO 19650, BCF, IFC 4.3, ISO/IEC 27001 and
+EN 50716, with confidence levels and open points. Projects (CDE) are aligned with ISO 19650, not certified.
+
+COYPU is not affiliated with or endorsed by the OpenStreetMap Foundation, buildingSMART International,
+ČÚZK or Správa železnic; their names are used only to describe data sources and compatibility.
 
 ## Build from source
 
@@ -59,6 +78,8 @@ npm run tauri build      # Windows installer in src-tauri/target/release/bundle/
 | Path | Contents |
 |---|---|
 | `src-tauri/src/` | Rust back end: GitHub releases (`github.rs`), verified install and rollback (`install.rs`), file previews (`preview.rs`), workspace and folders (`workspace.rs`), starting tools (`launch.rs`) |
+| `src-tauri/src/cde/` | Projects (CDE): records and state moves (`store.rs`), naming rules (`naming.rs`), BCF 2.1/3.0 (`bcf.rs`), CSV (`table.rs`), bounded XML parser (`xml.rs`), hash-chained log (`audit.rs`) |
+| `src-tauri/presets/` | Built-in CDE presets (JSON) |
 | `src-tauri/catalog.json` | The tool catalogue: repositories, release asset names, how each tool starts |
 | `src/` | TypeScript interface; `src/views/` one file per screen, `src/hero/` the animated network |
 | `src/i18n/` | Czech, English and German texts (`en.ts` is the reference; a test keeps the three in step) |
@@ -82,6 +103,13 @@ Jedna aplikace pro celý železniční řetězec COYPU: nástroje **instaluje a 
 **předává mezi nimi soubory** s vestavěným náhledem, **návody krok za krokem** provede cestou od
 OpenStreetMap k mapě cestovních dob a 3D modelu, v **Akademii** vysvětluje železniční inženýrství,
 na kterém nástroje stojí, a v části **Předpisy a normy** odkazuje na hlavní zákony, normy a předpisy. Česky, anglicky a německy.
+
+**Projekty (CDE)** jsou malé společné datové prostředí na vašem počítači: dohodnuté složky a názvy
+kontejnerů, plán předávání se stavy informací podle ISO 19650 (rozpracováno, sdíleno, publikováno,
+archivováno) a připomínky vyměňované ve formátu **BCF 3.0**. Šablony (ISO 19650 / britská národní příloha,
+železniční projekt v ČR, jednoduchá) lze upravovat, importovat a sdílet jako JSON. Vše zůstává ve složce projektu.
+
+![Projekty: plán předávání](docs/manual/img/cs/22-projects-plan.png)
 
 ![Úvodní obrazovka COYPU Launcheru](docs/manual/img/cs/01-home.png)
 
@@ -117,6 +145,19 @@ Windows 10 nebo 11 (x64). Microsoft Edge WebView2 je součástí aktuálních Wi
 - Každý balíček se před rozbalením ověří proti kontrolnímu součtu SHA-256, který GitHub zveřejňuje; archivy se
   kontrolují na nebezpečné cesty. Podrobnosti a hlášení zranitelností: [SECURITY.md](SECURITY.md).
 - Rozhraní nic nenačítá z internetu (přísná Content Security Policy, písma jsou součástí aplikace).
+- Projekty (CDE) síť vůbec nepoužívají. Importované soubory BCF, CSV a šablony se považují za nedůvěryhodné:
+  limity velikosti a komprese, žádné entity XML, žádné cesty mimo projekt, export CSV chráněný proti vzorcům.
+
+## Normy a soulad s předpisy
+
+[Audit souladu s právem a normami](docs/compliance/AUDIT.cs.md) ([English](docs/compliance/AUDIT.md))
+posuzuje launcher podle práva EU a ČR (CRA, směrnice o odpovědnosti za výrobky, zákon č. 264/2025 Sb.,
+GDPR, přístupnost, AI Act, autorské právo, ochranné známky, stavební právo a BIM) a podle ISO 19650, BCF,
+IFC 4.3, ISO/IEC 27001 a EN 50716, s úrovněmi jistoty a otevřenými body. Projekty (CDE) jsou v souladu
+s postupy ISO 19650, nejsou certifikované.
+
+COYPU není spojeno s OpenStreetMap Foundation, buildingSMART International, ČÚZK ani Správou železnic,
+ani jimi schváleno; jejich názvy slouží jen k popisu zdrojů dat a kompatibility.
 
 ## Sestavení ze zdrojového kódu
 

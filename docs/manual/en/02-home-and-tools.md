@@ -53,7 +53,7 @@ column gives each tool a train category and number (Os, R, Ex, Sp, Nex, Mn) for 
 | **Not installed** | A release exists; click **Install**. |
 | **Not checked** | The launcher has not asked GitHub yet; click **Check for updates**. |
 | **GitHub limit reached** | Too many anonymous requests from your network this hour; try later. |
-| **Check failed** | GitHub could not be reached; see [Troubleshooting](07-troubleshooting.md). |
+| **Check failed** | GitHub could not be reached; see [Troubleshooting](08-troubleshooting.md). |
 | **Not public yet** | The repository is private for now; the launcher cannot download it. |
 | **No release yet** | The repository has no published release. |
 | **In development** | No installable release; developers run it from source (COYPU Builder). |

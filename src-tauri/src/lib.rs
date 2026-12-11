@@ -1,6 +1,7 @@
 //! COYPU Launcher: installs, updates, connects and starts the COYPU railway tools.
 
 mod catalog;
+mod cde;
 mod error;
 mod github;
 mod install;
@@ -499,9 +500,220 @@ fn reset_launcher(state: State<'_, AppState>, remove_tools: bool) -> AppResult<(
         let _ = std::fs::remove_file(paths.manifest_file());
     }
     let _ = std::fs::remove_dir_all(&paths.downloads);
+    cde::store::remove_launcher_data(&paths.config_dir);
     *state.settings.lock().unwrap() = Settings::default();
     state.releases.lock().unwrap().clear();
     Ok(())
+}
+
+// ------------------------------------------------------------------ CDE (projects, delivery plan, issues)
+
+use cde::model::{Preset, Project as CdeProject};
+use cde::store::{self, Ctx};
+
+fn cde_ctx(state: &AppState) -> AppResult<Ctx> {
+    let settings = state.settings.lock().unwrap().clone();
+    let paths = Paths::resolve(&settings)?;
+    Ok(Ctx { config_dir: paths.config_dir, author: settings.cde_author })
+}
+
+/// Run CDE work off the UI thread.
+async fn cde_run<T: Send + 'static>(state: &AppState, f: impl FnOnce(&Ctx) -> AppResult<T> + Send + 'static) -> AppResult<T> {
+    let ctx = cde_ctx(state)?;
+    tokio::task::spawn_blocking(move || f(&ctx)).await?
+}
+
+#[tauri::command]
+async fn cde_presets(state: State<'_, AppState>) -> AppResult<Vec<cde::presets::PresetEntry>> {
+    cde_run(&state, |c| Ok(cde::presets::all(&c.config_dir))).await
+}
+
+#[tauri::command]
+async fn cde_preset_save(state: State<'_, AppState>, preset: Preset) -> AppResult<Vec<cde::presets::PresetEntry>> {
+    cde_run(&state, move |c| {
+        cde::presets::save(&c.config_dir, &preset)?;
+        Ok(cde::presets::all(&c.config_dir))
+    })
+    .await
+}
+
+#[tauri::command]
+async fn cde_preset_delete(state: State<'_, AppState>, id: String) -> AppResult<Vec<cde::presets::PresetEntry>> {
+    cde_run(&state, move |c| {
+        cde::presets::delete(&c.config_dir, &id)?;
+        Ok(cde::presets::all(&c.config_dir))
+    })
+    .await
+}
+
+/// Read a preset from a file the user picked (checked, not yet saved).
+#[tauri::command]
+async fn cde_preset_read(path: String) -> AppResult<Preset> {
+    tokio::task::spawn_blocking(move || cde::presets::parse(&cde::safe::read_limited(Path::new(&path), cde::presets::MAX_PRESET_BYTES)?)).await?
+}
+
+#[tauri::command]
+async fn cde_preset_write(preset: Preset, path: String) -> AppResult<()> {
+    tokio::task::spawn_blocking(move || {
+        let p = PathBuf::from(&path);
+        cde::safe::check_save_target(&p, &["json"])?;
+        cde::naming::validate_preset(&preset)?;
+        let mut bytes = serde_json::to_vec_pretty(&preset)?;
+        bytes.push(b'\n');
+        cde::safe::write_atomic(&p, &bytes)
+    })
+    .await?
+}
+
+/// The folder structure of an existing folder, for a preset.
+#[tauri::command]
+async fn cde_capture_folders(path: String) -> AppResult<Vec<String>> {
+    tokio::task::spawn_blocking(move || cde::presets::folders_of(Path::new(&path))).await?
+}
+
+#[tauri::command]
+async fn cde_projects(state: State<'_, AppState>) -> AppResult<Vec<store::ProjectEntry>> {
+    cde_run(&state, |c| Ok(store::list(c))).await
+}
+
+#[tauri::command]
+async fn cde_project_create(state: State<'_, AppState>, input: store::NewProject) -> AppResult<store::ProjectData> {
+    cde_run(&state, move |c| store::create(c, input)).await
+}
+
+#[tauri::command]
+async fn cde_project_open(state: State<'_, AppState>, path: String) -> AppResult<store::ProjectData> {
+    cde_run(&state, move |c| store::open(c, Path::new(&path))).await
+}
+
+#[tauri::command]
+async fn cde_project_load(state: State<'_, AppState>, handle: String) -> AppResult<store::ProjectData> {
+    cde_run(&state, move |c| store::load(c, &handle)).await
+}
+
+#[tauri::command]
+async fn cde_project_forget(state: State<'_, AppState>, handle: String) -> AppResult<Vec<store::ProjectEntry>> {
+    cde_run(&state, move |c| {
+        store::forget(c, &handle)?;
+        Ok(store::list(c))
+    })
+    .await
+}
+
+#[tauri::command]
+async fn cde_project_update(state: State<'_, AppState>, handle: String, update: store::ProjectUpdate) -> AppResult<CdeProject> {
+    cde_run(&state, move |c| store::update_project(c, &handle, update)).await
+}
+
+#[tauri::command]
+async fn cde_folders(state: State<'_, AppState>, handle: String) -> AppResult<Vec<store::FolderInfo>> {
+    cde_run(&state, move |c| store::folder_status(c, &handle)).await
+}
+
+#[tauri::command]
+async fn cde_create_folders(state: State<'_, AppState>, handle: String) -> AppResult<Vec<String>> {
+    cde_run(&state, move |c| store::create_folders(c, &handle)).await
+}
+
+#[tauri::command]
+async fn cde_open_folder(state: State<'_, AppState>, handle: String, rel: Option<String>) -> AppResult<()> {
+    let dir = cde_run(&state, move |c| store::folder_path(c, &handle, rel.as_deref())).await?;
+    launch::open_folder(&dir)
+}
+
+#[tauri::command]
+async fn cde_reveal(state: State<'_, AppState>, handle: String, rel: String) -> AppResult<()> {
+    let file = cde_run(&state, move |c| store::file_path(c, &handle, &rel)).await?;
+    launch::reveal(&file)
+}
+
+#[tauri::command]
+async fn cde_relative(state: State<'_, AppState>, handle: String, path: String) -> AppResult<String> {
+    cde_run(&state, move |c| store::relative(c, &handle, Path::new(&path))).await
+}
+
+#[tauri::command]
+async fn cde_deliverable_save(state: State<'_, AppState>, handle: String, input: store::DeliverableInput) -> AppResult<cde::model::Deliverable> {
+    cde_run(&state, move |c| store::save_deliverable(c, &handle, input)).await
+}
+
+#[tauri::command]
+async fn cde_deliverable_delete(state: State<'_, AppState>, handle: String, id: String) -> AppResult<()> {
+    cde_run(&state, move |c| store::delete_deliverable(c, &handle, &id)).await
+}
+
+#[tauri::command]
+async fn cde_transition(state: State<'_, AppState>, handle: String, input: store::TransitionInput) -> AppResult<cde::model::Deliverable> {
+    cde_run(&state, move |c| store::transition(c, &handle, input)).await
+}
+
+#[tauri::command]
+async fn cde_verify(state: State<'_, AppState>, handle: String) -> AppResult<store::Integrity> {
+    cde_run(&state, move |c| store::verify(c, &handle)).await
+}
+
+#[tauri::command]
+async fn cde_log(state: State<'_, AppState>, handle: String, count: usize) -> AppResult<Vec<cde::audit::Entry>> {
+    cde_run(&state, move |c| store::log_tail(c, &handle, count)).await
+}
+
+#[tauri::command]
+async fn cde_issue_save(state: State<'_, AppState>, handle: String, input: store::IssueInput) -> AppResult<cde::model::Issue> {
+    cde_run(&state, move |c| store::save_issue(c, &handle, input)).await
+}
+
+#[tauri::command]
+async fn cde_issue_delete(state: State<'_, AppState>, handle: String, guid: String) -> AppResult<()> {
+    cde_run(&state, move |c| store::delete_issue(c, &handle, &guid)).await
+}
+
+#[tauri::command]
+async fn cde_issue_comment(
+    state: State<'_, AppState>,
+    handle: String,
+    guid: String,
+    comment: Option<String>,
+    text: String,
+    viewpoint: Option<String>,
+) -> AppResult<cde::model::Issue> {
+    cde_run(&state, move |c| store::comment(c, &handle, &guid, comment, &text, viewpoint)).await
+}
+
+#[tauri::command]
+async fn cde_issue_add_snapshot(state: State<'_, AppState>, handle: String, guid: String, path: String) -> AppResult<cde::model::Issue> {
+    cde_run(&state, move |c| store::add_snapshot(c, &handle, &guid, Path::new(&path))).await
+}
+
+#[tauri::command]
+async fn cde_issue_remove_viewpoint(state: State<'_, AppState>, handle: String, guid: String, viewpoint: String) -> AppResult<cde::model::Issue> {
+    cde_run(&state, move |c| store::remove_viewpoint(c, &handle, &guid, &viewpoint)).await
+}
+
+/// A snapshot as raw bytes (shown through a blob: URL, which the content security policy allows).
+#[tauri::command]
+async fn cde_issue_snapshot(state: State<'_, AppState>, handle: String, guid: String, viewpoint: String) -> AppResult<tauri::ipc::Response> {
+    let bytes = cde_run(&state, move |c| store::snapshot(c, &handle, &guid, &viewpoint)).await?;
+    Ok(tauri::ipc::Response::new(bytes))
+}
+
+#[tauri::command]
+async fn cde_bcf_export(state: State<'_, AppState>, handle: String, path: String, guids: Option<Vec<String>>) -> AppResult<cde::bcf::ExportReport> {
+    cde_run(&state, move |c| store::bcf_export(c, &handle, Path::new(&path), guids)).await
+}
+
+#[tauri::command]
+async fn cde_bcf_import(state: State<'_, AppState>, handle: String, path: String) -> AppResult<cde::bcf::ImportReport> {
+    cde_run(&state, move |c| store::bcf_import(c, &handle, Path::new(&path))).await
+}
+
+#[tauri::command]
+async fn cde_csv_export(state: State<'_, AppState>, handle: String, path: String) -> AppResult<usize> {
+    cde_run(&state, move |c| store::csv_export(c, &handle, Path::new(&path))).await
+}
+
+#[tauri::command]
+async fn cde_csv_import(state: State<'_, AppState>, handle: String, path: String) -> AppResult<store::CsvReport> {
+    cde_run(&state, move |c| store::csv_import(c, &handle, Path::new(&path))).await
 }
 
 pub fn run() {
@@ -543,6 +755,38 @@ pub fn run() {
             open_url,
             clear_downloads,
             reset_launcher,
+            cde_presets,
+            cde_preset_save,
+            cde_preset_delete,
+            cde_preset_read,
+            cde_preset_write,
+            cde_capture_folders,
+            cde_projects,
+            cde_project_create,
+            cde_project_open,
+            cde_project_load,
+            cde_project_forget,
+            cde_project_update,
+            cde_folders,
+            cde_create_folders,
+            cde_open_folder,
+            cde_reveal,
+            cde_relative,
+            cde_deliverable_save,
+            cde_deliverable_delete,
+            cde_transition,
+            cde_verify,
+            cde_log,
+            cde_issue_save,
+            cde_issue_delete,
+            cde_issue_comment,
+            cde_issue_add_snapshot,
+            cde_issue_remove_viewpoint,
+            cde_issue_snapshot,
+            cde_bcf_export,
+            cde_bcf_import,
+            cde_csv_export,
+            cde_csv_import,
         ])
         .run(tauri::generate_context!())
         .expect("error while running the COYPU Launcher");

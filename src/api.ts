@@ -40,6 +40,8 @@ export interface Settings {
   consentVersion: number;
   guideProgress: Record<string, string[]>;
   devCheckouts: Record<string, string>;
+  /** The name the CDE signs changes, issues and comments with */
+  cdeAuthor: string;
 }
 
 export interface InstalledVersion {

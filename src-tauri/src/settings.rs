@@ -30,6 +30,9 @@ pub struct Settings {
     pub guide_progress: BTreeMap<String, Vec<String>>,
     /// Source checkouts of tools that have no release yet: tool id → folder
     pub dev_checkouts: BTreeMap<String, PathBuf>,
+    /// The name the CDE writes as author of changes, issues and comments (stays on this computer, and in
+    /// the project records and exports the user makes)
+    pub cde_author: String,
 }
 
 impl Default for Settings {
@@ -44,6 +47,7 @@ impl Default for Settings {
             consent_version: 0,
             guide_progress: BTreeMap::new(),
             dev_checkouts: BTreeMap::new(),
+            cde_author: String::new(),
         }
     }
 }
@@ -62,6 +66,7 @@ impl Settings {
             }
         }
         self.dev_checkouts.retain(|k, v| crate::catalog::tool(k).is_some_and(|t| t.dev_launch.is_some()) && v.is_absolute());
+        self.cde_author = self.cde_author.chars().filter(|c| !c.is_control()).take(120).collect::<String>().trim().to_string();
         self.guide_progress.retain(|k, _| k.len() <= 64);
         for steps in self.guide_progress.values_mut() {
             steps.retain(|s| s.len() <= 64);

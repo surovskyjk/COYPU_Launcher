@@ -53,7 +53,7 @@ nainstalovanou verzi a **Poznámka** jeho stav:
 | **Nenainstalováno** | Vydání existuje; klikněte na **Nainstalovat**. |
 | **Neověřeno** | Launcher se GitHubu ještě nezeptal; klikněte na **Zkontrolovat aktualizace**. |
 | **Limit GitHubu vyčerpán** | Příliš mnoho anonymních dotazů z vaší sítě za poslední hodinu; zkuste to později. |
-| **Kontrola selhala** | GitHub nebyl dostupný; viz [Řešení potíží](07-troubleshooting.md). |
+| **Kontrola selhala** | GitHub nebyl dostupný; viz [Řešení potíží](08-troubleshooting.md). |
 | **Zatím neveřejné** | Repozitář je zatím soukromý; launcher ho nemůže stáhnout. |
 | **Zatím bez vydání** | Repozitář nemá zveřejněné vydání. |
 | **Ve vývoji** | Bez instalovatelného vydání; vývojáři ho spouštějí ze zdrojového kódu (COYPU Builder). |

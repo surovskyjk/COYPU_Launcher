@@ -16,11 +16,30 @@ Only on your computer, in your user profile:
 | List of installed tools and their checksums | `%LOCALAPPDATA%\COYPU Launcher\installed.json` |
 | Cached release information from GitHub | `%LOCALAPPDATA%\COYPU Launcher\releases.json` |
 | Downloaded packages (temporary) and installed tools | `%LOCALAPPDATA%\COYPU Launcher\Downloads`, `…\Tools` |
+| The name you sign project records with, the list of projects you opened and your own CDE presets | `%APPDATA%\COYPU Launcher\settings.json`, `…\cde-projects.json`, `…\cde-presets` |
 
 Your workspace (by default `Documents\COYPU`) belongs to you. The launcher creates its folders and copies a
 project into the COYPU Karto data folder when you ask it to; it never deletes or uploads anything there.
 
 You can delete all launcher data at any time in **Settings → Remove launcher data** or by uninstalling.
+
+## Projects (CDE)
+
+The **Projects** section keeps each project's records in a hidden `.coypu-cde` folder **inside the project
+folder you choose**: the delivery plan, issues and comments, pictures you attach, the change log and the
+checksums of shared and published copies. These records contain the name you sign with and the names you
+enter (responsible persons, assignees, comment authors). The same data goes into the BCF and CSV files you
+export.
+
+- The launcher never sends these records anywhere. Whoever you give the project folder or an exported file
+  to receives the names in it.
+- When you use the CDE for work, your **organisation** is the controller of these personal data under the
+  GDPR; the authors of the launcher do not receive or process them.
+- The change log is append-only and chained by checksums, so that changes are traceable (ISO 19650).
+  A name cannot be removed from it without the integrity check reporting it. If that matters to your
+  organisation, sign with initials, a staff number or a role code.
+- **Settings → Remove launcher data** deletes the list of projects and your presets, but not project
+  folders. To remove a project's records, delete its `.coypu-cde` folder.
 
 ## Network access
 
@@ -66,11 +85,29 @@ Pouze na váš počítač, do vašeho uživatelského profilu:
 | Seznam nainstalovaných nástrojů a jejich kontrolních součtů | `%LOCALAPPDATA%\COYPU Launcher\installed.json` |
 | Uložené informace o vydáních z GitHubu | `%LOCALAPPDATA%\COYPU Launcher\releases.json` |
 | Stažené balíčky (dočasně) a nainstalované nástroje | `%LOCALAPPDATA%\COYPU Launcher\Downloads`, `…\Tools` |
+| Jméno, kterým podepisujete záznamy projektů, seznam otevřených projektů a vaše vlastní šablony CDE | `%APPDATA%\COYPU Launcher\settings.json`, `…\cde-projects.json`, `…\cde-presets` |
 
 Pracovní prostor (výchozí `Dokumenty\COYPU`) patří vám. Launcher v něm vytváří složky a na vaši žádost
 zkopíruje projekt do datové složky COYPU Karto; nikdy v něm nic nemaže ani neodesílá.
 
 Všechna data launcheru můžete kdykoli smazat v **Nastavení → Odstranit data launcheru** nebo odinstalací.
+
+## Projekty (CDE)
+
+Sekce **Projekty** ukládá záznamy každého projektu do skryté složky `.coypu-cde` **uvnitř složky projektu,
+kterou zvolíte**: plán předávání, připomínky a komentáře, připojené obrázky, záznam změn a kontrolní součty
+sdílených a publikovaných kopií. Tyto záznamy obsahují jméno, kterým podepisujete, a jména, která zadáte
+(odpovědné osoby, řešitele, autory komentářů). Stejné údaje obsahují i exportované soubory BCF a CSV.
+
+- Launcher tyto záznamy nikam neodesílá. Kdo od vás dostane složku projektu nebo exportovaný soubor,
+  dostane i jména v nich.
+- Používáte-li CDE v práci, je správcem těchto osobních údajů podle GDPR vaše **organizace**; autoři
+  launcheru je nedostávají ani nezpracovávají.
+- Záznam změn je jen pro připisování a řetězený kontrolními součty, aby byly změny dohledatelné (ISO 19650).
+  Jméno z něj nelze odstranit, aniž by to kontrola integrity ohlásila. Pokud na tom vaší organizaci záleží,
+  podepisujte iniciálami, osobním číslem nebo kódem role.
+- **Nastavení → Odstranit data launcheru** smaže seznam projektů a vaše šablony, ne však složky projektů.
+  Záznamy projektu odstraníte smazáním jeho složky `.coypu-cde`.
 
 ## Přístup k síti
 

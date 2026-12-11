@@ -1,5 +1,6 @@
 // Home: the railway network, the departure board of the tools and the chain from OSM to the 3D model.
 import { api, type Tool } from '../api';
+import { mascot, toolIcon } from '../content/art';
 import { clear, h, icon, toast } from '../dom';
 import { NetworkMap, networkSource, type MapMode } from '../hero/network';
 import { fmt, t } from '../i18n';
@@ -26,7 +27,8 @@ export function homeView(): View {
   const frame = h('div', { class: 'map-frame' });
   const caption = h('div', { class: 'map-caption', 'aria-live': 'polite' });
   const legend = h('ul', { class: 'map-legend' });
-  const key = h('section', { class: 'map-key', 'aria-label': d.home.map.views }, caption, legend);
+  const figure = h('div', { class: 'map-key-figure' });
+  const key = h('section', { class: 'map-key', 'aria-label': d.home.map.views }, caption, h('div', { class: 'map-key-row' }, legend, figure));
   const picker = h('div', { class: 'map-views', role: 'radiogroup', 'aria-label': d.home.map.views });
   const renderPicker = () => {
     clear(picker);
@@ -51,6 +53,7 @@ export function homeView(): View {
   const renderCaption = () => {
     clear(caption);
     clear(legend);
+    clear(figure);
     const m = d.home.map;
     const item = (cls: string, label: string) => h('li', null, swatch(cls), label);
     if (!shown) {
@@ -60,6 +63,8 @@ export function homeView(): View {
       return;
     }
     caption.append(h('strong', null, byId(shown).name), h('span', null, m.modes[shown]));
+    const fig = mascot(shown, 150);
+    if (fig) figure.append(fig);
     if (shown === 'coypu' || shown === 'karto') {
       const bands = shown === 'coypu' ? m.tractionBands : m.distanceBands;
       const prefix = shown === 'coypu' ? 't' : 'b';
@@ -164,7 +169,7 @@ export function homeView(): View {
       },
         h('td', { class: 'time' }, time),
         h('td', { class: 'train' }, h('span', { class: 'cat' }, tl.trainCategory), TRAIN_NO[tl.id] ?? ''),
-        h('td', { class: 'dest' }, h('strong', null, tl.name), h('small', null, role(tl))),
+        h('td', { class: 'dest' }, toolIcon(tl.id, 34, tl.id === 'tdu' ? 'TDU' : ''), h('div', null, h('strong', null, tl.name), h('small', null, role(tl)))),
         h('td', { class: 'ver' }, s.installed?.version ?? '—'),
         h('td', { class: 'remark' }, h('span', { class: 'pill' }, statusLabel(s))),
         h('td', { class: 'act' }, action));

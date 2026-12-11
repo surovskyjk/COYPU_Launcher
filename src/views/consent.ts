@@ -1,6 +1,7 @@
 // First start (and whenever the notice changes): language, privacy, update checks and the workspace.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api } from '../api';
+import { LAUNCHER_ICON } from '../content/art';
 import { clear, h, icon, toast } from '../dom';
 import { dictFor, lang, LANGS, setLang, t, type Lang } from '../i18n';
 import { errorText, store } from '../state';
@@ -17,7 +18,9 @@ export function showConsent(): Promise<void> {
       clear(dlg);
       const wsLabel = h('code', { class: 'path' }, workspace ?? store.info.paths.workspace);
       dlg.append(
-        h('div', { class: 'consent-head' }, h('h2', { id: 'consent-title' }, d.consent.title)),
+        h('div', { class: 'consent-head' },
+          h('img', { class: 'consent-mark', src: LAUNCHER_ICON, alt: '', width: 56, height: 56 }),
+          h('h2', { id: 'consent-title' }, d.consent.title)),
         h('section', null,
           h('h3', null, d.consent.chooseLanguage),
           h('div', { class: 'lang-cards', role: 'group' },

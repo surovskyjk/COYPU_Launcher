@@ -1,0 +1,253 @@
+{
+ "schema": 1,
+ "id": "simple",
+ "name": {
+  "en": "Simple (project–type–number)",
+  "cs": "Jednoduchý (projekt–typ–číslo)",
+  "de": "Einfach (Projekt–Typ–Nummer)"
+ },
+ "description": {
+  "en": "Three-field names and the four CDE areas, for small studies and student projects.",
+  "cs": "Tři pole v názvu a čtyři oblasti CDE, pro menší studie a studentské projekty.",
+  "de": "Drei Namensfelder und die vier CDE-Bereiche, für kleine Studien und Studienprojekte."
+ },
+ "basis": {
+  "en": "The four CDE states of ISO 19650-1, without a national annex.",
+  "cs": "Čtyři stavy CDE podle ČSN EN ISO 19650-1, bez národní přílohy.",
+  "de": "Die vier CDE-Status nach ISO 19650-1, ohne Nationalen Anhang."
+ },
+ "naming": {
+  "delimiter": "-",
+  "fields": [
+   {
+    "key": "project",
+    "label": {
+     "en": "Project",
+     "cs": "Projekt",
+     "de": "Projekt"
+    },
+    "kind": "free",
+    "minLen": 2,
+    "maxLen": 10,
+    "default": "{project}"
+   },
+   {
+    "key": "type",
+    "label": {
+     "en": "Type",
+     "cs": "Typ",
+     "de": "Typ"
+    },
+    "kind": "list",
+    "values": [
+     {
+      "code": "CA",
+      "label": {
+       "en": "Calculations",
+       "cs": "Výpočty",
+       "de": "Berechnungen"
+      }
+     },
+     {
+      "code": "CM",
+      "label": {
+       "en": "Combined model",
+       "cs": "Sdružený model",
+       "de": "Gesamtmodell"
+      }
+     },
+     {
+      "code": "DB",
+      "label": {
+       "en": "Database",
+       "cs": "Databáze",
+       "de": "Datenbank"
+      }
+     },
+     {
+      "code": "DR",
+      "label": {
+       "en": "Drawing",
+       "cs": "Výkres",
+       "de": "Zeichnung"
+      }
+     },
+     {
+      "code": "M2",
+      "label": {
+       "en": "2D model",
+       "cs": "2D model",
+       "de": "2D-Modell"
+      }
+     },
+     {
+      "code": "M3",
+      "label": {
+       "en": "3D model",
+       "cs": "3D model",
+       "de": "3D-Modell"
+      }
+     },
+     {
+      "code": "MI",
+      "label": {
+       "en": "Minutes",
+       "cs": "Zápis",
+       "de": "Protokoll"
+      }
+     },
+     {
+      "code": "RI",
+      "label": {
+       "en": "Request for information",
+       "cs": "Žádost o informace",
+       "de": "Informationsanfrage"
+      }
+     },
+     {
+      "code": "RP",
+      "label": {
+       "en": "Report",
+       "cs": "Zpráva",
+       "de": "Bericht"
+      }
+     },
+     {
+      "code": "SH",
+      "label": {
+       "en": "Schedule",
+       "cs": "Tabulka / soupis",
+       "de": "Liste"
+      }
+     },
+     {
+      "code": "SP",
+      "label": {
+       "en": "Specification",
+       "cs": "Specifikace",
+       "de": "Spezifikation"
+      }
+     },
+     {
+      "code": "SU",
+      "label": {
+       "en": "Survey",
+       "cs": "Zaměření",
+       "de": "Vermessung"
+      }
+     },
+     {
+      "code": "VS",
+      "label": {
+       "en": "Visualisation",
+       "cs": "Vizualizace",
+       "de": "Visualisierung"
+      }
+     }
+    ],
+    "minLen": 2,
+    "maxLen": 2
+   },
+   {
+    "key": "number",
+    "label": {
+     "en": "Number",
+     "cs": "Číslo",
+     "de": "Nummer"
+    },
+    "kind": "pattern",
+    "pattern": "###",
+    "minLen": 3,
+    "maxLen": 3
+   }
+  ]
+ },
+ "suitability": [
+  {
+   "code": "S0",
+   "state": "wip",
+   "label": {
+    "en": "Draft",
+    "cs": "Rozpracováno",
+    "de": "Entwurf"
+   }
+  },
+  {
+   "code": "S2",
+   "state": "shared",
+   "label": {
+    "en": "For information",
+    "cs": "Pro informaci",
+    "de": "Zur Information"
+   }
+  },
+  {
+   "code": "S3",
+   "state": "shared",
+   "label": {
+    "en": "For comment",
+    "cs": "K připomínkám",
+    "de": "Zur Stellungnahme"
+   }
+  },
+  {
+   "code": "A1",
+   "state": "published",
+   "label": {
+    "en": "Approved",
+    "cs": "Schváleno",
+    "de": "Freigegeben"
+   }
+  }
+ ],
+ "revisions": {
+  "wip": "P##.##",
+  "shared": "P##",
+  "published": "C##"
+ },
+ "stateFolders": {
+  "wip": "01_WIP",
+  "shared": "02_SHARED",
+  "published": "03_PUBLISHED",
+  "archived": "04_ARCHIVED"
+ },
+ "folders": [],
+ "deliverables": [],
+ "bcf": {
+  "topicTypes": [
+   "Issue",
+   "Clash",
+   "Request",
+   "Inquiry",
+   "Remark",
+   "Error"
+  ],
+  "topicStatuses": [
+   "Open",
+   "In progress",
+   "Resolved",
+   "Closed"
+  ],
+  "priorities": [
+   "High",
+   "Normal",
+   "Low"
+  ],
+  "labels": [
+   "Alignment",
+   "Track",
+   "Substructure",
+   "Drainage",
+   "Structures",
+   "Overhead line",
+   "Signalling",
+   "Land"
+  ],
+  "stages": [
+   "Feasibility study",
+   "Permit design",
+   "Construction design",
+   "As built"
+  ]
+ }
+}

@@ -1,0 +1,516 @@
+{
+ "schema": 1,
+ "id": "cz-rail",
+ "name": {
+  "en": "Czech railway project (example)",
+  "cs": "Železniční projekt v ČR (vzor)",
+  "de": "Bahnprojekt in Tschechien (Beispiel)"
+ },
+ "description": {
+  "en": "Folders by the parts A–E of Czech building documentation, object numbers (SO/PS) in the ID, Czech issue values. A starting point to adapt to the client's BIM protocol.",
+  "cs": "Složky podle částí A–E dokumentace stavby, číslo objektu (SO/PS) v ID, české hodnoty připomínek. Výchozí bod, který upravte podle BIM protokolu objednatele.",
+  "de": "Ordner nach den Teilen A–E der tschechischen Bauunterlagen, Objektnummer (SO/PS) in der ID, tschechische Werte für Themen. Ein Ausgangspunkt, den Sie an das BIM-Protokoll des Auftraggebers anpassen."
+ },
+ "basis": {
+  "en": "ISO 19650-1 and -2 for the CDE states; parts A–E as commonly used in Czech building documentation (check decree 131/2024 Sb. and directive SŽ SM011 for your stage). Správa železnic sets naming and data requirements in each contract's BIM protocol and EIR: they take precedence over this example.",
+  "cs": "ČSN EN ISO 19650-1 a -2 pro stavy CDE; části A–E podle obvyklého členění dokumentace staveb (pro danou fázi ověřte vyhlášku č. 131/2024 Sb. a směrnici SŽ SM011). Správa železnic stanovuje pojmenování a datové požadavky v BIM protokolu a EIR každé zakázky: ty mají přednost před tímto vzorem.",
+  "de": "ISO 19650-1 und -2 für die CDE-Status; Teile A–E nach der üblichen Gliederung tschechischer Bauunterlagen (prüfen Sie Verordnung 131/2024 Sb. und Richtlinie SŽ SM011). Správa železnic legt Benennung und Datenanforderungen im BIM-Protokoll und den AIA jedes Auftrags fest: diese gehen diesem Beispiel vor."
+ },
+ "naming": {
+  "delimiter": "_",
+  "fields": [
+   {
+    "key": "project",
+    "label": {
+     "en": "Project",
+     "cs": "Stavba",
+     "de": "Projekt"
+    },
+    "kind": "free",
+    "minLen": 2,
+    "maxLen": 10,
+    "default": "{project}"
+   },
+   {
+    "key": "originator",
+    "label": {
+     "en": "Originator",
+     "cs": "Zhotovitel",
+     "de": "Ersteller"
+    },
+    "kind": "free",
+    "minLen": 2,
+    "maxLen": 6
+   },
+   {
+    "key": "object",
+    "label": {
+     "en": "Object (SO/PS)",
+     "cs": "Objekt (SO/PS)",
+     "de": "Objekt (SO/PS)"
+    },
+    "kind": "free",
+    "minLen": 1,
+    "maxLen": 12,
+    "default": "XX",
+    "help": {
+     "en": "e.g. SO01-11-01; XX for the whole project",
+     "cs": "např. SO01-11-01; XX pro celou stavbu",
+     "de": "z. B. SO01-11-01; XX für das ganze Projekt"
+    }
+   },
+   {
+    "key": "part",
+    "label": {
+     "en": "Part",
+     "cs": "Část",
+     "de": "Teil"
+    },
+    "kind": "list",
+    "minLen": 1,
+    "maxLen": 1,
+    "values": [
+     {
+      "code": "A",
+      "label": {
+       "en": "Cover sheet",
+       "cs": "Průvodní list",
+       "de": "Deckblatt"
+      }
+     },
+     {
+      "code": "B",
+      "label": {
+       "en": "General technical report",
+       "cs": "Souhrnná technická zpráva",
+       "de": "Technischer Gesamtbericht"
+      }
+     },
+     {
+      "code": "C",
+      "label": {
+       "en": "Site plans",
+       "cs": "Situační výkresy",
+       "de": "Lagepläne"
+      }
+     },
+     {
+      "code": "D",
+      "label": {
+       "en": "Objects and equipment",
+       "cs": "Dokumentace objektů a zařízení",
+       "de": "Objekte und Ausrüstung"
+      }
+     },
+     {
+      "code": "E",
+      "label": {
+       "en": "Supporting documents",
+       "cs": "Dokladová část",
+       "de": "Nachweise"
+      }
+     }
+    ]
+   },
+   {
+    "key": "type",
+    "label": {
+     "en": "Type",
+     "cs": "Typ",
+     "de": "Typ"
+    },
+    "kind": "list",
+    "values": [
+     {
+      "code": "CA",
+      "label": {
+       "en": "Calculations",
+       "cs": "Výpočty",
+       "de": "Berechnungen"
+      }
+     },
+     {
+      "code": "CM",
+      "label": {
+       "en": "Combined model",
+       "cs": "Sdružený model",
+       "de": "Gesamtmodell"
+      }
+     },
+     {
+      "code": "DB",
+      "label": {
+       "en": "Database",
+       "cs": "Databáze",
+       "de": "Datenbank"
+      }
+     },
+     {
+      "code": "DR",
+      "label": {
+       "en": "Drawing",
+       "cs": "Výkres",
+       "de": "Zeichnung"
+      }
+     },
+     {
+      "code": "M2",
+      "label": {
+       "en": "2D model",
+       "cs": "2D model",
+       "de": "2D-Modell"
+      }
+     },
+     {
+      "code": "M3",
+      "label": {
+       "en": "3D model",
+       "cs": "3D model",
+       "de": "3D-Modell"
+      }
+     },
+     {
+      "code": "MI",
+      "label": {
+       "en": "Minutes",
+       "cs": "Zápis",
+       "de": "Protokoll"
+      }
+     },
+     {
+      "code": "RI",
+      "label": {
+       "en": "Request for information",
+       "cs": "Žádost o informace",
+       "de": "Informationsanfrage"
+      }
+     },
+     {
+      "code": "RP",
+      "label": {
+       "en": "Report",
+       "cs": "Zpráva",
+       "de": "Bericht"
+      }
+     },
+     {
+      "code": "SH",
+      "label": {
+       "en": "Schedule",
+       "cs": "Tabulka / soupis",
+       "de": "Liste"
+      }
+     },
+     {
+      "code": "SP",
+      "label": {
+       "en": "Specification",
+       "cs": "Specifikace",
+       "de": "Spezifikation"
+      }
+     },
+     {
+      "code": "SU",
+      "label": {
+       "en": "Survey",
+       "cs": "Zaměření",
+       "de": "Vermessung"
+      }
+     },
+     {
+      "code": "VS",
+      "label": {
+       "en": "Visualisation",
+       "cs": "Vizualizace",
+       "de": "Visualisierung"
+      }
+     }
+    ],
+    "minLen": 2,
+    "maxLen": 2
+   },
+   {
+    "key": "number",
+    "label": {
+     "en": "Number",
+     "cs": "Číslo",
+     "de": "Nummer"
+    },
+    "kind": "pattern",
+    "pattern": "####",
+    "minLen": 4,
+    "maxLen": 4
+   }
+  ]
+ },
+ "suitability": [
+  {
+   "code": "S0",
+   "state": "wip",
+   "label": {
+    "en": "Work in progress",
+    "cs": "Rozpracováno",
+    "de": "In Bearbeitung"
+   }
+  },
+  {
+   "code": "S1",
+   "state": "shared",
+   "label": {
+    "en": "Suitable for coordination",
+    "cs": "Vhodné pro koordinaci",
+    "de": "Zur Koordination"
+   }
+  },
+  {
+   "code": "S2",
+   "state": "shared",
+   "label": {
+    "en": "Suitable for information",
+    "cs": "Pro informaci",
+    "de": "Zur Information"
+   }
+  },
+  {
+   "code": "S3",
+   "state": "shared",
+   "label": {
+    "en": "Suitable for review and comment",
+    "cs": "K revizi a připomínkám",
+    "de": "Zur Prüfung und Stellungnahme"
+   }
+  },
+  {
+   "code": "S4",
+   "state": "shared",
+   "label": {
+    "en": "Suitable for review and authorization",
+    "cs": "K revizi a schválení",
+    "de": "Zur Prüfung und Freigabe"
+   }
+  },
+  {
+   "code": "A1",
+   "state": "published",
+   "label": {
+    "en": "Authorized and accepted",
+    "cs": "Schváleno a přijato",
+    "de": "Freigegeben und angenommen"
+   }
+  },
+  {
+   "code": "CR",
+   "state": "published",
+   "label": {
+    "en": "As-constructed record",
+    "cs": "Dokumentace skutečného provedení",
+    "de": "Bestandsdokumentation"
+   }
+  }
+ ],
+ "revisions": {
+  "wip": "P##.##",
+  "shared": "P##",
+  "published": "C##"
+ },
+ "stateFolders": {
+  "wip": "01_ROZPRACOVANE",
+  "shared": "02_SDILENE",
+  "published": "03_PUBLIKOVANE",
+  "archived": "04_ARCHIV"
+ },
+ "folders": [
+  "00_PODKLADY/Zamereni",
+  "00_PODKLADY/Mapy",
+  "00_PODKLADY/Smlouva_a_BIM_protokol",
+  "01_ROZPRACOVANE/A_Pruvodni_list",
+  "01_ROZPRACOVANE/B_Souhrnna_technicka_zprava",
+  "01_ROZPRACOVANE/C_Situacni_vykresy",
+  "01_ROZPRACOVANE/D_Dokumentace_objektu",
+  "01_ROZPRACOVANE/E_Dokladova_cast",
+  "01_ROZPRACOVANE/Modely",
+  "01_ROZPRACOVANE/Vypocty",
+  "05_PRIPOMINKY"
+ ],
+ "deliverables": [
+  {
+   "title": {
+    "en": "General technical report",
+    "cs": "Souhrnná technická zpráva",
+    "de": "Technischer Gesamtbericht"
+   },
+   "fields": {
+    "part": "B",
+    "type": "RP"
+   }
+  },
+  {
+   "title": {
+    "en": "General layout plan",
+    "cs": "Celková situace stavby",
+    "de": "Übersichtslageplan"
+   },
+   "fields": {
+    "part": "C",
+    "type": "DR"
+   }
+  },
+  {
+   "title": {
+    "en": "Coordination layout plan",
+    "cs": "Koordinační situace",
+    "de": "Koordinationslageplan"
+   },
+   "fields": {
+    "part": "C",
+    "type": "DR"
+   }
+  },
+  {
+   "title": {
+    "en": "Track longitudinal profile",
+    "cs": "Podélný profil koleje",
+    "de": "Gleislängsschnitt"
+   },
+   "fields": {
+    "part": "D",
+    "type": "DR"
+   }
+  },
+  {
+   "title": {
+    "en": "Typical cross-sections",
+    "cs": "Vzorové příčné řezy",
+    "de": "Regelquerschnitte"
+   },
+   "fields": {
+    "part": "D",
+    "type": "DR"
+   }
+  },
+  {
+   "title": {
+    "en": "Cross-sections",
+    "cs": "Příčné řezy",
+    "de": "Querprofile"
+   },
+   "fields": {
+    "part": "D",
+    "type": "DR"
+   }
+  },
+  {
+   "title": {
+    "en": "Alignment setting-out schedule",
+    "cs": "Tabulka vytyčovacích prvků osy koleje",
+    "de": "Absteckliste der Trassierungselemente"
+   },
+   "fields": {
+    "part": "D",
+    "type": "SH"
+   }
+  },
+  {
+   "title": {
+    "en": "Track alignment, LandXML (COYPU Feeder)",
+    "cs": "Osa koleje, LandXML (COYPU Feeder)",
+    "de": "Gleisachse, LandXML (COYPU Feeder)"
+   },
+   "fields": {
+    "part": "D",
+    "type": "M2"
+   }
+  },
+  {
+   "title": {
+    "en": "Cant and permissible speed calculation (COYPU)",
+    "cs": "Výpočet převýšení a dovolených rychlostí (COYPU)",
+    "de": "Überhöhungs- und Geschwindigkeitsberechnung (COYPU)"
+   },
+   "fields": {
+    "part": "D",
+    "type": "CA"
+   }
+  },
+  {
+   "title": {
+    "en": "Running-time calculation (COYPU)",
+    "cs": "Výpočet jízdních dob (COYPU)",
+    "de": "Fahrzeitberechnung (COYPU)"
+   },
+   "fields": {
+    "part": "B",
+    "type": "CA"
+   }
+  },
+  {
+   "title": {
+    "en": "Travel-time map (COYPU Karto)",
+    "cs": "Mapa dojezdových časů (COYPU Karto)",
+    "de": "Reisezeitkarte (COYPU Karto)"
+   },
+   "fields": {
+    "part": "B",
+    "type": "VS"
+   }
+  },
+  {
+   "title": {
+    "en": "3D track model, IFC 4.3 (COYPU Builder)",
+    "cs": "3D model trati, IFC 4.3 (COYPU Builder)",
+    "de": "3D-Streckenmodell, IFC 4.3 (COYPU Builder)"
+   },
+   "fields": {
+    "part": "D",
+    "type": "M3"
+   }
+  },
+  {
+   "title": {
+    "en": "Land take schedule (TrackDesignUtility)",
+    "cs": "Soupis dotčených pozemků (TrackDesignUtility)",
+    "de": "Grunderwerbsverzeichnis (TrackDesignUtility)"
+   },
+   "fields": {
+    "part": "E",
+    "type": "SH"
+   }
+  }
+ ],
+ "bcf": {
+  "topicTypes": [
+   "Připomínka",
+   "Kolize",
+   "Dotaz",
+   "Požadavek",
+   "Chyba"
+  ],
+  "topicStatuses": [
+   "Otevřeno",
+   "Řeší se",
+   "Vyřešeno",
+   "Uzavřeno"
+  ],
+  "priorities": [
+   "Vysoká",
+   "Střední",
+   "Nízká"
+  ],
+  "labels": [
+   "Osa koleje",
+   "Železniční svršek",
+   "Železniční spodek",
+   "Odvodnění",
+   "Mosty a propustky",
+   "Trakční vedení",
+   "Zabezpečovací zařízení",
+   "Pozemky"
+  ],
+  "stages": [
+   "Studie",
+   "Dokumentace pro povolení",
+   "Dokumentace pro provádění",
+   "Skutečné provedení"
+  ]
+ }
+}

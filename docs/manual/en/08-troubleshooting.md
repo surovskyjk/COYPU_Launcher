@@ -1,6 +1,6 @@
-# 7 Troubleshooting
+# 8 Troubleshooting
 
-[Contents](index.md) · Previous: [Settings and privacy](06-settings-and-privacy.md)
+[Contents](index.md) · Previous: [Projects (CDE)](07-projects.md)
 
 ## Installing and starting the launcher
 

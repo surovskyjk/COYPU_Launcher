@@ -1,6 +1,6 @@
-# 7 Řešení potíží
+# 8 Řešení potíží
 
-[Obsah](index.md) · Předchozí: [Nastavení a soukromí](06-settings-and-privacy.md)
+[Obsah](index.md) · Předchozí: [Projekty (CDE)](07-projects.md)
 
 ## Instalace a spuštění launcheru
 

@@ -1,6 +1,6 @@
 # 6 Nastavení a soukromí
 
-[Obsah](index.md) · Předchozí: [Data a složky](05-data-and-folders.md) · Další: [Řešení potíží](07-troubleshooting.md)
+[Obsah](index.md) · Předchozí: [Data a složky](05-data-and-folders.md) · Další: [Projekty (CDE)](07-projects.md)
 
 ## Nastavení
 

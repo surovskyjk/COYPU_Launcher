@@ -16,6 +16,7 @@ import '@fontsource-variable/jetbrains-mono';
 import './styles/main.css';
 
 import { api } from './api';
+import { LAUNCHER_ICON } from './content/art';
 import { clear, h, icon, toast } from './dom';
 import { lang, LANGS, onLangChange, setLang, suggestLang, t, dictFor, type Lang } from './i18n';
 import { checkUpdates, errorText, notify, pollRunning, reducedMotion, refreshInfo, store, subscribe } from './state';
@@ -24,6 +25,7 @@ import type { View, ViewFactory } from './views/view';
 import { homeView } from './views/home';
 import { toolsView } from './views/tools';
 import { filesView } from './views/files';
+import { projectsView } from './views/projects';
 import { guidesView } from './views/guides';
 import { academyView } from './views/academy';
 import { referencesView } from './views/references';
@@ -35,6 +37,7 @@ const routes: Record<string, { factory: ViewFactory; icon: string }> = {
   home: { factory: homeView, icon: 'home' },
   tools: { factory: toolsView, icon: 'tools' },
   files: { factory: filesView, icon: 'files' },
+  projects: { factory: projectsView, icon: 'projects' },
   guides: { factory: guidesView, icon: 'guides' },
   academy: { factory: academyView, icon: 'academy' },
   references: { factory: referencesView, icon: 'references' },
@@ -90,7 +93,7 @@ function renderShell() {
       }, l.toUpperCase())),
   );
   const brand = h('a', { class: 'brand', href: '#/home', 'aria-label': d.app.name },
-    logo(),
+    h('img', { class: 'brand-mark', src: LAUNCHER_ICON, alt: '', width: 40, height: 40, draggable: 'false' }),
     h('span', { class: 'brand-text' }, h('strong', null, 'COYPU'), h('small', null, 'Launcher')),
   );
   main = h('main', { id: 'main', class: 'main', tabindex: '-1' });
@@ -100,26 +103,6 @@ function renderShell() {
     main,
   );
   renderRoute();
-}
-
-/** The COYPU mark on the dark sidebar: a line ending in a station (the app icon without its tile). */
-function logo(): SVGSVGElement {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '9 9 46 46');
-  svg.setAttribute('width', '32');
-  svg.setAttribute('height', '32');
-  svg.setAttribute('aria-hidden', 'true');
-  const parts: [string, Record<string, string>][] = [
-    ['path', { d: 'M44.1 20.3A16.25 16.25 0 1 0 44.1 43.7', fill: 'none', stroke: '#ffffff', 'stroke-width': '7.4' }],
-    ['circle', { cx: '44.1', cy: '20.3', r: '6.5', fill: '#e4a21b', stroke: '#1b2330', 'stroke-width': '2.1' }],
-  ];
-  for (const [tag, attrs] of parts) {
-    const el = document.createElementNS(ns, tag);
-    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-    svg.append(el);
-  }
-  return svg;
 }
 
 async function changeLang(l: Lang) {

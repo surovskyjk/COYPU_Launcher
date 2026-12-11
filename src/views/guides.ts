@@ -1,5 +1,6 @@
 // Guides: step-by-step walks through the COYPU chain, with progress kept in the launcher settings.
 import { api } from '../api';
+import { toolIcon } from '../content/art';
 import { guides } from '../content/guides';
 import type { Guide, GuideAction } from '../content/types';
 import { clear, h, icon, md, toast } from '../dom';
@@ -26,7 +27,7 @@ function progressBar(g: Guide): HTMLElement {
 function toolChips(g: Guide): HTMLElement {
   return h('div', { class: 'tool-chips' }, ...g.tools.map((id) => {
     const tl = tool(id);
-    return tl ? h('span', { class: 'tool-chip' }, tl.name) : null;
+    return tl ? h('span', { class: 'tool-chip' }, toolIcon(tl.id, 20, tl.id === 'tdu' ? 'T' : ''), tl.name) : null;
   }));
 }
 

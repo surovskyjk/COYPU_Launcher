@@ -1,6 +1,6 @@
 # 6 Settings and privacy
 
-[Contents](index.md) · Previous: [Data and folders](05-data-and-folders.md) · Next: [Troubleshooting](07-troubleshooting.md)
+[Contents](index.md) · Previous: [Data and folders](05-data-and-folders.md) · Next: [Projects (CDE)](07-projects.md)
 
 ## Settings
 

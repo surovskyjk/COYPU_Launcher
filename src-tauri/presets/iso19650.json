@@ -1,0 +1,561 @@
+{
+ "schema": 1,
+ "id": "iso19650",
+ "name": {
+  "en": "ISO 19650 (container ID after the UK National Annex)",
+  "cs": "ISO 19650 (ID kontejneru podle britské národní přílohy)",
+  "de": "ISO 19650 (Container-ID nach dem britischen Nationalen Anhang)"
+ },
+ "description": {
+  "en": "Seven-field information container ID, status and revision codes, the four CDE areas and a railway delivery plan to start from.",
+  "cs": "Sedmidílné ID informačního kontejneru, kódy stavu a revize, čtyři oblasti CDE a výchozí plán předávání pro železniční projekt.",
+  "de": "Siebenteilige Container-ID, Status- und Revisionscodes, die vier CDE-Bereiche und ein Lieferplan für ein Bahnprojekt."
+ },
+ "basis": {
+  "en": "ISO 19650-1 and -2 (CDE states, container metadata, delivery plan). Field order and status codes follow the UK National Annex to BS EN ISO 19650-2 (2021); revision codes P01.01 / P01 / C01. Check every code against your contract's information requirements (EIR) and BIM execution plan.",
+  "cs": "ČSN EN ISO 19650-1 a -2 (stavy CDE, metadata kontejnerů, plán předávání). Pořadí polí a kódy stavu podle britské národní přílohy k BS EN ISO 19650-2 (2021); revize P01.01 / P01 / C01. Každý kód ověřte proti požadavkům objednatele na informace (EIR) a plánu realizace BIM (BEP) ve smlouvě.",
+  "de": "ISO 19650-1 und -2 (CDE-Status, Container-Metadaten, Lieferplan). Feldfolge und Statuscodes nach dem britischen Nationalen Anhang zu BS EN ISO 19650-2 (2021); Revisionen P01.01 / P01 / C01. Prüfen Sie jeden Code gegen die Informationsanforderungen (AIA/EIR) und den BAP Ihres Vertrags."
+ },
+ "naming": {
+  "delimiter": "-",
+  "fields": [
+   {
+    "key": "project",
+    "label": {
+     "en": "Project",
+     "cs": "Projekt",
+     "de": "Projekt"
+    },
+    "kind": "free",
+    "minLen": 2,
+    "maxLen": 10,
+    "default": "{project}"
+   },
+   {
+    "key": "originator",
+    "label": {
+     "en": "Originator",
+     "cs": "Původce",
+     "de": "Ersteller"
+    },
+    "kind": "free",
+    "minLen": 2,
+    "maxLen": 6,
+    "help": {
+     "en": "Code of the organisation producing the container",
+     "cs": "Kód organizace, která kontejner vytváří",
+     "de": "Kürzel der erstellenden Organisation"
+    }
+   },
+   {
+    "key": "volume",
+    "label": {
+     "en": "Volume / system",
+     "cs": "Objem / systém",
+     "de": "Volumen / System"
+    },
+    "kind": "free",
+    "minLen": 1,
+    "maxLen": 4,
+    "default": "ZZ",
+    "help": {
+     "en": "ZZ = all volumes, XX = none",
+     "cs": "ZZ = všechny části, XX = žádná",
+     "de": "ZZ = alle, XX = keines"
+    }
+   },
+   {
+    "key": "level",
+    "label": {
+     "en": "Level / location",
+     "cs": "Úroveň / místo",
+     "de": "Ebene / Ort"
+    },
+    "kind": "free",
+    "minLen": 1,
+    "maxLen": 4,
+    "default": "ZZ",
+    "help": {
+     "en": "For a line: a section or kilometre range",
+     "cs": "U trati: úsek nebo staničení",
+     "de": "Bei einer Strecke: Abschnitt oder Kilometrierung"
+    }
+   },
+   {
+    "key": "type",
+    "label": {
+     "en": "Type",
+     "cs": "Typ",
+     "de": "Typ"
+    },
+    "kind": "list",
+    "values": [
+     {
+      "code": "CA",
+      "label": {
+       "en": "Calculations",
+       "cs": "Výpočty",
+       "de": "Berechnungen"
+      }
+     },
+     {
+      "code": "CM",
+      "label": {
+       "en": "Combined model",
+       "cs": "Sdružený model",
+       "de": "Gesamtmodell"
+      }
+     },
+     {
+      "code": "DB",
+      "label": {
+       "en": "Database",
+       "cs": "Databáze",
+       "de": "Datenbank"
+      }
+     },
+     {
+      "code": "DR",
+      "label": {
+       "en": "Drawing",
+       "cs": "Výkres",
+       "de": "Zeichnung"
+      }
+     },
+     {
+      "code": "M2",
+      "label": {
+       "en": "2D model",
+       "cs": "2D model",
+       "de": "2D-Modell"
+      }
+     },
+     {
+      "code": "M3",
+      "label": {
+       "en": "3D model",
+       "cs": "3D model",
+       "de": "3D-Modell"
+      }
+     },
+     {
+      "code": "MI",
+      "label": {
+       "en": "Minutes",
+       "cs": "Zápis",
+       "de": "Protokoll"
+      }
+     },
+     {
+      "code": "RI",
+      "label": {
+       "en": "Request for information",
+       "cs": "Žádost o informace",
+       "de": "Informationsanfrage"
+      }
+     },
+     {
+      "code": "RP",
+      "label": {
+       "en": "Report",
+       "cs": "Zpráva",
+       "de": "Bericht"
+      }
+     },
+     {
+      "code": "SH",
+      "label": {
+       "en": "Schedule",
+       "cs": "Tabulka / soupis",
+       "de": "Liste"
+      }
+     },
+     {
+      "code": "SP",
+      "label": {
+       "en": "Specification",
+       "cs": "Specifikace",
+       "de": "Spezifikation"
+      }
+     },
+     {
+      "code": "SU",
+      "label": {
+       "en": "Survey",
+       "cs": "Zaměření",
+       "de": "Vermessung"
+      }
+     },
+     {
+      "code": "VS",
+      "label": {
+       "en": "Visualisation",
+       "cs": "Vizualizace",
+       "de": "Visualisierung"
+      }
+     }
+    ],
+    "minLen": 2,
+    "maxLen": 2
+   },
+   {
+    "key": "role",
+    "label": {
+     "en": "Role",
+     "cs": "Role",
+     "de": "Rolle"
+    },
+    "kind": "list",
+    "values": [
+     {
+      "code": "A",
+      "label": {
+       "en": "Architect",
+       "cs": "Architekt",
+       "de": "Architekt"
+      }
+     },
+     {
+      "code": "C",
+      "label": {
+       "en": "Civil engineer",
+       "cs": "Stavební inženýr",
+       "de": "Bauingenieur"
+      }
+     },
+     {
+      "code": "D",
+      "label": {
+       "en": "Drainage, highways engineer",
+       "cs": "Odvodnění, komunikace",
+       "de": "Entwässerung, Straßenbau"
+      }
+     },
+     {
+      "code": "E",
+      "label": {
+       "en": "Electrical engineer",
+       "cs": "Elektro",
+       "de": "Elektroplanung"
+      }
+     },
+     {
+      "code": "G",
+      "label": {
+       "en": "Surveyor, GIS",
+       "cs": "Geodet, GIS",
+       "de": "Vermessung, GIS"
+      }
+     },
+     {
+      "code": "K",
+      "label": {
+       "en": "Client",
+       "cs": "Objednatel",
+       "de": "Auftraggeber"
+      }
+     },
+     {
+      "code": "Q",
+      "label": {
+       "en": "Cost consultant",
+       "cs": "Rozpočtář",
+       "de": "Kostenplanung"
+      }
+     },
+     {
+      "code": "S",
+      "label": {
+       "en": "Structural engineer",
+       "cs": "Statik",
+       "de": "Tragwerksplanung"
+      }
+     },
+     {
+      "code": "W",
+      "label": {
+       "en": "Contractor",
+       "cs": "Zhotovitel stavby",
+       "de": "Bauunternehmen"
+      }
+     },
+     {
+      "code": "Y",
+      "label": {
+       "en": "Specialist designer",
+       "cs": "Specialista",
+       "de": "Fachplanung"
+      }
+     },
+     {
+      "code": "Z",
+      "label": {
+       "en": "General (no discipline)",
+       "cs": "Obecné (bez profese)",
+       "de": "Allgemein"
+      }
+     }
+    ],
+    "minLen": 1,
+    "maxLen": 1
+   },
+   {
+    "key": "number",
+    "label": {
+     "en": "Number",
+     "cs": "Číslo",
+     "de": "Nummer"
+    },
+    "kind": "pattern",
+    "pattern": "######",
+    "minLen": 6,
+    "maxLen": 6
+   }
+  ]
+ },
+ "suitability": [
+  {
+   "code": "S0",
+   "state": "wip",
+   "label": {
+    "en": "Work in progress",
+    "cs": "Rozpracováno",
+    "de": "In Bearbeitung"
+   }
+  },
+  {
+   "code": "S1",
+   "state": "shared",
+   "label": {
+    "en": "Suitable for coordination",
+    "cs": "Vhodné pro koordinaci",
+    "de": "Zur Koordination"
+   }
+  },
+  {
+   "code": "S2",
+   "state": "shared",
+   "label": {
+    "en": "Suitable for information",
+    "cs": "Pro informaci",
+    "de": "Zur Information"
+   }
+  },
+  {
+   "code": "S3",
+   "state": "shared",
+   "label": {
+    "en": "Suitable for review and comment",
+    "cs": "K revizi a připomínkám",
+    "de": "Zur Prüfung und Stellungnahme"
+   }
+  },
+  {
+   "code": "S4",
+   "state": "shared",
+   "label": {
+    "en": "Suitable for review and authorization",
+    "cs": "K revizi a schválení",
+    "de": "Zur Prüfung und Freigabe"
+   }
+  },
+  {
+   "code": "A1",
+   "state": "published",
+   "label": {
+    "en": "Authorized and accepted",
+    "cs": "Schváleno a přijato",
+    "de": "Freigegeben und angenommen"
+   }
+  },
+  {
+   "code": "CR",
+   "state": "published",
+   "label": {
+    "en": "As-constructed record",
+    "cs": "Dokumentace skutečného provedení",
+    "de": "Bestandsdokumentation"
+   }
+  }
+ ],
+ "revisions": {
+  "wip": "P##.##",
+  "shared": "P##",
+  "published": "C##"
+ },
+ "stateFolders": {
+  "wip": "01_WIP",
+  "shared": "02_SHARED",
+  "published": "03_PUBLISHED",
+  "archived": "04_ARCHIVED"
+ },
+ "folders": [
+  "00_INCOMING",
+  "01_WIP/Models",
+  "01_WIP/Drawings",
+  "01_WIP/Documents",
+  "01_WIP/Calculations",
+  "05_REFERENCE",
+  "06_ISSUES"
+ ],
+ "deliverables": [
+  {
+   "title": {
+    "en": "Design report",
+    "cs": "Technická zpráva",
+    "de": "Erläuterungsbericht"
+   },
+   "fields": {
+    "type": "RP",
+    "role": "C"
+   }
+  },
+  {
+   "title": {
+    "en": "General layout plan",
+    "cs": "Celková situace",
+    "de": "Übersichtslageplan"
+   },
+   "fields": {
+    "type": "DR",
+    "role": "C"
+   }
+  },
+  {
+   "title": {
+    "en": "Track longitudinal profile",
+    "cs": "Podélný profil koleje",
+    "de": "Gleislängsschnitt"
+   },
+   "fields": {
+    "type": "DR",
+    "role": "C"
+   }
+  },
+  {
+   "title": {
+    "en": "Typical cross-sections",
+    "cs": "Vzorové příčné řezy",
+    "de": "Regelquerschnitte"
+   },
+   "fields": {
+    "type": "DR",
+    "role": "C"
+   }
+  },
+  {
+   "title": {
+    "en": "Alignment setting-out schedule",
+    "cs": "Tabulka vytyčovacích prvků osy koleje",
+    "de": "Absteckliste der Trassierungselemente"
+   },
+   "fields": {
+    "type": "SH",
+    "role": "C"
+   }
+  },
+  {
+   "title": {
+    "en": "Track alignment, LandXML (COYPU Feeder)",
+    "cs": "Osa koleje, LandXML (COYPU Feeder)",
+    "de": "Gleisachse, LandXML (COYPU Feeder)"
+   },
+   "fields": {
+    "type": "M2",
+    "role": "C"
+   }
+  },
+  {
+   "title": {
+    "en": "Cant and permissible speed calculation (COYPU)",
+    "cs": "Výpočet převýšení a dovolených rychlostí (COYPU)",
+    "de": "Überhöhungs- und Geschwindigkeitsberechnung (COYPU)"
+   },
+   "fields": {
+    "type": "CA",
+    "role": "C"
+   }
+  },
+  {
+   "title": {
+    "en": "Running-time calculation (COYPU)",
+    "cs": "Výpočet jízdních dob (COYPU)",
+    "de": "Fahrzeitberechnung (COYPU)"
+   },
+   "fields": {
+    "type": "CA",
+    "role": "C"
+   }
+  },
+  {
+   "title": {
+    "en": "Travel-time map (COYPU Karto)",
+    "cs": "Mapa dojezdových časů (COYPU Karto)",
+    "de": "Reisezeitkarte (COYPU Karto)"
+   },
+   "fields": {
+    "type": "VS",
+    "role": "C"
+   }
+  },
+  {
+   "title": {
+    "en": "3D track model, IFC 4.3 (COYPU Builder)",
+    "cs": "3D model trati, IFC 4.3 (COYPU Builder)",
+    "de": "3D-Streckenmodell, IFC 4.3 (COYPU Builder)"
+   },
+   "fields": {
+    "type": "M3",
+    "role": "C"
+   }
+  },
+  {
+   "title": {
+    "en": "Land take schedule (TrackDesignUtility)",
+    "cs": "Soupis dotčených pozemků (TrackDesignUtility)",
+    "de": "Grunderwerbsverzeichnis (TrackDesignUtility)"
+   },
+   "fields": {
+    "type": "SH",
+    "role": "G"
+   }
+  }
+ ],
+ "bcf": {
+  "topicTypes": [
+   "Issue",
+   "Clash",
+   "Request",
+   "Inquiry",
+   "Remark",
+   "Error"
+  ],
+  "topicStatuses": [
+   "Open",
+   "In progress",
+   "Resolved",
+   "Closed"
+  ],
+  "priorities": [
+   "High",
+   "Normal",
+   "Low"
+  ],
+  "labels": [
+   "Alignment",
+   "Track",
+   "Substructure",
+   "Drainage",
+   "Structures",
+   "Overhead line",
+   "Signalling",
+   "Land"
+  ],
+  "stages": [
+   "Feasibility study",
+   "Permit design",
+   "Construction design",
+   "As built"
+  ]
+ }
+}

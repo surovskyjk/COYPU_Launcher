@@ -16,7 +16,9 @@ COYPU Launcher is one desktop app for the whole COYPU toolchain. It:
 - teaches the railway engineering behind the tools in the **Academy**: articles, a Czech–English–German
   glossary, the manuals of every tool and a list of sources;
 - links the most important Czech and EU legislation, technical standards and Správa železnic regulations
-  under **References**.
+  under **References**;
+- keeps **projects** in a small local common data environment (CDE): agreed folders and container names, a
+  delivery plan with the ISO 19650 information states and issues exchanged as BCF.
 
 The interface is in **Czech, English and German**.
 
@@ -55,7 +57,9 @@ Vltavou – Neratovice). They show the folder paths of the test computer; on Win
    the download cache
 6. [Settings and privacy](06-settings-and-privacy.md) — language, updates, animations, removing the
    launcher's data, privacy and compliance
-7. [Troubleshooting](07-troubleshooting.md) — messages and what to do about them, reporting a problem
+7. [Projects (CDE)](07-projects.md) — a local common data environment: project folders and conventions,
+   the delivery plan and the ISO 19650 states, issues in BCF, the change log and integrity check, presets
+8. [Troubleshooting](08-troubleshooting.md) — messages and what to do about them, reporting a problem
 
 ## Important
 
