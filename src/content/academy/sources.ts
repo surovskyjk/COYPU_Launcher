@@ -62,7 +62,7 @@ export const mdcr: Source = {
     en: 'Ministry of Transport of the Czech Republic',
     de: 'Verkehrsministerium der Tschechischen Republik',
   },
-  url: 'https://www.mdcr.cz/',
+  url: 'https://md.gov.cz/',
 };
 
 export const cuzk: Source = {

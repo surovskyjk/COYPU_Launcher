@@ -14,7 +14,9 @@ COYPU Launcher je jedna desktopová aplikace pro celý řetězec nástrojů COYP
 - spravuje jednu **pracovní složku**, kde se potkávají vstupy a výstupy všech nástrojů;
 - provází řetězcem **návody krok za krokem**;
 - v **Akademii** vysvětluje železniční inženýrství, na kterém nástroje stojí: články, česko-anglicko-německý
-  slovník, příručky všech nástrojů a přehled zdrojů.
+  slovník, příručky všech nástrojů a přehled zdrojů;
+- v části **Předpisy a normy** odkazuje na nejdůležitější české a evropské právní předpisy, technické normy
+  a předpisy Správy železnic.
 
 Rozhraní je **česky, anglicky a německy**.
 
@@ -25,7 +27,7 @@ Rozhraní je **česky, anglicky a německy**.
 | **COYPU Feeder** | Z trati v OpenStreetMap proloží spojitou osu; exportuje LandXML 1.2. | instalace, aktualizace, spuštění |
 | **COYPU** | Převýšení, dovolené rychlosti a simulace jízdních dob; ukládá projekty `.coypu`. | instalace, aktualizace, spuštění |
 | **COYPU Karto** | Z projektů `.coypu` kreslí mapy jízdních dob po české síti. | instalace, aktualizace, spuštění |
-| **COYPU Builder** | 3D model a otevřený BIM (IFC 4.3). V rané fázi vývoje. | spuštění ze zdrojového kódu |
+| **COYPU Builder** | 3D model na terénu, návrh osy (PI/VPI) a export LandXML; IFC 4.3 se připravuje. Ve vývoji. | spuštění ze zdrojového kódu |
 | **COYPU Designer** | Návrh a posouzení železničního spodku. | ohlášen, zatím není k dispozici |
 | **TrackDesignUtility** | Doprovodný nástroj: pozemky katastru nemovitostí dotčené stavbou. | instalace, aktualizace, spuštění |
 
@@ -46,7 +48,8 @@ Ukazují cesty ke složkám testovacího počítače; ve Windows vypadají vaše
 2. [Úvod a nástroje](02-home-and-tools.md) — úvodní obrazovka, instalace, aktualizace, spuštění
    a odinstalace nástrojů, instalace ze souboru, návrat k předchozí verzi, COYPU Builder ze zdrojového kódu
 3. [Soubory](03-files.md) — náhledy os, projektů a tabulek, předání souborů do COYPU Karto a COYPU Builder
-4. [Návody a Akademie](04-guides-and-academy.md) — návody krok za krokem, články, slovník, příručky a zdroje
+4. [Návody a Akademie](04-guides-and-academy.md) — návody krok za krokem, články, slovník, příručky, zdroje
+   a Předpisy a normy
 5. [Data a složky](05-data-and-folders.md) — pracovní složka a její podsložky, nainstalované nástroje, data
    nástrojů, mezipaměť stahování
 6. [Nastavení a soukromí](06-settings-and-privacy.md) — jazyk, aktualizace, animace, odstranění dat

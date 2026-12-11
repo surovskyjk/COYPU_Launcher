@@ -234,23 +234,23 @@ Weitere Wege: der Reiter **Search** (nach **Timetable line number (ref tag)**, *
         body: {
           cs: `**Step 2 — Select Section** (Výběr úseku) vypíše úseky relace jako koleje v seznamu **Select tracks to export:** a v mapě je vykreslí různými barvami. Osa se prokládá podle **jedné** koleje — první vybrané.
 
-- Pokud trať přišla jako několik kolejí, které tvoří jednu trasu, vyberte všechny a klikněte na **🔗 Merge selected** (Sloučit vybrané); konce vzdálené více než 50 m sloučit nelze.
-- Potřebujete-li jen část koleje, vyberte ji, klikněte na **📍 Split at map point** (Rozdělit v bodě mapy) a klikněte do mapy.
-- Nepotřebné koleje odstraňte tlačítkem **🗑 Remove selected**.
+- Pokud trať přišla jako několik kolejí, které tvoří jednu trasu, vyberte všechny a klikněte na **Merge selected** (Sloučit vybrané); konce vzdálené více než 50 m sloučit nelze.
+- Potřebujete-li jen část koleje, vyberte ji, klikněte na **Split at map point** (Rozdělit v bodě mapy) a klikněte do mapy.
+- Nepotřebné koleje odstraňte tlačítkem **Remove selected**.
 
 Zkontrolujte, že je vybrána správná kolej, a klikněte na **Next → Configure** (Další → Konfigurace).`,
           en: `**Step 2 — Select Section** lists the ways of the relation as tracks under **Select tracks to export:** and draws them on the map in different colours. The alignment is fitted to **one** track — the first selected one.
 
-- If the line arrived as several tracks that form one route, select them all and click **🔗 Merge selected** (ends more than 50 m apart are refused).
-- If you need only part of a track, select it, click **📍 Split at map point** and click the map.
-- Remove tracks you do not need with **🗑 Remove selected**.
+- If the line arrived as several tracks that form one route, select them all and click **Merge selected** (ends more than 50 m apart are refused).
+- If you need only part of a track, select it, click **Split at map point** and click the map.
+- Remove tracks you do not need with **Remove selected**.
 
 Make sure the right track is selected and click **Next → Configure**.`,
           de: `**Step 2 — Select Section** (Abschnitt wählen) listet die Wege der Relation als Gleise unter **Select tracks to export:** und zeichnet sie farbig in die Karte. Die Achse wird an **ein** Gleis angepasst — das erste ausgewählte.
 
-- Kam die Strecke als mehrere Gleise, die eine Route bilden, wählen Sie alle aus und klicken Sie auf **🔗 Merge selected** (Auswahl zusammenführen); Enden, die mehr als 50 m auseinanderliegen, werden abgelehnt.
-- Brauchen Sie nur einen Teil, wählen Sie das Gleis, klicken Sie auf **📍 Split at map point** und dann in die Karte.
-- Nicht benötigte Gleise entfernen Sie mit **🗑 Remove selected**.
+- Kam die Strecke als mehrere Gleise, die eine Route bilden, wählen Sie alle aus und klicken Sie auf **Merge selected** (Auswahl zusammenführen); Enden, die mehr als 50 m auseinanderliegen, werden abgelehnt.
+- Brauchen Sie nur einen Teil, wählen Sie das Gleis, klicken Sie auf **Split at map point** und dann in die Karte.
+- Nicht benötigte Gleise entfernen Sie mit **Remove selected**.
 
 Prüfen Sie, dass das richtige Gleis gewählt ist, und klicken Sie auf **Next → Configure**.`,
         },
@@ -330,7 +330,7 @@ Warten Sie auf *3/3 algorithms succeeded*. Vergleichen Sie auf den Karten **Max 
 - zadejte novou hodnotu do **Radius [m]** u oblouku nebo do **Spiral L [m]** u přechodnice;
 - nadbytečný oblouk odstraňte tlačítkem **Omit PI**;
 - klikněte v panelu nástrojů na **Edit mode**, odemkněte vrchol a přetáhněte ho v mapě;
-- rozbalte **Consolidate curve runs**, klikněte na **🔍 Scan** a pak na **✅ Apply selected** — sloučí po sobě jdoucí oblouky téhož směru.
+- rozbalte **Consolidate curve runs**, klikněte na **Scan** a pak na **Apply selected** — sloučí po sobě jdoucí oblouky téhož směru.
 
 Úpravy, které by porušily tečnový polygon nebo spojitost C1, se odmítnou; **Undo** (Ctrl+Z) vrátí každou úpravu. Nakonec klikněte na **Accept →** (Přijmout).`,
           en: `**Step 5 — Refine & Consolidate** lists every element in the table under the map and shows the deviation figures in the status bar (Δmean, RMSE, Δmax, C1). For a first run you can keep the alignment as it is. To improve it:
@@ -338,7 +338,7 @@ Warten Sie auf *3/3 algorithms succeeded*. Vergleichen Sie auf den Karten **Max 
 - type a new value into **Radius [m]** of an Arc row or **Spiral L [m]** of a spiral row;
 - remove a superfluous curve with **Omit PI**;
 - click **Edit mode** in the toolbar, unlock a PI and drag it on the map;
-- open **Consolidate curve runs**, click **🔍 Scan**, then **✅ Apply selected** to merge successive curves turning the same way.
+- open **Consolidate curve runs**, click **Scan**, then **Apply selected** to merge successive curves turning the same way.
 
 Edits that would break the tangent polygon or C1 continuity are refused; **Undo** (Ctrl+Z) reverses any edit. Finally click **Accept →**.`,
           de: `**Step 5 — Refine & Consolidate** (Verfeinern und Zusammenfassen) listet alle Elemente in der Tabelle unter der Karte und zeigt die Abweichungen in der Statusleiste (Δmean, RMSE, Δmax, C1). Beim ersten Durchgang können Sie die Achse so lassen. Zum Verbessern:
@@ -346,7 +346,7 @@ Edits that would break the tangent polygon or C1 continuity are refused; **Undo*
 - tragen Sie in **Radius [m]** eines Bogens oder **Spiral L [m]** eines Übergangsbogens einen neuen Wert ein;
 - entfernen Sie einen überflüssigen Bogen mit **Omit PI**;
 - klicken Sie in der Werkzeugleiste auf **Edit mode**, entsperren Sie einen Tangentenschnittpunkt und ziehen Sie ihn in der Karte;
-- öffnen Sie **Consolidate curve runs**, klicken Sie auf **🔍 Scan** und dann auf **✅ Apply selected**, um aufeinanderfolgende gleichsinnige Bögen zusammenzufassen.
+- öffnen Sie **Consolidate curve runs**, klicken Sie auf **Scan** und dann auf **Apply selected**, um aufeinanderfolgende gleichsinnige Bögen zusammenzufassen.
 
 Änderungen, die das Tangentenpolygon oder die C1-Stetigkeit verletzen würden, werden abgelehnt; **Undo** (Strg+Z) nimmt jede Änderung zurück. Klicken Sie zuletzt auf **Accept →**.`,
         },
@@ -367,28 +367,28 @@ Edits that would break the tangent polygon or C1 continuity are refused; **Undo*
         body: {
           cs: `V kroku **Step 6 — Stations** (Stanice):
 
-1. Klikněte na **⚡ Auto-detect**. Stanice, zastávky a místa zastavení z OpenStreetMap do 100 m od osy se objeví v tabulce pod mapou.
-2. Klikněte na **🏛 Municipality & population** (Obec a počet obyvatel) — podle počtu obyvatel se určí zastavení spěšných vlaků.
+1. Klikněte na **Auto-detect**. Stanice, zastávky a místa zastavení z OpenStreetMap do 100 m od osy se objeví v tabulce pod mapou.
+2. Klikněte na **Municipality & population** (Obec a počet obyvatel) — podle počtu obyvatel se určí zastavení spěšných vlaků.
 3. Zkontrolujte zastavovací vzory ve sloupcích **Os**, **Sp** a **Ex**: Os staví všude, Sp v koncových zastávkách a v obcích nad **Sp threshold:** (výchozí 2 000 obyvatel), Ex v koncových zastávkách. Vlastní zaškrtnutí Sp nebo Ex je ruční přepis pravidla.
-4. Chybějící zastávky doplňte tlačítkem **📍 Place on map** nebo **＋ Add row**.
+4. Chybějící zastávky doplňte tlačítkem **Place on map** nebo **Add row**.
 5. Klikněte na **Next →** (Další).
 
 Při exportu se seznam uloží vedle souboru LandXML jako CSV zastávek pro COYPU.`,
           en: `In **Step 6 — Stations**:
 
-1. Click **⚡ Auto-detect**. OpenStreetMap stations, halts and stop positions within 100 m of the alignment appear in the table under the map.
-2. Click **🏛 Municipality & population** — the number of inhabitants decides where semi-fast trains stop.
+1. Click **Auto-detect**. OpenStreetMap stations, halts and stop positions within 100 m of the alignment appear in the table under the map.
+2. Click **Municipality & population** — the number of inhabitants decides where semi-fast trains stop.
 3. Check the stopping patterns in the **Os**, **Sp** and **Ex** columns: Os stops everywhere, Sp at the end stops and in municipalities above the **Sp threshold:** (default 2 000 inhabitants), Ex at the end stops. A tick you set yourself in Sp or Ex is a manual override.
-4. Add missing stops with **📍 Place on map** or **＋ Add row**.
+4. Add missing stops with **Place on map** or **Add row**.
 5. Click **Next →**.
 
 The export writes the list next to the LandXML as COYPU's stops CSV.`,
           de: `In **Step 6 — Stations** (Bahnhöfe):
 
-1. Klicken Sie auf **⚡ Auto-detect**. Bahnhöfe, Haltepunkte und Haltepositionen aus OpenStreetMap bis 100 m von der Achse erscheinen in der Tabelle unter der Karte.
-2. Klicken Sie auf **🏛 Municipality & population** (Gemeinde und Einwohner) — die Einwohnerzahl entscheidet, wo Eilzüge halten.
+1. Klicken Sie auf **Auto-detect**. Bahnhöfe, Haltepunkte und Haltepositionen aus OpenStreetMap bis 100 m von der Achse erscheinen in der Tabelle unter der Karte.
+2. Klicken Sie auf **Municipality & population** (Gemeinde und Einwohner) — die Einwohnerzahl entscheidet, wo Eilzüge halten.
 3. Prüfen Sie die Haltemuster in den Spalten **Os**, **Sp** und **Ex**: Os hält überall, Sp an den Endhalten und in Gemeinden über **Sp threshold:** (Standard 2 000 Einwohner), Ex an den Endhalten. Ein selbst gesetztes Häkchen bei Sp oder Ex ist eine manuelle Übersteuerung.
-4. Fehlende Halte ergänzen Sie mit **📍 Place on map** oder **＋ Add row**.
+4. Fehlende Halte ergänzen Sie mit **Place on map** oder **Add row**.
 5. Klicken Sie auf **Next →**.
 
 Der Export schreibt die Liste als Halte-CSV für COYPU neben die LandXML.`,
@@ -415,7 +415,7 @@ V kroku **Step 8 — Vertical Profile** (Niveleta):
 1. Ponechte **Elevation source:** na **ČÚZK DMR 5G (CZ, ~0.2 m accuracy)** a nastavte **Sample interval:**.
 2. Klikněte na **Sample terrain** a počkejte na *Sampled … points*. Pod mapou se objeví graf podélného profilu.
 3. Nastavte **Max gradient:** (výchozí 15,0 ‰) — pevná mez; kde je terén strmější, niveleta ho opustí v zářezu nebo násypu.
-4. Pro tunely a mosty přidejte úsek v **Direct connections (tunnels / bridges)** tlačítkem **＋ Add range**.
+4. Pro tunely a mosty přidejte úsek v **Direct connections (tunnels / bridges)** tlačítkem **Add range**.
 5. Klikněte na **Apply / Confirm Profile →**.`,
           en: `**Step 7 — Cross-Section** is optional: **Run Analysis** shows where high embankments or deep cuttings would be needed, **Skip →** goes on without it.
 
@@ -424,7 +424,7 @@ In **Step 8 — Vertical Profile**:
 1. Keep **Elevation source:** at **ČÚZK DMR 5G (CZ, ~0.2 m accuracy)** and set the **Sample interval:**.
 2. Click **Sample terrain** and wait for *Sampled … points*. The profile chart appears under the map.
 3. Set **Max gradient:** (default 15.0 ‰) — a hard limit; where the terrain is steeper, the design line leaves it in cut or fill.
-4. For tunnels and viaducts, add a range under **Direct connections (tunnels / bridges)** with **＋ Add range**.
+4. For tunnels and viaducts, add a range under **Direct connections (tunnels / bridges)** with **Add range**.
 5. Click **Apply / Confirm Profile →**.`,
           de: `**Step 7 — Cross-Section** (Querprofile) ist optional: **Run Analysis** zeigt, wo hohe Dämme oder tiefe Einschnitte nötig wären, **Skip →** überspringt den Schritt.
 
@@ -433,7 +433,7 @@ In **Step 8 — Vertical Profile** (Längsschnitt):
 1. Behalten Sie **Elevation source:** auf **ČÚZK DMR 5G (CZ, ~0.2 m accuracy)** und setzen Sie **Sample interval:**.
 2. Klicken Sie auf **Sample terrain** und warten Sie auf *Sampled … points*. Unter der Karte erscheint das Längsschnitt-Diagramm.
 3. Setzen Sie **Max gradient:** (Standard 15,0 ‰) — eine harte Grenze; wo das Gelände steiler ist, verlässt die Gradiente es im Einschnitt oder Damm.
-4. Für Tunnel und Brücken fügen Sie unter **Direct connections (tunnels / bridges)** mit **＋ Add range** einen Bereich hinzu.
+4. Für Tunnel und Brücken fügen Sie unter **Direct connections (tunnels / bridges)** mit **Add range** einen Bereich hinzu.
 5. Klicken Sie auf **Apply / Confirm Profile →**.`,
         },
         actions: [
@@ -455,7 +455,7 @@ In **Step 8 — Vertical Profile** (Längsschnitt):
 
 1. V poli **Preset:** zvolte **S-JTSK / Krovak East North (EPSG:5514)** — COYPU čte LandXML ve výchozím stavu v EPSG:5514. Volbu **Force all coordinates positive** nechte nezaškrtnutou.
 2. Klikněte na **Browse…** (Procházet), otevřete složku \`Feeder\` v pracovní složce, zadejte název souboru a potvrďte uložení.
-3. Volitelně soubor zkontrolujte tlačítkem **👁 Preview LandXML**.
+3. Volitelně soubor zkontrolujte tlačítkem **Preview LandXML**.
 4. Klikněte na **▶ Start Export** a počkejte na **Export complete!**.
 
 Složka teď obsahuje soubor LandXML 1.2 a, pokud existují stanice, i stejnojmenné CSV. Převýšení se zapíše jako nulové zástupné hodnoty; navrhne ho až COYPU. Nakonec uložte relaci přes **File ▸ Save project** (Ctrl+S) jako \`.coypuf\` do stejné složky.`,
@@ -463,7 +463,7 @@ Složka teď obsahuje soubor LandXML 1.2 a, pokud existují stanice, i stejnojme
 
 1. Under **Preset:** choose **S-JTSK / Krovak East North (EPSG:5514)** — COYPU reads LandXML in EPSG:5514 by default. Leave **Force all coordinates positive** unticked.
 2. Click **Browse…**, open the \`Feeder\` folder of your workspace, type a file name and save.
-3. Optionally check the file with **👁 Preview LandXML**.
+3. Optionally check the file with **Preview LandXML**.
 4. Click **▶ Start Export** and wait for **Export complete!**.
 
 The folder now holds the LandXML 1.2 file and, when there are stations, a CSV of the same name. Cant is written as 0 mm placeholders; COYPU designs it. Finally save the session with **File ▸ Save project** (Ctrl+S) as a \`.coypuf\` in the same folder.`,
@@ -471,7 +471,7 @@ The folder now holds the LandXML 1.2 file and, when there are stations, a CSV of
 
 1. Wählen Sie unter **Preset:** **S-JTSK / Krovak East North (EPSG:5514)** — COYPU liest LandXML standardmäßig in EPSG:5514. Lassen Sie **Force all coordinates positive** deaktiviert.
 2. Klicken Sie auf **Browse…**, öffnen Sie den Ordner \`Feeder\` im Arbeitsordner, geben Sie einen Dateinamen ein und speichern Sie.
-3. Optional prüfen Sie die Datei mit **👁 Preview LandXML**.
+3. Optional prüfen Sie die Datei mit **Preview LandXML**.
 4. Klicken Sie auf **▶ Start Export** und warten Sie auf **Export complete!**.
 
 Der Ordner enthält nun die LandXML-1.2-Datei und, wenn es Halte gibt, eine gleichnamige CSV. Die Überhöhung wird mit 0 mm als Platzhalter geschrieben; COYPU entwirft sie. Speichern Sie zuletzt die Sitzung mit **File ▸ Save project** (Strg+S) als \`.coypuf\` im selben Ordner.`,

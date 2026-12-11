@@ -3,16 +3,31 @@
 [Obsah](index.md) · Předchozí: [Instalace](01-installation.md) · Další: [Soubory](03-files.md)
 
 Postranní panel vlevo vede na všechny obrazovky: **Úvod**, **Nástroje**, **Soubory**, **Návody**,
-**Akademie**, **Data a složky** a dole **Nastavení** a **O aplikaci**. Pod nimi je přepínač jazyka
+**Akademie**, **Předpisy a normy**, **Data a složky** a dole **Nastavení** a **O aplikaci**. Pod nimi je přepínač jazyka
 **CS / EN / DE** a verze launcheru.
 
 ## Úvodní obrazovka
 
 ![Úvodní obrazovka](../img/cs/01-home.png)
 
-Horní část úvodní obrazovky tvoří živá mapa české železniční sítě. Přejeďte po ní ukazatelem a uvidíte názvy
-stanic; kliknutím na stanici z ní vypravíte vlak. Vlaky jezdí po hlavních tratích a mapa se s ukazatelem
-mírně naklání. Tlačítka vedle ní vedou k nejčastějším úkolům:
+Horní část úvodní obrazovky tvoří mapa české železniční sítě z otevřených dat ČÚZK Data200: hlavní tratě
+silně, vedlejší tence, se značkami pro dvou- a vícekolejné, elektrizované a úzkorozchodné tratě (viz legenda
+pod mapou). Přejeďte po mapě ukazatelem a uvidíte názvy stanic; kliknutím na stanici z ní vypravíte vlak.
+**Mapové podklady** pod mapou otevřou podmínky poskytování dat ČÚZK.
+
+Tlačítka nad mapou přepínají její zobrazení. **Síť** ukazuje tratě, jak je popsáno výše; tlačítko každého
+nástroje ukáže, co nástroj s tratí dělá:
+
+| Zobrazení | Co mapa ukazuje |
+|---|---|
+| **Feeder** | Vrcholy lomených čar tratí, kterými COYPU Feeder prokládá osu |
+| **COYPU** | Trakci: elektrizované a neelektrizované tratě |
+| **Karto** | Přibližnou vzdálenost po kolejích od Praha hl. n. v pěti pásmech |
+| **Builder** | Pražce podél hlavních tratí |
+| **Designer** | Mřížku zaměření 20 km (COYPU Designer se připravuje) |
+| **TrackDesignUtility** | Koridor podél trati, jehož pozemky nástroj najde |
+
+Tlačítka vedle mapy vedou k nejčastějším úkolům:
 
 - **Získat nástroje** otevře obrazovku **Nástroje**,
 - **Projít návod** otevře návod *Z OpenStreetMap do mapy jízdních dob*,
@@ -26,8 +41,9 @@ nastavení systému** je launcher omezí, když mají Windows vypnuté *Efekty a
 
 ![Tabule odjezdů a řetězec](../img/cs/02-home-board.png)
 
-Pod mapou ukazuje tabule **Odjezdy** nástroje jako vlaky na nádražní tabuli. Každý nástroj má svůj druh
-vlaku (Os, R, Ex, Sp, Nex, Mn), sloupec **Verze** ukazuje nainstalovanou verzi a **Poznámka** jeho stav:
+Pod mapou ukazuje tabule **Odjezdy** nástroje jako vlaky na nádražní tabuli. Sloupec **Vlak** dává každému
+nástroji jen pro orientaci druh a číslo vlaku (Os, R, Ex, Sp, Nex, Mn), sloupec **Verze** ukazuje
+nainstalovanou verzi a **Poznámka** jeho stav:
 
 | Poznámka | Význam |
 |---|---|
@@ -49,9 +65,9 @@ vlaku (Os, R, Ex, Sp, Nex, Mn), sloupec **Verze** ukazuje nainstalovanou verzi a
 ### Řetězec
 
 **Řetězec** ukazuje, jak si nástroje předávají data: data OSM → COYPU Feeder → LandXML → COYPU → `.coypu` →
-COYPU Karto → mapa, s odbočkami COYPU Builder (3D model), COYPU Designer (spodek) a TrackDesignUtility
-(pozemky). Najeďte ukazatelem na nástroj, na tabuli nebo v řetězci, a mapa sítě nahoře ukáže, co nástroj
-s tratí dělá. Kliknutím na nástroj v řetězci otevřete obrazovku **Nástroje**.
+COYPU Karto → mapa, s odbočkami LandXML a `.coypu` → COYPU Builder → 3D model, LandXML → COYPU Designer →
+spodek a LandXML → TrackDesignUtility → pozemky. Najeďte ukazatelem na nástroj, na tabuli nebo v řetězci,
+a mapa nahoře se přepne na zobrazení toho nástroje, dokud ukazatel neodsunete. Kliknutím na nástroj v řetězci otevřete obrazovku **Nástroje**.
 
 Je-li automatická kontrola aktualizací vypnutá a launcher ještě nemá informace o vydáních, ukáže úvodní
 obrazovka **Automatická kontrola aktualizací je vypnutá.** s tlačítkem **Zkontrolovat aktualizace**.

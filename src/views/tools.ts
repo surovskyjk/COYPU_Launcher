@@ -65,7 +65,6 @@ export function toolsView(): View {
       noRelease: d.tools.noReleaseHelp,
       development: d.tools.developmentHelp,
       planned: d.tools.plannedHelp,
-      unchecked: d.tools.uncheckedHelp,
       rateLimited: d.tools.rateLimitedHelp,
     };
     const status = store.releases[tool.id]?.status;
@@ -98,9 +97,8 @@ export function toolsView(): View {
 
     const note = tool.launch?.console ? d.tools.consoleNote : tool.id === 'karto' ? d.tools.browserNote : null;
 
-    return h('article', { class: `tool-card s-${s.key}${tool.status === 'planned' ? ' planned' : ''}${s.running ? ' running' : ''}`, style: `--accent:${tool.accent}` },
+    return h('article', { class: `tool-card s-${s.key}${tool.status === 'planned' ? ' planned' : ''}${s.running ? ' running' : ''}` },
       h('div', { class: 'tool-top' },
-        h('span', { class: 'cat big' }, tool.trainCategory),
         h('div', { class: 'tool-title' }, h('h3', null, tool.name), h('span', { class: 'role' }, roles[tool.id].role)),
         h('span', { class: 'pill' }, statusLabel(s))),
       h('p', { class: 'summary' }, roles[tool.id].summary),

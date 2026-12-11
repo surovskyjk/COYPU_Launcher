@@ -17,9 +17,7 @@ export function showConsent(): Promise<void> {
       clear(dlg);
       const wsLabel = h('code', { class: 'path' }, workspace ?? store.info.paths.workspace);
       dlg.append(
-        h('div', { class: 'consent-head' },
-          h('span', { class: 'eyebrow' }, d.home.eyebrow),
-          h('h2', { id: 'consent-title' }, d.consent.title)),
+        h('div', { class: 'consent-head' }, h('h2', { id: 'consent-title' }, d.consent.title)),
         h('section', null,
           h('h3', null, d.consent.chooseLanguage),
           h('div', { class: 'lang-cards', role: 'group' },

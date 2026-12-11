@@ -85,7 +85,7 @@
                      "args": ["--path", "client"], "fileArgs": ["--", "--project", "{file}"],
                      "fileTypes": ["landxml", "coypu", "coypub"] },
       "workspaceDirs": ["Builder"],
-      "produces": ["coypub"],
+      "produces": ["coypub", "landxml"],
       "consumes": ["landxml", "coypu"],
       "manual": true
     },

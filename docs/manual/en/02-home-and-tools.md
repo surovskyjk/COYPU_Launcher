@@ -3,16 +3,31 @@
 [Contents](index.md) · Previous: [Installation](01-installation.md) · Next: [Files](03-files.md)
 
 The sidebar on the left leads to every screen: **Home**, **Tools**, **Files**, **Guides**, **Academy**,
-**Data & folders**, and at the bottom **Settings** and **About**. Below them are the language switch
+**References**, **Data & folders**, and at the bottom **Settings** and **About**. Below them are the language switch
 **CS / EN / DE** and the version of the launcher.
 
 ## The home screen
 
 ![The home screen](../img/en/01-home.png)
 
-The top of the home screen shows a living map of the Czech railway network. Move the pointer over it to see
-station names; click a station to dispatch a train from it. Trains follow the main lines and the map tilts
-slightly with the pointer. The buttons next to it lead to the most common tasks:
+The top of the home screen shows the Czech railway network drawn from ČÚZK Data200 open data: main lines
+in bold, branch lines thin, with marks for lines with two or more tracks, electrified lines and narrow
+gauge (see the legend under the map). Move the pointer over the map to see station names; click a station
+to dispatch a train from it. **Map data** under the map opens ČÚZK's terms of use.
+
+The buttons above the map switch its view. **Network** shows the lines as described above; each tool's
+button shows what that tool does with a line:
+
+| View | What the map shows |
+|---|---|
+| **Feeder** | The vertices of the line polylines, which COYPU Feeder fits an alignment to |
+| **COYPU** | Traction: electrified and non-electrified lines |
+| **Karto** | The approximate distance along the rails from Praha hl. n., in five bands |
+| **Builder** | Sleepers along the main lines |
+| **Designer** | A 20 km survey grid (COYPU Designer is planned) |
+| **TrackDesignUtility** | A corridor along a line, whose land parcels the tool finds |
+
+The buttons next to the map lead to the most common tasks:
 
 - **Get the tools** opens the **Tools** screen,
 - **Follow the guide** opens the guide *From OpenStreetMap to a travel-time map*,
@@ -26,9 +41,9 @@ system setting** the launcher reduces them when Windows has *Animation effects* 
 
 ![The departure board and the chain](../img/en/02-home-board.png)
 
-Below the map, the **Departures** board lists the tools like trains on a station board. Each tool has its own
-train category (Os, R, Ex, Sp, Nex, Mn), the **Version** column shows the installed version, and
-**Remark** shows its state:
+Below the map, the **Departures** board lists the tools like trains on a station board. The **Train**
+column gives each tool a train category and number (Os, R, Ex, Sp, Nex, Mn) for orientation only, the
+**Version** column shows the installed version, and **Remark** shows its state:
 
 | Remark | Meaning |
 |---|---|
@@ -50,9 +65,9 @@ train category (Os, R, Ex, Sp, Nex, Mn), the **Version** column shows the instal
 ### The chain
 
 **The chain** shows how the tools hand data to each other: OSM data → COYPU Feeder → LandXML → COYPU →
-`.coypu` → COYPU Karto → map, with COYPU Builder (3D model), COYPU Designer (substructure) and
-TrackDesignUtility (land parcels) branching off. Move the pointer over a tool, on the board or in the chain,
-and the network map at the top shows what that tool does to a line. Click a tool in the chain to open the
+`.coypu` → COYPU Karto → map, with branches LandXML and `.coypu` → COYPU Builder → 3D model, LandXML →
+COYPU Designer → substructure, and LandXML → TrackDesignUtility → land parcels. Move the pointer over a tool,
+on the board or in the chain, and the map at the top switches to that tool's view until you move away. Click a tool in the chain to open the
 **Tools** screen.
 
 If automatic update checks are off and the launcher has no release information yet, the home screen shows

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { articles, glossary, sourceGroups } from './academy';
 import { guides } from './guides';
+import { referenceGroups, referenceUrl } from './references';
 import type { L10n } from './types';
 
 // Keep in sync with ALLOWED_HOSTS in src-tauri/src/launch.rs
@@ -49,5 +50,38 @@ describe('guides', () => {
         }
       }
     }
+  });
+});
+
+describe('references', () => {
+  const items = referenceGroups.flatMap((g) => g.items);
+  const urls = [...items.flatMap((r) => (r.url ? [r.url] : [])), ...referenceGroups.flatMap((g) => g.links ?? []).map((x) => x.url)];
+  it('every link is https on an allowlisted host, in every language', () => {
+    expect(urls.length).toBeGreaterThan(20);
+    for (const u of urls) {
+      for (const l of ['cs', 'en', 'de'] as const) {
+        const resolved = referenceUrl(u, l);
+        expect(resolved.startsWith('https://'), resolved).toBe(true);
+        expect(resolved.includes('{'), resolved).toBe(false);
+        expect(allowed.has(host(resolved)), resolved).toBe(true);
+      }
+    }
+  });
+  it('EUR-Lex links open in the language of the app', () => {
+    const lex = urls.filter((u) => host(referenceUrl(u, 'en')) === 'eur-lex.europa.eu');
+    expect(lex.length).toBeGreaterThan(5);
+    for (const u of lex) expect(referenceUrl(u, 'cs')).toContain('/legal-content/CS/');
+  });
+  it('groups and items are complete in three languages', () => {
+    for (const g of referenceGroups) {
+      expect(full(g.title) && full(g.intro), g.id).toBe(true);
+      const codes = g.items.map((r) => r.code);
+      expect(new Set(codes).size, g.id).toBe(codes.length);
+      for (const r of g.items) expect(full(r.title) && full(r.note), r.code).toBe(true);
+      for (const x of g.links ?? []) expect(full(x.label), x.url).toBe(true);
+    }
+  });
+  it('items without a link of their own sit in a group that says where to find them', () => {
+    for (const g of referenceGroups) if (g.items.some((r) => !r.url)) expect(g.links?.length, g.id).toBeGreaterThan(0);
   });
 });

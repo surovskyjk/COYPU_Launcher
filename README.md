@@ -4,8 +4,8 @@
 
 One desktop app for the whole COYPU railway toolchain: it **installs and updates** the tools, **starts** them,
 **passes files between them** with built-in previews, walks you through the chain from OpenStreetMap to
-a travel-time map and a 3D model with **step-by-step guides**, and teaches the railway engineering behind it
-in the **Academy**. Czech, English and German.
+a travel-time map and a 3D model with **step-by-step guides**, teaches the railway engineering behind it
+in the **Academy** and links the key laws, standards and regulations under **References**. Czech, English and German.
 
 ![COYPU Launcher home screen](docs/manual/img/en/01-home.png)
 
@@ -14,7 +14,7 @@ in the **Academy**. Czech, English and German.
 | **COYPU Feeder** | OpenStreetMap railway line → C1-continuous alignment, exported as LandXML 1.2 | install, update, start |
 | **COYPU** | Cant, permissible speeds and running-time simulation; `.coypu` projects | install, update, start |
 | **COYPU Karto** | Travel-time maps of the Czech network (PDF, PNG, HTML) | install, update, start; “Add to COYPU Karto” |
-| **COYPU Builder** | 3D model and open BIM (IFC 4.3) — early development | start from a source checkout; “Open in COYPU Builder” |
+| **COYPU Builder** | 3D model, alignment design (PI/VPI) and LandXML export; IFC 4.3 planned — in development | start from a source checkout; “Open in COYPU Builder” |
 | **COYPU Designer** | Substructure design and analysis | announced, not available yet |
 | **TrackDesignUtility** | Companion tool: affected land parcels from the Czech cadastre | install, update, start |
 
@@ -80,8 +80,8 @@ The engineering results of the COYPU tools must be checked by a qualified person
 
 Jedna aplikace pro celý železniční řetězec COYPU: nástroje **instaluje a aktualizuje**, **spouští** je,
 **předává mezi nimi soubory** s vestavěným náhledem, **návody krok za krokem** provede cestou od
-OpenStreetMap k mapě cestovních dob a 3D modelu a v **Akademii** vysvětluje železniční inženýrství,
-na kterém nástroje stojí. Česky, anglicky a německy.
+OpenStreetMap k mapě cestovních dob a 3D modelu, v **Akademii** vysvětluje železniční inženýrství,
+na kterém nástroje stojí, a v části **Předpisy a normy** odkazuje na hlavní zákony, normy a předpisy. Česky, anglicky a německy.
 
 ![Úvodní obrazovka COYPU Launcheru](docs/manual/img/cs/01-home.png)
 
@@ -90,7 +90,7 @@ na kterém nástroje stojí. Česky, anglicky a německy.
 | **COYPU Feeder** | železniční trať z OpenStreetMap → spojitá osa (C1), export do LandXML 1.2 | instalace, aktualizace, spuštění |
 | **COYPU** | převýšení, dovolené rychlosti a simulace jízdních dob; projekty `.coypu` | instalace, aktualizace, spuštění |
 | **COYPU Karto** | mapy cestovních dob po české síti (PDF, PNG, HTML) | instalace, aktualizace, spuštění; „Přidat do COYPU Karto“ |
-| **COYPU Builder** | 3D model a otevřený BIM (IFC 4.3) — v rané fázi vývoje | spuštění ze zdrojového kódu; „Otevřít v COYPU Builder“ |
+| **COYPU Builder** | 3D model, návrh osy (PI/VPI) a export LandXML; IFC 4.3 se připravuje — ve vývoji | spuštění ze zdrojového kódu; „Otevřít v COYPU Builder“ |
 | **COYPU Designer** | návrh a posouzení železničního spodku | ohlášen, zatím není k dispozici |
 | **TrackDesignUtility** | doprovodný nástroj: dotčené pozemky z katastru nemovitostí | instalace, aktualizace, spuštění |
 

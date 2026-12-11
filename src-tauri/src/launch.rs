@@ -147,11 +147,13 @@ const ALLOWED_HOSTS: &[&str] = &[
     "www.landxml.org",
     "opendatacommons.org",
     "creativecommons.org",
-    "www.naturalearthdata.com",
     "epsg.io",
     "uoou.gov.cz",
     "www.uoou.gov.cz",
-    "www.mdcr.cz",
+    "md.gov.cz",
+    "du.gov.cz",
+    "e-sbirka.gov.cz",
+    "agenturacas.gov.cz",
     "nodejs.org",
     "developer.microsoft.com",
     "tauri.app",
@@ -187,5 +189,8 @@ mod tests {
         assert!(!url_allowed("https://evil.example/?https://www.openstreetmap.org"));
         assert!(!url_allowed("file:///C:/Windows/System32/calc.exe"));
         assert!(!url_allowed("https://www.openstreetmap.org:8443/"));
+        assert!(url_allowed("https://e-sbirka.gov.cz/sb/1994/266"));
+        assert!(url_allowed("https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:32014R1299"));
+        assert!(!url_allowed("https://e-sbirka.gov.cz.evil.example/sb/1994/266"));
     }
 }

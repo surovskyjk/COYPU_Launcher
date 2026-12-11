@@ -3,7 +3,12 @@ import type { AlignmentPreview, Preview } from '../api';
 import { h, icon } from '../dom';
 import { fmt, fmtBytes, fmtDate, fmtNumber, plural, t } from '../i18n';
 
-const KIND_COLORS = ['#e8eefc', '#3fd28b', '#f5c400'];
+// Drawn on white: straights in ink, transitions in railway blue, circular curves in amber.
+const KIND_COLORS = ['#1b2330', '#0b57a4', '#d08a0e'];
+const INK = '#1b2330';
+const INK_SOFT = '#59626e';
+const BLUE = '#0b57a4';
+const UI_FONT = '"Barlow Semi Condensed", sans-serif';
 
 type XY = [number, number];
 
@@ -60,7 +65,7 @@ function planCanvas(a: AlignmentPreview): HTMLElement {
       ctx.stroke();
     }
     const s = map(pts[0]), e = map(pts[pts.length - 1]);
-    for (const [p, c] of [[s, '#3cc8e6'], [e, '#ff8a3d']] as [XY, string][]) {
+    for (const [p, c] of [[s, '#1d6b3b'], [e, '#a3261b']] as [XY, string][]) {
       ctx.beginPath();
       ctx.arc(p[0], p[1], 4.5, 0, Math.PI * 2);
       ctx.fillStyle = c;
@@ -76,26 +81,23 @@ function profileCanvas(a: AlignmentPreview): HTMLElement {
   drawCanvas(canvas, (ctx, map, w, hgt) => {
     const zs = pts.map((p) => p[1]);
     const zmin = Math.min(...zs), zmax = Math.max(...zs);
-    ctx.font = '11px "JetBrains Mono Variable", monospace';
-    ctx.fillStyle = 'rgba(200,215,245,0.7)';
+    ctx.font = `500 12px ${UI_FONT}`;
+    ctx.fillStyle = INK_SOFT;
     ctx.fillText(`${fmtNumber(zmax, 1)} m`, 6, 14);
     ctx.fillText(`${fmtNumber(zmin, 1)} m`, 6, hgt - 6);
-    const grad = ctx.createLinearGradient(0, 0, 0, hgt);
-    grad.addColorStop(0, 'rgba(63,210,139,0.28)');
-    grad.addColorStop(1, 'rgba(63,210,139,0)');
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(...map(p)) : ctx.moveTo(...map(p))));
     ctx.lineTo(map(pts[pts.length - 1])[0], hgt);
     ctx.lineTo(map(pts[0])[0], hgt);
     ctx.closePath();
-    ctx.fillStyle = grad;
+    ctx.fillStyle = 'rgba(11, 87, 164, 0.08)';
     ctx.fill();
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(...map(p)) : ctx.moveTo(...map(p))));
-    ctx.strokeStyle = '#3fd28b';
+    ctx.strokeStyle = BLUE;
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = '#e8eefc';
+    ctx.fillStyle = INK;
     for (const p of pts.length <= 400 ? pts : []) {
       const [x, y] = map(p);
       ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
@@ -115,22 +117,22 @@ function latLonCanvas(line: [number, number][], stops: { lat: number | null; lon
   drawCanvas(canvas, (ctx, map) => {
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(...map(p)) : ctx.moveTo(...map(p))));
-    ctx.strokeStyle = '#f5c400';
+    ctx.strokeStyle = BLUE;
     ctx.lineWidth = 2.6;
     ctx.lineJoin = 'round';
     ctx.stroke();
-    ctx.font = '500 11px "Inter Variable", sans-serif';
+    ctx.font = `600 12px ${UI_FONT}`;
     stopPts.forEach((s, i) => {
       const [x, y] = map(s.p);
       ctx.beginPath();
       ctx.arc(x, y, 3.6, 0, Math.PI * 2);
-      ctx.fillStyle = '#0b1224';
+      ctx.fillStyle = '#fff';
       ctx.fill();
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = '#e8eefc';
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = '#15315a';
       ctx.stroke();
       if (stopPts.length <= 14 || i % Math.ceil(stopPts.length / 14) === 0) {
-        ctx.fillStyle = 'rgba(232,238,252,0.85)';
+        ctx.fillStyle = '#15315a';
         ctx.fillText(s.name, x + 6, y - 5);
       }
     });
@@ -144,19 +146,22 @@ function feederCanvas(reference: XY[], polygon: XY[], pis: { x: number; y: numbe
     ctx.beginPath();
     polygon.forEach((p, i) => (i ? ctx.lineTo(...map(p)) : ctx.moveTo(...map(p))));
     ctx.setLineDash([6, 5]);
-    ctx.strokeStyle = 'rgba(245,196,0,0.8)';
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = INK_SOFT;
+    ctx.lineWidth = 1.2;
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.beginPath();
     reference.forEach((p, i) => (i ? ctx.lineTo(...map(p)) : ctx.moveTo(...map(p))));
-    ctx.strokeStyle = '#3fd28b';
+    ctx.strokeStyle = BLUE;
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = '#f5c400';
+    ctx.fillStyle = '#e4a21b';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1;
     for (const pi of pis) {
       const [x, y] = map([pi.x, pi.y]);
-      ctx.fillRect(x - 3, y - 3, 6, 6);
+      ctx.fillRect(x - 3.5, y - 3.5, 7, 7);
+      ctx.strokeRect(x - 3.5, y - 3.5, 7, 7);
     }
   }, [...reference, ...polygon], { equal: true });
   return canvas;

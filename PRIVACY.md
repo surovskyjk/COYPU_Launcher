@@ -31,7 +31,8 @@ The launcher connects to the internet only to check for and download releases of
 
 **Automatic checks are off until you turn them on.** Like every web server, GitHub receives your IP address
 and the launcher's name and version (User-Agent). GitHub's own privacy statement applies to those requests.
-Links you open (manuals, Academy sources) open in your web browser, only for an allowlisted set of sites.
+Links you open (manuals, Academy sources, References) open in your web browser, only for an allowlisted set
+of sites.
 
 The web interface inside the launcher loads nothing from the internet: fonts, pictures and texts are part of
 the application, and a strict Content Security Policy blocks any other source. The launcher stores no cookies

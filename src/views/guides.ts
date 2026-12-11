@@ -26,7 +26,7 @@ function progressBar(g: Guide): HTMLElement {
 function toolChips(g: Guide): HTMLElement {
   return h('div', { class: 'tool-chips' }, ...g.tools.map((id) => {
     const tl = tool(id);
-    return tl ? h('span', { class: 'tool-chip', style: `--accent:${tl.accent}` }, h('span', { class: 'cat' }, tl.trainCategory), tl.name) : null;
+    return tl ? h('span', { class: 'tool-chip' }, tl.name) : null;
   }));
 }
 
@@ -81,14 +81,14 @@ function guideDetail(g: Guide): View {
     switch (a.kind) {
       case 'install': {
         const tl = tool(a.tool);
-        return tl ? h('a', { class: 'btn small', href: '#/tools', style: `--accent:${tl.accent}` }, icon('download', 14), fmt(d.guides.actionInstall, { name: tl.name })) : null;
+        return tl ? h('a', { class: 'btn small', href: '#/tools' }, icon('download', 14), fmt(d.guides.actionInstall, { name: tl.name })) : null;
       }
       case 'launch': {
         const tl = tool(a.tool);
         if (!tl) return null;
         const s = toolState(tl);
         return h('button', {
-          class: 'btn small primary', type: 'button', style: `--accent:${tl.accent}`,
+          class: 'btn small primary', type: 'button',
           onclick: () => (s.canLaunch ? api.launchTool(tl.id).then(() => toast(fmt(d.tools.launched, { name: tl.name }), 'ok')).catch(err) : navigate('tools')),
         }, icon('play', 14), fmt(d.guides.actionLaunch, { name: tl.name }));
       }

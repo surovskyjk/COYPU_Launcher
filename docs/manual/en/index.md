@@ -14,7 +14,9 @@ COYPU Launcher is one desktop app for the whole COYPU toolchain. It:
 - keeps one **workspace** folder where the inputs and outputs of all tools meet;
 - walks you through the chain with **step-by-step guides**;
 - teaches the railway engineering behind the tools in the **Academy**: articles, a Czech–English–German
-  glossary, the manuals of every tool and a list of sources.
+  glossary, the manuals of every tool and a list of sources;
+- links the most important Czech and EU legislation, technical standards and Správa železnic regulations
+  under **References**.
 
 The interface is in **Czech, English and German**.
 
@@ -25,7 +27,7 @@ The interface is in **Czech, English and German**.
 | **COYPU Feeder** | Takes a railway line from OpenStreetMap and fits a continuous alignment; exports LandXML 1.2. | install, update, start |
 | **COYPU** | Cant, permissible speeds and running-time simulation; saves `.coypu` projects. | install, update, start |
 | **COYPU Karto** | Draws travel-time maps of the Czech network from `.coypu` projects. | install, update, start |
-| **COYPU Builder** | 3D model and open BIM (IFC 4.3). Early development. | start from a source checkout |
+| **COYPU Builder** | 3D model on terrain, alignment design (PI/VPI) and LandXML export; IFC 4.3 is planned. In development. | start from a source checkout |
 | **COYPU Designer** | Substructure design and analysis. | announced, not available yet |
 | **TrackDesignUtility** | Companion tool: land parcels of the Czech cadastre affected by a construction. | install, update, start |
 
@@ -47,8 +49,8 @@ Vltavou – Neratovice). They show the folder paths of the test computer; on Win
    tools, installing from a file, rollback, COYPU Builder from a source checkout
 3. [Files](03-files.md) — previews of alignments, projects and tables, passing files on to COYPU Karto and
    COYPU Builder
-4. [Guides and Academy](04-guides-and-academy.md) — the step-by-step guides, articles, glossary, manuals and
-   sources
+4. [Guides and Academy](04-guides-and-academy.md) — the step-by-step guides, articles, glossary, manuals,
+   sources and References
 5. [Data and folders](05-data-and-folders.md) — the workspace and its folders, installed tools, tool data,
    the download cache
 6. [Settings and privacy](06-settings-and-privacy.md) — language, updates, animations, removing the

@@ -81,7 +81,25 @@ open it on GitHub in your browser. For a repository that is not public yet, the 
 
 Official and open sources in five groups: **Open data and maps**, **Czech infrastructure and cadastre**,
 **European rail framework**, **Data formats and coordinates** and **Data protection**. Technical standards
-(ČSN, EN, TSI) are protected texts; the Academy only names them — consult the current edition from an
-authorised source.
+(ČSN, EN) are protected texts; the Academy only names them — consult the current edition from an
+authorised source. Laws, EU regulations and TSIs are free to read; **References** links them.
 
 The launcher opens links only to the addresses on its list of allowed sites.
+
+## References
+
+![References](../img/en/19-references.png)
+
+**References** lists the legislation, standards and regulations that matter most in railway design and rail
+traffic, in five groups. The links at the top jump to a group.
+
+| Group | Contents | Links to |
+|---|---|---|
+| **Czech legislation** | Railways Act, the building-and-technical and the operating decrees, interoperability, Building Act, Linear Act, expropriation, cadastre | e-Sbírka (the official Collection of Laws) |
+| **EU legislation and TSIs** | Interoperability and safety directives, the Single European Railway Area, TEN-T, the TSIs (infrastructure, energy, control-command and signalling, operation, persons with reduced mobility, tunnels), RINF, CSM | EUR-Lex, in the language of the interface |
+| **Technical standards** | ČSN 73 6360, 73 6320, 73 6380, 73 6201 and the main EN standards (track alignment, track geometry quality, gauges, rail traffic loads, vibration, overhead contact lines, RAMS) | the ČAS search and the ČSN online service (standards are sold, so there is no direct link) |
+| **Správa železnic regulations** | S3, S3/2, S4, S4/4, D1, SM011 and the TKP | the list of regulations on the Správa železnic operations portal |
+| **Authorities, registers and overviews** | the network statement, the Rail Authority, the Ministry of Transport, ERA (TSIs, RINF), TEN-T | the official sites |
+
+**Open** opens the item in your browser. The list is for orientation, not legal advice: always work from the
+version the issuer publishes, because laws and EU acts are amended and standards are reissued.

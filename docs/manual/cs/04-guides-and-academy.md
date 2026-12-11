@@ -80,6 +80,26 @@ a **anglicky** ji otevřou na GitHubu ve vašem prohlížeči. U repozitáře, k
 
 Oficiální a otevřené zdroje v pěti skupinách: **Otevřená data a mapy**, **Česká infrastruktura a katastr**,
 **Evropský železniční rámec**, **Datové formáty a souřadnice** a **Ochrana osobních údajů**. Technické normy
-(ČSN, EN, TSI) jsou chráněné texty; Akademie je pouze jmenuje — používejte platné vydání z oprávněného zdroje.
+(ČSN, EN) jsou chráněné texty; Akademie je pouze jmenuje — používejte platné vydání z oprávněného zdroje.
+Zákony, nařízení EU a TSI jsou volně dostupné; odkazy na ně najdete v části **Předpisy a normy**.
 
 Launcher otevírá odkazy jen na adresy ze svého seznamu povolených stránek.
+
+## Předpisy a normy
+
+![Předpisy a normy](../img/cs/19-references.png)
+
+Obrazovka **Předpisy a normy** uvádí nejdůležitější právní předpisy, normy a předpisy pro projektování
+železnic a drážní dopravu v pěti skupinách. Odkazy nahoře přeskočí na skupinu.
+
+| Skupina | Obsah | Odkazuje na |
+|---|---|---|
+| **Právní předpisy ČR** | zákon o dráhách, vyhláška o stavebním a technickém řádu drah, dopravní řád drah, interoperabilita, stavební zákon, liniový zákon, vyvlastnění, katastr | e-Sbírku (elektronickou Sbírku zákonů) |
+| **Evropské předpisy a TSI** | směrnice o interoperabilitě a bezpečnosti, jednotný evropský železniční prostor, TEN-T, TSI (infrastruktura, energie, řízení a zabezpečení, provoz, osoby s omezenou schopností pohybu, tunely), RINF, CSM | EUR-Lex v jazyce rozhraní |
+| **Technické normy** | ČSN 73 6360, 73 6320, 73 6380, 73 6201 a hlavní normy EN (prostorová poloha koleje, kvalita geometrie koleje, průjezdné průřezy, zatížení od železniční dopravy, vibrace, trolejové vedení, RAMS) | vyhledávání ČAS a službu ČSN online (normy se prodávají, proto bez přímého odkazu) |
+| **Předpisy Správy železnic** | S3, S3/2, S4, S4/4, D1, SM011 a TKP | seznam předpisů na Portálu provozování dráhy |
+| **Úřady, registry a přehledy** | prohlášení o dráze, Drážní úřad, ministerstvo dopravy, ERA (TSI, RINF), TEN-T | oficiální stránky |
+
+**Otevřít** otevře položku v prohlížeči. Přehled slouží k orientaci, nejde o právní radu: vždy vycházejte ze
+znění, které zveřejňuje vydavatel, protože zákony i evropské předpisy se mění a normy vycházejí v nových
+vydáních.

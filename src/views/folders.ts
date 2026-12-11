@@ -21,7 +21,7 @@ export function foldersView(): View {
     return f.id;
   };
 
-  const row = (f: FolderInfo) => h('li', { class: `folder${f.exists ? '' : ' missing'}`, style: f.tool ? `--accent:${tool(f.tool)?.accent ?? 'var(--line)'}` : null },
+  const row = (f: FolderInfo) => h('li', { class: `folder${f.exists ? '' : ' missing'}` },
     h('div', { class: 'folder-main' },
       h('strong', null, label(f)),
       h('code', { class: 'path' }, f.path),

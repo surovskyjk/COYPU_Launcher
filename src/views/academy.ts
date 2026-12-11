@@ -29,11 +29,9 @@ export function academyView(params: string[]): View {
 function articlesTab(): HTMLElement {
   const d = t();
   return h('div', null,
-    h('div', { class: 'article-grid' }, ...articles.map((a, i) => h('a', { class: 'article-card', href: `#/academy/article/${a.id}`, style: `--accent:${a.accent}` },
-      h('span', { class: 'article-no' }, String(i + 1).padStart(2, '0')),
-      h('h3', null, loc(a.title)),
-      h('p', null, loc(a.summary)),
-      h('small', null, icon('clock', 13), ' ', fmt(d.academy.readTime, { n: a.minutes }))))),
+    h('ul', { class: 'article-list' }, ...articles.map((a) => h('li', null, h('a', { href: `#/academy/article/${a.id}` },
+      h('span', { class: 'article-title' }, h('strong', null, loc(a.title)), h('span', null, loc(a.summary))),
+      h('small', null, fmt(d.academy.readTime, { n: a.minutes })))))),
     h('p', { class: 'disclaimer' }, icon('info', 15), h('span', null, d.academy.disclaimer)));
 }
 
@@ -48,14 +46,13 @@ function articleView(a: Article): View {
   const i = articles.indexOf(a);
   const next = articles[i + 1];
   return {
-    el: h('div', { class: 'view article', style: `--accent:${a.accent}` },
+    el: h('div', { class: 'view article' },
       h('a', { class: 'back', href: '#/academy/articles' }, '← ', d.academy.title),
       h('article', null,
         h('header', null,
-          h('span', { class: 'eyebrow' }, `${d.academy.articles} · ${String(i + 1).padStart(2, '0')}`),
           h('h1', null, loc(a.title)),
           h('p', { class: 'lead' }, loc(a.summary)),
-          h('small', { class: 'muted' }, icon('clock', 13), ' ', fmt(d.academy.readTime, { n: a.minutes }))),
+          h('small', { class: 'muted' }, fmt(d.academy.readTime, { n: a.minutes }))),
         md(loc(a.body)),
         a.sources.length ? h('section', { class: 'article-sources' }, h('h2', null, d.academy.sources), h('div', { class: 'source-list' }, ...a.sources.map(sourceButton))) : null,
         h('p', { class: 'disclaimer' }, icon('info', 15), h('span', null, d.academy.disclaimer)),
@@ -96,8 +93,8 @@ function manualsTab(): HTMLElement {
     h('div', { class: 'manual-grid' }, ...tools.map((tl) => {
       const notPublic = store.releases[tl.id]?.status?.state === 'notPublic';
       const roles = d.tool as Record<string, { role: string }>;
-      return h('article', { class: 'manual-card', style: `--accent:${tl.accent}` },
-        h('div', { class: 'tool-top' }, h('span', { class: 'cat big' }, tl.trainCategory), h('div', { class: 'tool-title' }, h('h3', null, tl.name), h('span', { class: 'role' }, roles[tl.id].role))),
+      return h('article', { class: 'manual-card' },
+        h('div', { class: 'tool-top' }, h('div', { class: 'tool-title' }, h('h3', null, tl.name), h('span', { class: 'role' }, roles[tl.id].role))),
         notPublic ? h('span', { class: 'pill small warn' }, icon('lock', 12), d.academy.privateRepo) : null,
         h('div', { class: 'actions' },
           ...(['en', 'cs'] as const).map((l) => {

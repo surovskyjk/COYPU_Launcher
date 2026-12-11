@@ -1,4 +1,17 @@
-import '@fontsource-variable/inter';
+import '@fontsource/barlow/latin-400.css';
+import '@fontsource/barlow/latin-ext-400.css';
+import '@fontsource/barlow/latin-400-italic.css';
+import '@fontsource/barlow/latin-ext-400-italic.css';
+import '@fontsource/barlow/latin-500.css';
+import '@fontsource/barlow/latin-ext-500.css';
+import '@fontsource/barlow/latin-600.css';
+import '@fontsource/barlow/latin-ext-600.css';
+import '@fontsource/barlow-semi-condensed/latin-500.css';
+import '@fontsource/barlow-semi-condensed/latin-ext-500.css';
+import '@fontsource/barlow-semi-condensed/latin-600.css';
+import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
+import '@fontsource/barlow-semi-condensed/latin-700.css';
+import '@fontsource/barlow-semi-condensed/latin-ext-700.css';
 import '@fontsource-variable/jetbrains-mono';
 import './styles/main.css';
 
@@ -13,6 +26,7 @@ import { toolsView } from './views/tools';
 import { filesView } from './views/files';
 import { guidesView } from './views/guides';
 import { academyView } from './views/academy';
+import { referencesView } from './views/references';
 import { foldersView } from './views/folders';
 import { settingsView } from './views/settings';
 import { aboutView } from './views/about';
@@ -23,6 +37,7 @@ const routes: Record<string, { factory: ViewFactory; icon: string }> = {
   files: { factory: filesView, icon: 'files' },
   guides: { factory: guidesView, icon: 'guides' },
   academy: { factory: academyView, icon: 'academy' },
+  references: { factory: referencesView, icon: 'references' },
   folders: { factory: foldersView, icon: 'folders' },
   settings: { factory: settingsView, icon: 'settings' },
   about: { factory: aboutView, icon: 'about' },
@@ -87,19 +102,17 @@ function renderShell() {
   renderRoute();
 }
 
+/** The COYPU mark on the dark sidebar: a line ending in a station (the app icon without its tile). */
 function logo(): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 64 64');
-  svg.setAttribute('width', '34');
-  svg.setAttribute('height', '34');
+  svg.setAttribute('viewBox', '9 9 46 46');
+  svg.setAttribute('width', '32');
+  svg.setAttribute('height', '32');
   svg.setAttribute('aria-hidden', 'true');
   const parts: [string, Record<string, string>][] = [
-    ['rect', { x: '2', y: '2', width: '60', height: '60', rx: '16', fill: '#0e1a38' }],
-    ['path', { d: 'M46 18a20 20 0 1 0 0 28', fill: 'none', stroke: '#3a5a92', 'stroke-width': '12', 'stroke-dasharray': '2 4' }],
-    ['path', { d: 'M46 13a24 24 0 1 0 0 38', fill: 'none', stroke: '#f5c400', 'stroke-width': '2.6' }],
-    ['path', { d: 'M46 23a14 14 0 1 0 0 18', fill: 'none', stroke: '#f5c400', 'stroke-width': '2.6' }],
-    ['circle', { cx: '49', cy: '32', r: '4.5', fill: '#3fd28b' }],
+    ['path', { d: 'M44.1 20.3A16.25 16.25 0 1 0 44.1 43.7', fill: 'none', stroke: '#ffffff', 'stroke-width': '7.4' }],
+    ['circle', { cx: '44.1', cy: '20.3', r: '6.5', fill: '#e4a21b', stroke: '#1b2330', 'stroke-width': '2.1' }],
   ];
   for (const [tag, attrs] of parts) {
     const el = document.createElementNS(ns, tag);

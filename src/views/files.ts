@@ -75,7 +75,7 @@ export function filesView(params: string[]): View {
     const ext = p.info.name.split('.').pop()?.toLowerCase() ?? '';
     const actions: HTMLElement[] = [];
     if (key === 'coypu') {
-      actions.push(h('button', { class: 'btn primary', type: 'button', style: '--accent:#3cc8e6', onclick: () => sendToKarto(p.info.path) }, icon('map', 16), d.files.sendToKarto));
+      actions.push(h('button', { class: 'btn primary', type: 'button', onclick: () => sendToKarto(p.info.path) }, icon('map', 16), d.files.sendToKarto));
     }
     const builder = tool('builder');
     if (builder && BUILDER_TYPES.includes(key)) {
