@@ -35,7 +35,7 @@ interface Chain {
 
 interface Station { name: string; x: number; y: number }
 interface Label { station: Station; text: string; rank: 1 | 2 | 3 }
-interface Train { chain: Chain; s: number; dir: 1 | -1; once: boolean; el: SVGGElement; parts: SVGPathElement[] }
+interface Train { route: Route; s: number; dir: 1 | -1; once: boolean; el: SVGGElement; parts: SVGPathElement[] }
 
 const W = net.size[0];
 const H = net.size[1];
@@ -322,6 +322,7 @@ const at = (r: Route, s: number): Pt => {
   return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 };
 let numberRoutes: Route[] | null = null;
+const lineNumberRoutes = () => (numberRoutes ??= LINE_NUMBERS.map((n) => routeOf(railRoute(n.from, n.to))));
 
 /** The line the tool views follow: Praha – České Budějovice, the fourth transit corridor. */
 export const FEATURED = { from: 'Praha hlavní nádraží', to: 'České Budějovice' };
@@ -482,11 +483,11 @@ export class NetworkMap {
       if (l.rank === 1 || named.has(l)) el('circle', { class: `n-node r${l.rank}`, cx: l.station.x, cy: l.station.y }, this.labelLayer);
     }
 
-    numberRoutes ??= LINE_NUMBERS.map((n) => routeOf(railRoute(n.from, n.to)));
+    const routes = lineNumberRoutes();
     const maxTier = width < 640 ? 1 : 2;
     const th = 11 * 0.72 * px;
     LINE_NUMBERS.forEach((n, i) => {
-      const route = numberRoutes![i];
+      const route = routes[i];
       if (n.tier > maxTier || route.len === 0) return;
       const tw = measure(n.no, '700 11px "Barlow Semi Condensed", sans-serif', 11) * px;
       for (const f of [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74]) {
@@ -540,29 +541,27 @@ export class NetworkMap {
 
   // ------------------------------------------------------------ trains
 
+  /**
+   * A train runs between stations along the rails: the ambient ones shuttle on the main corridors, one sent
+   * from a station runs once from there to a major station at least 30 km away.
+   */
   private addTrain(from?: Station) {
-    let chain: Chain | undefined;
+    let route: Route | undefined;
     let s = 0;
-    let dir: 1 | -1 = Math.random() < 0.5 ? 1 : -1;
+    let dir: 1 | -1 = 1;
     if (from) {
-      let best = Infinity;
-      for (const c of chains) {
-        if (c.disused || c.len < 300) continue;
-        c.pts.forEach((p, i) => {
-          const d = Math.hypot(p[0] - from.x, p[1] - from.y);
-          if (d < best) { best = d; chain = c; s = c.cum[i]; }
-        });
-      }
-      if (chain) dir = s < chain.len / 2 ? 1 : -1;
+      const far = labels.filter((l) => l.rank <= 2 && Math.hypot(l.station.x - from.x, l.station.y - from.y) > 30000 / UNIT_M);
+      const dest = far[Math.floor(Math.random() * far.length)];
+      if (dest) route = routeOf(railRoute(from.name, dest.station.name));
     } else {
-      const pool = chains.filter((c) => c.main && c.len > 4000);
-      chain = pool[Math.floor(Math.random() * pool.length)];
-      if (chain) s = Math.random() * chain.len;
+      const pool = lineNumberRoutes().filter((r, i) => LINE_NUMBERS[i].tier === 1 && r.len > 0);
+      route = pool[Math.floor(Math.random() * pool.length)];
+      if (route) { s = Math.random() * route.len; dir = Math.random() < 0.5 ? 1 : -1; }
     }
-    if (!chain) return;
+    if (!route || route.len === 0) return;
     const g = el('g', { class: from ? 'n-train dispatched' : 'n-train' }, this.trainLayer);
     const parts = [el('path', { class: 'case' }, g), el('path', { class: 'body' }, g)];
-    this.trains.push({ chain, s, dir, once: !!from, el: g, parts });
+    this.trains.push({ route, s, dir, once: !!from, el: g, parts });
     while (this.trains.length > 6) this.trains.shift()!.el.remove();
     this.drawTrains();
   }
@@ -579,10 +578,10 @@ export class NetworkMap {
       const speed = 22 / this.scale; // screen pixels per second
       for (const t of this.trains) {
         t.s += t.dir * speed * dt;
-        if (t.s < 0 || t.s > t.chain.len) {
+        if (t.s < 0 || t.s > t.route.len) {
           if (t.once) { t.el.remove(); t.s = NaN; continue; }
           t.dir = t.dir === 1 ? -1 : 1;
-          t.s = Math.max(0, Math.min(t.chain.len, t.s));
+          t.s = Math.max(0, Math.min(t.route.len, t.s));
         }
       }
       this.trains = this.trains.filter((t) => !Number.isNaN(t.s));
@@ -596,7 +595,7 @@ export class NetworkMap {
   private drawTrains() {
     const len = 12 / this.scale;
     for (const t of this.trains) {
-      const c = t.chain;
+      const c = t.route;
       const a = Math.max(0, Math.min(c.len, t.s - t.dir * len)), b = Math.max(0, Math.min(c.len, t.s));
       const [lo, hi] = a < b ? [a, b] : [b, a];
       const pts: Pt[] = [at(c, lo)];

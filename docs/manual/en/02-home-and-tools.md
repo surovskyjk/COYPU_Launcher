@@ -70,8 +70,8 @@ COYPU Designer → substructure, and LandXML → TrackDesignUtility → land par
 on the board or in the chain, and the map at the top switches to that tool's view until you move away. Click a tool in the chain to open the
 **Tools** screen.
 
-If automatic update checks are off and the launcher has no release information yet, the home screen shows
-**Automatic update checks are off.** with a **Check for updates** button.
+If automatic update checks are off and the launcher has no release information yet, the header of the
+**Departures** board shows **Automatic update checks are off.** with a **Check for updates** button.
 
 ## The Tools screen
 

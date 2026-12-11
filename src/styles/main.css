@@ -460,7 +460,6 @@ pre.code { margin: 0; max-height: 520px; overflow: auto; padding: 14px; backgrou
 .guide-card:hover { border-top-color: var(--blue); }
 .guide-card:hover h3 { color: var(--blue); text-decoration: underline; }
 .guide-card p { color: var(--ink-2); flex: 1; margin: 0; }
-.guide-no { font: 600 15px var(--ui); color: var(--ink-soft); }
 .tool-chips { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .tool-chip { font: 500 14px var(--ui); color: var(--ink-soft); }
 .tool-chip + .tool-chip::before { content: '·'; margin-right: 12px; color: var(--rule-strong); }

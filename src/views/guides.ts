@@ -35,8 +35,7 @@ function guideList(): View {
   const grid = h('div', { class: 'guide-grid' });
   const render = () => {
     clear(grid);
-    guides.forEach((g, i) => grid.append(h('a', { class: 'guide-card', href: `#/guides/${g.id}` },
-      h('span', { class: 'guide-no' }, String(i + 1).padStart(2, '0')),
+    guides.forEach((g) => grid.append(h('a', { class: 'guide-card', href: `#/guides/${g.id}` },
       h('h3', null, loc(g.title)),
       h('p', null, loc(g.summary)),
       toolChips(g),

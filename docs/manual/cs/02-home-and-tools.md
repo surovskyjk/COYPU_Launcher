@@ -69,8 +69,8 @@ COYPU Karto → mapa, s odbočkami LandXML a `.coypu` → COYPU Builder → 3D m
 spodek a LandXML → TrackDesignUtility → pozemky. Najeďte ukazatelem na nástroj, na tabuli nebo v řetězci,
 a mapa nahoře se přepne na zobrazení toho nástroje, dokud ukazatel neodsunete. Kliknutím na nástroj v řetězci otevřete obrazovku **Nástroje**.
 
-Je-li automatická kontrola aktualizací vypnutá a launcher ještě nemá informace o vydáních, ukáže úvodní
-obrazovka **Automatická kontrola aktualizací je vypnutá.** s tlačítkem **Zkontrolovat aktualizace**.
+Je-li automatická kontrola aktualizací vypnutá a launcher ještě nemá informace o vydáních, ukáže záhlaví
+tabule **Odjezdy** text **Automatická kontrola aktualizací je vypnutá.** a tlačítko **Zkontrolovat aktualizace**.
 
 ## Obrazovka Nástroje
 
