@@ -32,7 +32,8 @@ screen, and the guides refer to these folders. In each tool, choose the matching
 save or export.
 
 The launcher only reads the workspace. It writes there only when you ask: when it creates the folders above,
-and when you add a project to COYPU Karto. Your files stay there when a tool is updated or uninstalled, and
+when you add a project to COYPU Karto, and when you
+work with a [project](08-projects.md) that lies there (by default in `Projects\`). Your files stay there when a tool is updated or uninstalled, and
 even when you remove the launcher's data.
 
 - **Create workspace folders** creates any of the folders above that are missing.

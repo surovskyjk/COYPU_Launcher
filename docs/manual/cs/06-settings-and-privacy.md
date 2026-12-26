@@ -36,9 +36,9 @@ složku** vazbu zruší.
    launcherem**.
 3. Potvrďte tlačítkem **Odstranit data launcheru**.
 
-Launcher smaže své nastavení, uložené informace o vydáních a mezipaměť stahování (a pokud jste to zaškrtli,
-i nainstalované nástroje a jejich seznam) a spustí se jako poprvé. Vaší pracovní složky se nikdy nedotkne,
-stejně jako dat, která si nástroje ukládají samy.
+Launcher smaže své nastavení, seznam posledních projektů, uložené informace o vydáních a mezipaměť stahování (a pokud jste to zaškrtli,
+i nainstalované nástroje a jejich seznam) a spustí se jako poprvé. Vaší pracovní složky ani projektů se
+nikdy nedotkne, stejně jako dat, která si nástroje ukládají samy.
 
 ## Ochrana soukromí
 
@@ -46,7 +46,9 @@ stejně jako dat, která si nástroje ukládají samy.
 
 Obrazovka **O aplikaci** obsahuje úplné informace o ochraně soukromí. Stručně:
 
-- Launcher neshromažďuje, neukládá ani nepředává osobní údaje. Nemá účty, analytiku, sledování ani reklamu.
+- Autoři launcheru žádné osobní údaje nedostávají. Launcher nemá účty, analytiku, sledování ani reklamu.
+- Používáte-li [Projekty](08-projects.md), zapisují se jména, která zadáte, do složky projektu, kde si je přečte
+  každý, kdo k ní má přístup. V historii zůstanou. Jméno účtu Windows ani počítače tam launcher nezapisuje.
 - Na internet se připojuje jen kvůli kontrole a stažení vydání: anonymní dotazy HTTPS na GitHub
   (`api.github.com`, `github.com` a úložiště stahování GitHubu). Jako každý webový server dostává GitHub vaši
   IP adresu; na to se vztahují jeho vlastní zásady ochrany osobních údajů. Launcher neposílá žádný token, klíč
@@ -71,8 +73,9 @@ příručka vysvětluje, jak s nimi podle GDPR zacházet.
 ## Soulad s předpisy
 
 - **Ochrana osobních údajů** — navrženo s minimalizací údajů a ochranou soukromí jako výchozím nastavením podle
-  GDPR (nařízení (EU) 2016/679, čl. 25) a zákona č. 110/2019 Sb., o zpracování osobních údajů. Launcher sám
-  žádné osobní údaje nezpracovává.
+  GDPR (nařízení (EU) 2016/679, čl. 25) a zákona č. 110/2019 Sb., o zpracování osobních údajů. Autoři
+  launcheru žádné osobní údaje nezpracovávají; co zadáte, zůstává ve vašich složkách. Za jména dalších lidí
+  v projektu odpovídáte vy.
 - **Elektronické komunikace** — v zařízení se neukládají cookies ani podobné identifikátory nad rámec toho, co
   aplikace nezbytně potřebuje ke svému chodu (směrnice 2002/58/ES, zákon č. 127/2005 Sb., o elektronických
   komunikacích).

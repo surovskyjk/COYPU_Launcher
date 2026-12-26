@@ -35,9 +35,9 @@ it, **Forget checkout** removes the link.
    well.
 3. Confirm with **Remove launcher data**.
 
-The launcher deletes its settings, the cached release information and the download cache (and, if you ticked
-it, the installed tools and their list), then starts like the first time. Your workspace is never touched,
-and neither is the data the tools keep themselves.
+The launcher deletes its settings, the list of recent projects, the cached release information and the download cache (and, if you ticked
+it, the installed tools and their list), then starts like the first time. Your workspace and your
+projects are never touched, and neither is the data the tools keep themselves.
 
 ## Privacy
 
@@ -45,8 +45,10 @@ and neither is the data the tools keep themselves.
 
 The **About** screen holds the full privacy notice. In short:
 
-- The launcher does not collect, store or transmit personal data. It has no accounts, analytics, tracking or
-  advertising.
+- The authors of the launcher receive no personal data. It has no accounts, analytics, tracking or advertising.
+- If you use [Projects](08-projects.md), the names you type are written into the project folder, where everyone who
+  can read the folder can read them. They stay in the history. The launcher does not write the name of your Windows
+  account or your computer there.
 - It goes online only to check for releases and to download them: anonymous HTTPS requests to GitHub
   (`api.github.com`, `github.com` and GitHub's download storage). Like any web server, GitHub receives your IP
   address; GitHub's own privacy statement applies to that. The launcher sends no token, no key and no
@@ -70,8 +72,9 @@ explains how to handle that data under the GDPR.
 ## Compliance
 
 - **Data protection** — designed for data minimisation and privacy by default under the GDPR (Regulation (EU)
-  2016/679, Art. 25) and the Czech Act No. 110/2019 Coll., on personal data processing. The launcher itself
-  processes no personal data.
+  2016/679, Art. 25) and the Czech Act No. 110/2019 Coll., on personal data processing. The authors
+  of the launcher process no personal data; what you enter stays in your folders. If you keep names of other people in
+  a project, you are responsible for them.
 - **Electronic communications** — no cookies or similar identifiers are stored on your device beyond what is
   strictly needed for the app to work (Directive 2002/58/EC, Czech Act No. 127/2005 Coll., on electronic
   communications).

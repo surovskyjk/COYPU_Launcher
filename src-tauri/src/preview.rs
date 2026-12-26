@@ -155,7 +155,7 @@ pub fn type_key(path: &Path) -> String {
         "pdf" => "pdf".into(),
         "html" | "htm" => "html".into(),
         "txt" | "md" | "log" => "text".into(),
-        "dxf" | "gpkg" | "shp" | "zip" | "xlsx" | "docx" => ext,
+        "ifc" | "dxf" | "gpkg" | "shp" | "zip" | "xlsx" | "docx" => ext,
         _ => "other".into(),
     }
 }

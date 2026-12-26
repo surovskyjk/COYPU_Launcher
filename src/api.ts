@@ -37,6 +37,7 @@ export interface Settings {
   autoCheckUpdates: boolean;
   keepPreviousVersion: boolean;
   motion: 'auto' | 'reduced' | 'off';
+  authorName: string;
   consentVersion: number;
   guideProgress: Record<string, string[]>;
   devCheckouts: Record<string, string>;
@@ -127,6 +128,83 @@ export interface FileCheck { assetName: string; version: string | null; sha256: 
 
 export interface Progress { tool: string; phase: 'download' | 'verify' | 'unpack' | 'done'; received: number; total: number }
 
+// ------------------------------------------------------------------ projects
+
+export type Stage = 'wip' | 'shared' | 'published';
+export interface ProjectInfo { name: string; code: string; description: string; pattern: string }
+export interface RecentProject { path: string; name: string; openedAt: string }
+export interface SourcePick { container: string; version: string }
+export interface SourceRef extends SourcePick { revision: string; sha256: string }
+export interface SourceView extends SourcePick { name: string; revision: string; status: 'current' | 'newer' | 'upstream' | 'missing'; newer: string | null }
+
+export interface Version {
+  id: string;
+  stage: Stage;
+  state: Stage | 'archived';
+  revision: string;
+  suitability: string;
+  sha256: string;
+  bytes: number;
+  path: string;
+  note: string;
+  time: string;
+  by: string;
+  person: string | null;
+  accepted: string[];
+  setAside: boolean;
+  sources: SourceView[];
+}
+
+export interface HistoryEvent {
+  id: string;
+  time: string;
+  author: string;
+  kind: 'create' | 'configure' | 'register' | 'record' | 'describe' | 'move' | 'resolve';
+  revision: string | null;
+  to: Stage | null;
+  person: string | null;
+  accepted: string[];
+  note: string;
+}
+
+export interface Container {
+  id: string;
+  name: string;
+  fields: Record<string, string>;
+  typeKey: string;
+  originalName: string;
+  title: string;
+  description: string;
+  author: string;
+  heads: string[];
+  conflict: HistoryEvent[];
+  versions: Version[];
+  history: HistoryEvent[];
+  freshness: 'current' | 'newer' | 'upstream';
+  locked: boolean;
+}
+
+export interface ProjectIssue { code: 'damaged' | 'newer' | 'incomplete' | 'duplicateName'; container: string | null; detail: string }
+
+export interface ProjectView extends ProjectInfo {
+  path: string;
+  id: string;
+  fields: { name: string; width: number | null }[];
+  heads: string[];
+  conflict: boolean;
+  containers: Container[];
+  issues: ProjectIssue[];
+}
+
+export interface CoypubInfo { name: string; toolVersion: string; savedAt: string; revision: number; crs: string | null; linkedFiles: number }
+export interface FileFacts { name: string; typeKey: string; bytes: number; sha256: string; knownAs: string | null; sources: SourceRef[]; coypub: CoypubInfo | null }
+export interface WorkingFile { path: string; exists: boolean; changed: boolean; lock: { user: string; host: string; time: string } | null; coypub: CoypubInfo | null; sources: SourceRef[] }
+export interface Registration { file: string; fields: Record<string, string>; title: string; description: string; author: string; note: string; sources: SourcePick[] }
+export interface Recording { file: string | null; note: string; sources: SourcePick[] }
+export interface Finding { code: string; error: boolean; detail: string }
+export interface MoveRequest { to: Stage; suitability: string; person: string; note: string; accepted: string[] }
+export interface Verification { files: number; problems: { container: string; name: string; revision: string; code: 'missing' | 'changed' }[] }
+
 export interface AppError { code: string; detail: string }
 
 export function isAppError(e: unknown): e is AppError {
@@ -151,6 +229,24 @@ export const api = {
   scanWorkspace: () => invoke<WorkspaceFile[]>('scan_workspace'),
   previewFile: (path: string) => invoke<Preview>('preview_file', { path }),
   sendToKarto: (path: string) => invoke<string>('send_to_karto', { path }),
+  projects: () => invoke<RecentProject[]>('projects'),
+  projectOpen: (path: string) => invoke<ProjectView>('project_open', { path }),
+  projectCreate: (parent: string, info: ProjectInfo) => invoke<ProjectView>('project_create', { parent, info }),
+  projectForget: (path: string) => invoke<void>('project_forget', { path }),
+  projectLoad: (path: string) => invoke<ProjectView>('project_load', { path }),
+  projectVerify: (path: string) => invoke<Verification>('project_verify', { path }),
+  projectConfigure: (path: string, heads: string[], info: ProjectInfo) => invoke<ProjectView>('project_configure', { path, heads, info }),
+  projectInspectFile: (path: string, file: string, container: string | null) => invoke<FileFacts>('project_inspect_file', { path, file, container }),
+  containerRegister: (path: string, registration: Registration) => invoke<ProjectView>('container_register', { path, registration }),
+  containerRecord: (path: string, id: string, heads: string[], recording: Recording) => invoke<ProjectView>('container_record', { path, id, heads, recording }),
+  containerDescribe: (path: string, id: string, heads: string[], d: { title: string; description: string; author: string }) =>
+    invoke<ProjectView>('container_describe', { path, id, heads, ...d }),
+  containerCheck: (path: string, id: string, to: Stage, person: string) => invoke<Finding[]>('container_check', { path, id, to, person }),
+  containerMove: (path: string, id: string, heads: string[], request: MoveRequest) => invoke<ProjectView>('container_move', { path, id, heads, request }),
+  containerResolve: (path: string, id: string, heads: string[], chosen: string) => invoke<ProjectView>('container_resolve', { path, id, heads, chosen }),
+  containerWorking: (path: string, id: string) => invoke<WorkingFile>('container_working', { path, id }),
+  containerOpenInBuilder: (path: string, id: string) => invoke<void>('container_open_in_builder', { path, id }),
+  containerReveal: (path: string, id: string, version: string | null) => invoke<void>('container_reveal', { path, id, version }),
   openFolder: (path: string) => invoke<void>('open_folder', { path }),
   revealFile: (path: string) => invoke<void>('reveal_file', { path }),
   openFile: (path: string) => invoke<void>('open_file', { path }),

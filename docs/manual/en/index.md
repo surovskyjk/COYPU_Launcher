@@ -12,6 +12,8 @@ COYPU Launcher is one desktop app for the whole COYPU toolchain. It:
 - **previews** the files the tools exchange (LandXML alignments, COYPU projects, COYPU Feeder projects,
   tables, images) and **passes them on**: a COYPU project to COYPU Karto, an alignment to COYPU Builder;
 - keeps one **workspace** folder where the inputs and outputs of all tools meet;
+- keeps the files of a **project** in one folder with states, revisions and a history; it supports work by
+  ISO 19650, without a server or an account;
 - walks you through the chain with **step-by-step guides**;
 - teaches the railway engineering behind the tools in the **Academy**: articles, a Czech–English–German
   glossary, the manuals of every tool and a list of sources.
@@ -26,7 +28,7 @@ The interface is in **Czech, English and German**.
 | **COYPU** | Cant, permissible speeds and running-time simulation; saves `.coypu` projects. | install, update, start |
 | **COYPU Karto** | Draws travel-time maps of the Czech network from `.coypu` projects. | install, update, start |
 | **COYPU Builder** | 3D model and open BIM (IFC 4.3). Early development. | start from a source checkout |
-| **COYPU Designer** | Substructure design and analysis. | announced, not available yet |
+| **COYPU Designer** | Substructure design and analysis. | announced: the repository exists, a program does not yet |
 | **TrackDesignUtility** | Companion tool: land parcels of the Czech cadastre affected by a construction. | install, update, start |
 
 A tool whose repository is not public yet is marked **Not public yet**. If you received its package, you
@@ -54,6 +56,8 @@ Vltavou – Neratovice). They show the folder paths of the test computer; on Win
 6. [Settings and privacy](06-settings-and-privacy.md) — language, updates, animations, removing the
    launcher's data, privacy and compliance
 7. [Troubleshooting](07-troubleshooting.md) — messages and what to do about them, reporting a problem
+8. [Projects](08-projects.md) — a project as a folder: states, revisions, check and approval, history, working
+   together, what is out of date
 
 ## Important
 

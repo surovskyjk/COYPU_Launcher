@@ -10,6 +10,7 @@ import { showConsent } from './views/consent';
 import type { View, ViewFactory } from './views/view';
 import { homeView } from './views/home';
 import { toolsView } from './views/tools';
+import { projectsView } from './views/projects';
 import { filesView } from './views/files';
 import { guidesView } from './views/guides';
 import { academyView } from './views/academy';
@@ -20,6 +21,7 @@ import { aboutView } from './views/about';
 const routes: Record<string, { factory: ViewFactory; icon: string }> = {
   home: { factory: homeView, icon: 'home' },
   tools: { factory: toolsView, icon: 'tools' },
+  projects: { factory: projectsView, icon: 'projects' },
   files: { factory: filesView, icon: 'files' },
   guides: { factory: guidesView, icon: 'guides' },
   academy: { factory: academyView, icon: 'academy' },

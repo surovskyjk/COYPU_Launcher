@@ -1,0 +1,147 @@
+# 8 Projekty
+
+[Obsah](index.md) · Předchozí: [Řešení potíží](07-troubleshooting.md)
+
+Obrazovka **Projekty** uchovává soubory projektu v jedné složce, se stavem, revizí a historií. Podporuje práci
+podle ISO 19650. Složka může ležet ve vašem počítači i na sdíleném disku. Není potřeba server ani účet
+a launcher nikam nic neposílá.
+
+Launcher jen vede záznam. Neposuzuje, zda vaše organizace nebo projekt normu splňuje.
+
+![Seznam projektů](../img/cs/19-projects.png)
+
+## Vaše jméno v historii
+
+Před první změnou se launcher zeptá na vaše jméno a zapisuje ho do historie každého projektu, který měníte. Změníte
+ho na obrazovce **Projekty** v části **Vaše jméno v historii**; dřívější záznamy si nechají dřívější jméno.
+
+- Jméno si přečte každý, kdo má přístup ke složce projektu, a **později ho nelze odstranit**. Stačí iniciály nebo
+  role, například `AB, projektant`.
+- Launcher nemá účty. Jméno je prohlášení, **ne důkaz totožnosti**. Potřebujete-li doložit, kdo co schválil,
+  použijte elektronický podpis mimo launcher.
+
+## Založení a otevření projektu
+
+**Nový projekt…** se zeptá na:
+
+- **Název projektu** — stane se i názvem složky;
+- **Kód projektu** — krátký kód, první část názvů, pokud ho vzor používá;
+- **Popis** — nepovinný;
+- **Vzor názvů** — jak se soubory pojmenují, viz níže;
+- **Vytvořit ve složce** — složka, ve které vznikne složka projektu. Výchozí je `Projects` v pracovní složce;
+  pracujete-li s dalšími lidmi, zvolte sdílený disk.
+
+**Otevřít projekt…** otevře složku existujícího projektu, například od kolegy. Seznam ukazuje naposledy otevřené
+projekty. **Odebrat ze seznamu** odebere jen řádek; složka zůstane.
+
+### Vzor názvů
+
+Výchozí vzor je `{project}-{discipline}-{type}-{number:4}` a dává názvy jako `KRN-TRK-ALI-0001`.
+
+- Pole ve složených závorkách přijme písmena bez diakritiky a číslice; `{pole:4}` přesně čtyři znaky. Názvy polí
+  pište malými písmeny bez diakritiky.
+- `{project}` je kód projektu. `{number}` přijme číslice a launcher nabídne další volné číslo.
+- Mezi poli stojí `-`, `_` nebo `.`.
+
+Vzor později změníte v **Údaje o projektu…**. Platí pak pro nové soubory; dosavadní názvy zůstanou.
+
+## Přidání souboru
+
+1. Klikněte na **Přidat soubor…** a vyberte soubor: LandXML, `.coypu`, `.coypuf`, `.coypub`, IFC, CSV, JSON, PDF,
+   DXF, obrázky, Excel, Word a další typy, které launcher zná. Programy a skripty odmítne.
+2. Vyplňte pole názvu, **Titulek** a **Autor** (osoba odpovědná za obsah).
+3. V části **Vzniklo z** zaškrtněte, z čeho soubor vznikl. U dokumentu COYPU Builder najde launcher podklady, jejichž
+   obsah zná, a zaškrtne je za vás.
+4. Klikněte na **Přidat do projektu**.
+
+**Původní soubor zůstane na svém místě a nikdy se nezmění.** Projekt dostane kopii, **pracovní soubor**, a druhou
+kopii jako záznam verze `P01.01`.
+
+![Soubor projektu](../img/cs/20-project-file.png)
+
+## Stavy a revize
+
+| Stav | Revize | Význam |
+|---|---|---|
+| **Rozpracováno** | `P01.01`, `P01.02`… | jen pro autora |
+| **Sdíleno** | `P01`, `P02`… | zkontrolováno a sdíleno s projektovým týmem |
+| **Publikováno** | `C01`, `C02`… | schváleno k použití |
+| **Archivováno** | zůstává původní | nahrazeno novější sdílenou nebo publikovanou revizí |
+
+Soubor může být ve více stavech najednou: pracujete na `P02.01` a publikovaná je `C01`.
+
+- **Otevřít v COYPU Builder** (LandXML, `.coypu`, `.coypub`) spustí COYPU Builder s pracovním souborem. Potřebuje
+  složku se zdrojovým kódem (viz [Úvod a nástroje](02-home-and-tools.md#coypu-builder-ze-zdrojového-kódu)). Pro ostatní
+  nástroje soubor najdete přes **Zobrazit ve složce**. Pracujte vždy na pracovním souboru, ve složce `wip`.
+- **Zaznamenat verzi…** uloží současný obsah pracovního souboru jako další rozpracovanou verzi. Přes **Jiný
+  soubor…** místo něj vezmete nový export; dosavadní pracovní soubor zůstane ve složce `earlier`.
+- **Sdílet…** vytvoří sdílenou revizi z nejnovější rozpracované verze.
+- **Publikovat…** vytvoří publikovanou revizi z nejnovější sdílené.
+- **Upravit údaje…** změní titulek, autora a popis. Název se nemění.
+
+### Kontrola a schválení
+
+![Sdílení souboru](../img/cs/21-project-share.png)
+
+Před sdílením a publikováním launcher soubor zkontroluje. Chyba vás zastaví, například když zaznamenaný soubor
+neodpovídá svému SHA-256. Upozornění musíte zaškrtnout, pokud ho přijímáte, a uloží se do historie: podklad má novější
+revizi nebo nebyl nikdy sdílen, pracovní soubor má nezaznamenané změny nebo projekt COYPU Builder odkazuje na soubory
+mimo sebe. Takové soubory nejprve v COYPU Builder vložte do projektu (**Embed** nebo **Pack project…**), protože se
+zaznamenává jen samotný `.coypub`.
+
+**Vhodnost** je krátký kód, který říká, k čemu se revize smí použít. Launcher nabízí obvyklé (`S1` až `S4`, `A1`, `B1`)
+a přijme i jiný, na kterém se projekt dohodl. **Kontrolu provedl(a)** a **Schválil(a)** je jméno osoby, která to
+udělala.
+
+## Co není aktuální
+
+**Neaktuální** označuje soubor, jehož podklad má novější revizi, například 3D model vytvořený z osy `P01` poté, co byla
+sdílena `P02`. **Neaktuální podklad** znamená, že změna je v řetězci ještě dál. Rozpracovaná verze kolegy neoznačí
+soubor, který vznikl ze sdílené revize. Launcher to jen ukazuje; co vytvořit znovu, rozhodnete vy.
+
+## Verze, historie a kontrolní součty
+
+Tabulka **Verze** vypisuje každou zaznamenanou verzi se stavem, datem, lidmi, poznámkou a SHA-256; kliknutím
+kontrolní součet zkopírujete. Ikona složky ukáže soubor. **Historie** vypisuje každou změnu. V launcheru v ní nelze
+nic změnit ani smazat.
+
+**Zkontrolovat soubory** porovná každý zaznamenaný soubor s jeho SHA-256 v historii. Když soubor chybí nebo je
+změněný, vraťte ho ze zálohy.
+
+## Spolupráce v jedné složce
+
+Uložte projekt na sdílený disk; každý si ho otevře přes **Otevřít projekt…**. Launcher nepoužívá zámek, který by mohl
+zůstat viset, a nikdo nepřepíše záznam druhého:
+
+- Změnil-li někdo soubor od chvíle, kdy jste ho načetli, vaše změna se odmítne a ukáže se nejnovější stav. Zkuste to
+  znovu.
+- Přijdou-li dvě změny ve stejnou chvíli nebo ze dvou počítačů, které nebyly propojené, soubor se označí
+  **Konflikt**. Ukážou se obě změny a oba soubory zůstanou. Zvolte **Platí tato**; verze z druhé změny se označí jako
+  **odložená**.
+
+![Konflikt](../img/cs/22-project-conflict.png)
+
+Po vyřešení konfliktu se podívejte na **pracovní soubor**: může v něm být ještě obsah druhé osoby.
+
+Samotný pracovní soubor je obyčejný soubor. Launcher ukáže, když ho má otevřený COYPU Builder; u ostatních nástrojů se
+domluvte, kdo na něm pracuje.
+
+Složku může synchronizovat i cloudový klient. Změny pak přicházejí později a konflikty jsou pravděpodobnější. Hlásí-li
+launcher, že historie není úplná, počkejte na dokončení synchronizace.
+
+## Složka projektu
+
+| Složka nebo soubor | Obsah |
+|---|---|
+| `coypu-project.json`, `README.txt` | co je tato složka |
+| `history\` | historie, jeden malý soubor pro každou změnu. **Nic v ní neměňte ani nemažte.** |
+| `wip\` | pracovní soubory a rozpracované verze |
+| `shared\`, `published\` | revize, `<název>\<revize>\<soubor>`; čitelné i bez launcheru |
+
+Zaznamenané soubory jsou označené jen pro čtení. Každá verze je celá kopie, projekt s velkými soubory proto potřebuje
+místo. Složku zálohujte jako každou jinou práci; launcher zálohu nedělá.
+
+## Co zatím není k dispozici
+
+Předávací protokoly (transmittals), ruční archivace, rezervace pracovního souboru a oddělená žádost a schválení jsou
+v plánu. Popisuje je [návrh](../../design/project-cde.md) (anglicky).

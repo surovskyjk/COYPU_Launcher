@@ -1,0 +1,401 @@
+// Projects: the list of projects on this computer, and one project with its files, states and history.
+import { open } from '@tauri-apps/plugin-dialog';
+import { api, isAppError, type Container, type HistoryEvent, type ProjectIssue, type ProjectView, type RecentProject, type SourceView, type Version, type WorkingFile } from '../api';
+import { clear, h, icon, modal, toast } from '../dom';
+import { fmt, fmtBytes, fmtDate, plural, t } from '../i18n';
+import { latest, STAGES, usedIn } from '../projects';
+import { errorText, store, tool, toolState } from '../state';
+import { typeLabel } from './preview';
+import { addFile, askName, createProject, editDetails, editProject, findingText, lockNote, moveOn, recordVersion } from './project-dialogs';
+import { navigate, type View } from './view';
+
+/** Types COYPU Builder opens; the Rust side reads the same list from the catalogue. */
+const BUILDER_TYPES = ['landxml', 'coypu', 'coypub'];
+const err = (e: unknown) => toast(errorText(e), 'error', 7000);
+const link = (path: string, id?: string) => `projects/${encodeURIComponent(path)}${id ? `/${id}` : ''}`;
+
+export function projectsView(params: string[]): View {
+  return params[0] ? projectView(params[0], params[1] ?? null) : listView();
+}
+
+// ------------------------------------------------------------------ the list
+
+function listView(): View {
+  const d = t().projects;
+  const body = h('div', { class: 'project-list' });
+  const you = h('section', { class: 'card you' });
+
+  const renderYou = () => {
+    clear(you);
+    you.append(
+      h('h2', null, icon('user', 18), d.you.title),
+      h('p', { class: 'muted' }, d.you.help),
+      h('div', { class: 'path-row' },
+        h('strong', null, store.info.settings.authorName || d.you.notSet),
+        h('button', { class: 'btn small', type: 'button', onclick: () => askName().then(renderYou) }, t().common.change)));
+  };
+
+  const card = (p: RecentProject) => h('article', { class: 'card project-card' },
+    h('div', { class: 'project-main' },
+      h('h2', null, h('a', { href: `#/${link(p.path)}` }, p.name)),
+      h('code', { class: 'path' }, p.path),
+      h('small', { class: 'muted' }, fmt(d.opened, { d: fmtDate(p.openedAt, true) }))),
+    h('div', { class: 'actions' },
+      h('button', { class: 'btn primary', type: 'button', onclick: () => navigate(link(p.path)) }, t().common.open),
+      h('button', { class: 'icon-btn', type: 'button', title: t().common.openFolder, 'aria-label': `${t().common.openFolder}: ${p.name}`, onclick: () => api.openFolder(p.path).catch(err) }, icon('folder', 17)),
+      h('button', { class: 'icon-btn', type: 'button', title: d.forget, 'aria-label': `${d.forget}: ${p.name}`, onclick: () => forget(p) }, icon('x', 17))));
+
+  async function load() {
+    try {
+      const list = await api.projects();
+      clear(body);
+      if (!list.length) body.append(h('div', { class: 'empty big' }, icon('projects', 40), h('p', null, d.empty)));
+      body.append(...list.map(card));
+    } catch (e) {
+      err(e);
+    }
+  }
+
+  async function forget(p: RecentProject) {
+    try {
+      await api.projectForget(p.path);
+      toast(d.forgotten, 'ok');
+      load();
+    } catch (e) {
+      err(e);
+    }
+  }
+
+  async function openFolder() {
+    try {
+      const dir = await open({ directory: true, multiple: false, title: d.openTitle, defaultPath: store.info.paths.workspace });
+      if (typeof dir !== 'string') return;
+      navigate(link((await api.projectOpen(dir)).path));
+    } catch (e) {
+      err(e);
+    }
+  }
+
+  async function create() {
+    const p = await createProject();
+    if (!p) return;
+    toast(fmt(d.form.created, { p: p.path }), 'ok', 6000);
+    navigate(link(p.path));
+  }
+
+  renderYou();
+  load();
+  return {
+    el: h('div', { class: 'view projects' },
+      h('header', { class: 'view-head' },
+        h('div', null, h('span', { class: 'eyebrow' }, d.standard), h('h1', null, d.title), h('p', { class: 'lead' }, d.lead)),
+        h('div', { class: 'head-actions row' },
+          h('button', { class: 'btn', type: 'button', onclick: openFolder }, icon('folder', 16), d.open),
+          h('button', { class: 'btn primary', type: 'button', onclick: create }, icon('plus', 16), d.create))),
+      body, you),
+  };
+}
+
+// ------------------------------------------------------------------ one project
+
+function projectView(path: string, selectedId: string | null): View {
+  const d = t().projects;
+  let project: ProjectView | null = null;
+  let selected = selectedId;
+  let working: { id: string; file: WorkingFile } | null = null;
+  let loading = false;
+  let disposed = false;
+
+  const head = h('header', { class: 'view-head' });
+  const issues = h('div', { class: 'banners' });
+  const list = h('div', { class: 'file-list', role: 'listbox', 'aria-label': d.containers });
+  const panel = h('section', { class: 'preview-panel' });
+
+  const container = (): Container | null => project?.containers.find((c) => c.id === selected) ?? null;
+  const builderReady = () => { const b = tool('builder'); return !!b && toolState(b).canLaunch; };
+  let builderWas = builderReady();
+
+  const renderHead = () => {
+    clear(head);
+    const p = project;
+    head.append(
+      h('div', null,
+        h('a', { class: 'back', href: '#/projects' }, `← ${d.back}`),
+        h('h1', null, p?.name ?? '…'),
+        p?.description ? h('p', { class: 'lead' }, p.description) : null,
+        h('code', { class: 'path' }, path)),
+      h('div', { class: 'head-actions' },
+        h('button', { class: 'btn primary', type: 'button', disabled: !p, onclick: () => act(add) }, icon('plus', 16), d.add),
+        h('div', { class: 'head-links' },
+          h('button', { class: 'link', type: 'button', disabled: !p, onclick: () => act(() => editProject(project!)) }, icon('edit', 15), d.details),
+          h('button', { class: 'link', type: 'button', disabled: !p, onclick: verify }, icon('shield', 15), d.verify),
+          h('button', { class: 'link', type: 'button', onclick: () => api.openFolder(path).catch(err) }, icon('folder', 15), t().common.openFolder),
+          h('button', { class: 'link', type: 'button', onclick: () => load() }, icon('refresh', 15), d.refresh))));
+  };
+
+  const issueText = (i: ProjectIssue) => {
+    const n = i.container ? project?.containers.find((c) => c.id === i.container)?.name ?? d.issue.unknown : d.issue.project;
+    return fmt(d.issue[i.code], { n });
+  };
+
+  const renderIssues = () => {
+    clear(issues);
+    if (!project) return;
+    const texts = new Set(project.issues.map(issueText));
+    if (project.conflict) texts.add(d.issue.conflict);
+    for (const text of texts) issues.append(h('div', { class: 'banner accent' }, icon('warn', 18), h('span', null, text)));
+  };
+
+  const flag = (c: Container) =>
+    c.conflict.length ? h('span', { class: 'pill small bad' }, d.conflict)
+      : c.freshness === 'newer' ? h('span', { class: 'pill small warn' }, d.outdated)
+        : c.freshness === 'upstream' ? h('span', { class: 'pill small warn' }, d.upstream) : null;
+
+  const renderList = () => {
+    clear(list);
+    if (!project) return;
+    for (const c of project.containers) {
+      const active = c.id === selected;
+      list.append(h('button', { type: 'button', role: 'option', class: `file-row container-row${active ? ' active' : ''}`, 'aria-selected': active ? 'true' : 'false', 'data-type': c.typeKey, onclick: () => select(c.id) },
+        h('span', { class: 'fname' },
+          h('strong', { class: 'mono' }, c.name),
+          h('small', null, `${c.title} · ${typeLabel(c.typeKey)}`),
+          h('span', { class: 'revs' },
+            ...STAGES.map((s) => { const v = latest(c, s); return v ? h('span', { class: `rev rev-${s}`, title: d.state[s] }, v.revision) : null; }),
+            flag(c)))));
+    }
+  };
+
+  const stageBox = (c: Container, s: (typeof STAGES)[number]) => {
+    const v = latest(c, s);
+    return h('div', { class: `stage stage-${s}${v ? '' : ' none'}` },
+      h('span', { class: 'stage-name' }, d.state[s]),
+      h('strong', { class: 'mono' }, v?.revision ?? '–'),
+      h('small', null, v ? `${v.suitability} · ${fmtDate(v.time)}` : d.noRevision),
+      h('small', { class: 'muted' }, d.stateHelp[s]));
+  };
+
+  const sourceLine = (s: SourceView) => h('li', null,
+    s.name ? h('a', { href: `#/${link(path, s.container)}`, class: 'mono' }, s.name) : h('span', { class: 'mono' }, '?'), ' ', h('span', { class: 'mono' }, s.revision), ' ',
+    h('span', { class: `pill small${s.status === 'current' ? ' good' : ' warn'}` }, fmt(d.source[s.status], { r: s.newer ?? '' })));
+
+  const eventText = (e: HistoryEvent) => {
+    const x = d.event;
+    const v = { r: e.revision ?? '', p: e.person ?? '', n: e.note };
+    if (e.kind === 'move') return fmt(e.to === 'published' ? x.movePublished : x.moveShared, v);
+    return fmt(x[e.kind], v);
+  };
+
+  const workingLine = (c: Container) => {
+    if (working?.id !== c.id) return h('p', { class: 'muted' }, t().common.loading);
+    const w = working.file;
+    const x = d.working;
+    const doc = w.coypub;
+    return h('div', { class: 'working' },
+      h('p', { class: `meta ${w.changed || !w.exists ? 'warn' : 'ok'}` }, icon(w.changed || !w.exists ? 'warn' : 'check', 15),
+        !w.exists ? x.missing : w.changed ? x.changed : fmt(x.same, { r: latest(c, 'wip')?.revision ?? '' })),
+      doc ? h('p', { class: 'meta' }, icon('cube', 15), fmt(x.builder, { v: doc.toolVersion, t: fmtDate(doc.savedAt, true), r: doc.revision })) : null,
+      doc?.linkedFiles ? h('p', { class: 'meta warn' }, icon('link', 15), findingText('linkedFiles', String(doc.linkedFiles))) : null,
+      w.lock ? lockNote(w.lock) : null);
+  };
+
+  const versionRow = (c: Container, v: Version) => h('tr', { class: v.state === 'archived' ? 'old' : null },
+    h('td', { class: 'mono' }, v.revision),
+    h('td', null, h('span', { class: `state state-${v.state}` }, v.setAside ? (c.conflict.length ? d.conflict : d.setAside) : d.state[v.state])),
+    h('td', { class: 'mono' }, v.suitability),
+    h('td', null, fmtDate(v.time, true)),
+    h('td', null, v.by),
+    h('td', null, v.person ?? ''),
+    h('td', null, v.note),
+    h('td', null, h('button', { class: 'link mono', type: 'button', title: v.sha256, 'aria-label': `${t().common.copied}: SHA-256 ${v.revision}`, onclick: () => navigator.clipboard.writeText(v.sha256).then(() => toast(t().common.copied, 'ok', 1500)).catch(err) }, v.sha256.slice(0, 8))),
+    h('td', null, h('button', { class: 'icon-btn', type: 'button', title: `${t().common.reveal} (${fmtBytes(v.bytes)})`, 'aria-label': `${t().common.reveal}: ${v.revision}`, onclick: () => api.containerReveal(path, c.id, v.id).catch(err) }, icon('folder', 15))));
+
+  const renderPanel = () => {
+    const keepOpen = panel.querySelector<HTMLDetailsElement>('details.history')?.open ?? false;
+    clear(panel);
+    const c = container();
+    if (!c || !project) {
+      panel.append(h('div', { class: 'empty big' }, icon('projects', 40), h('p', null, project?.containers.length === 0 ? d.none : d.nothing)));
+      return;
+    }
+    const p = project;
+    const stuck = c.locked || c.conflict.length > 0;
+    const newest = c.versions.filter((v) => !v.setAside).at(-1);
+    const used = usedIn(p, c.id);
+    const actions: (HTMLElement | null)[] = [
+      BUILDER_TYPES.includes(c.typeKey)
+        ? h('button', { class: 'btn', style: '--accent:#ff8a3d', type: 'button', disabled: !builderReady(), title: builderReady() ? null : t().errors.no_checkout, onclick: () => openInBuilder(c) }, icon('cube', 16), fmt(t().tools.openWith, { name: 'COYPU Builder' }))
+        : null,
+      h('button', { class: 'btn', type: 'button', disabled: stuck, onclick: () => act(() => recordVersion(p, c, working?.id === c.id ? working.file : null)) }, icon('plus', 16), d.actions.record),
+      h('button', { class: 'btn', type: 'button', disabled: stuck, onclick: () => act(() => moveOn(p, c, 'shared')) }, icon('upload', 16), d.actions.share),
+      h('button', { class: 'btn', type: 'button', disabled: stuck || !latest(c, 'shared'), onclick: () => act(() => moveOn(p, c, 'published')) }, icon('check', 16), d.actions.publish),
+      h('button', { class: 'btn ghost', type: 'button', disabled: stuck, onclick: () => act(() => editDetails(p, c)) }, icon('edit', 16), d.actions.edit),
+      h('button', { class: 'btn ghost', type: 'button', onclick: () => api.containerReveal(path, c.id, null).catch(err) }, icon('folder', 16), t().common.reveal),
+    ];
+    const archived = c.versions.filter((v) => v.state === 'archived' && !v.setAside).length;
+    const col = d.col;
+    panel.append(
+      h('header', { class: 'preview-head' },
+        h('div', null, h('span', { class: 'eyebrow' }, typeLabel(c.typeKey)), h('h2', { class: 'mono' }, c.name), h('p', { class: 'container-title' }, c.title, ' ', flag(c)))),
+      h('div', { class: 'preview-body' },
+        c.conflict.length ? conflictBox(c) : null,
+        h('div', { class: 'stages' }, ...STAGES.map((s) => stageBox(c, s)),
+          h('div', { class: `stage stage-archived${archived ? '' : ' none'}` }, h('span', { class: 'stage-name' }, d.state.archived), h('strong', { class: 'mono' }, archived || '–'),
+            h('small', null, archived ? plural(d.replaced, archived) : d.noRevision), h('small', { class: 'muted' }, d.stateHelp.archived))),
+        h('div', { class: 'actions' }, ...actions),
+        h('section', null, h('h3', null, d.working.title), workingLine(c)),
+        h('dl', { class: 'facts' },
+          h('dt', null, d.author), h('dd', null, c.author),
+          c.description ? [h('dt', null, d.form.description), h('dd', { class: 'pre' }, c.description)] : null,
+          h('dt', null, d.original), h('dd', null, c.originalName),
+          h('dt', null, d.madeFrom), h('dd', null, newest?.sources.length ? h('ul', { class: 'plain' }, ...newest.sources.map(sourceLine)) : h('span', { class: 'muted' }, d.noSources)),
+          used.length ? [h('dt', null, d.usedIn), h('dd', null, h('ul', { class: 'plain' }, ...used.map((u) => h('li', null, h('a', { class: 'mono', href: `#/${link(path, u.id)}` }, u.name), ' ', u.title))))] : null),
+        h('section', null, h('h3', null, d.versions),
+          h('div', { class: 'table-wrap' }, h('table', { class: 'data versions-table' },
+            h('thead', null, h('tr', null, ...[col.revision, col.state, col.suitability, col.date, col.by, col.person, col.note, col.sha, ''].map((x) => h('th', { scope: 'col' }, x)))),
+            h('tbody', null, ...[...c.versions].reverse().map((v) => versionRow(c, v)))))),
+        h('details', { class: 'history', open: keepOpen }, h('summary', null, `${d.history} (${c.history.length})`),
+          h('ol', { class: 'events' }, ...c.history.map((e) => h('li', null,
+            h('span', { class: 'event-text' }, eventText(e)),
+            h('small', { class: 'muted' }, `${e.author} · ${fmtDate(e.time, true)}`, ' · ', h('span', { class: 'mono', title: e.id }, e.id.slice(0, 8))),
+            e.kind !== 'describe' && e.note ? h('span', null, e.note) : null,
+            e.accepted.length ? h('small', { class: 'meta warn' }, fmt(d.event.accepted, { w: e.accepted.map((a) => findingText(a, '…')).join(' ') })) : null))))));
+  };
+
+  const conflictBox = (c: Container) => h('section', { class: 'conflict-box' },
+    h('h3', null, icon('warn', 18), d.conflictBox.title),
+    h('p', null, d.conflictBox.help),
+    h('ul', { class: 'plain' }, ...c.conflict.map((e) => h('li', { class: 'end' },
+      h('div', null, h('strong', null, eventText(e)), h('br'), h('small', { class: 'muted' }, `${e.author} · ${fmtDate(e.time, true)}`), e.note && e.kind !== 'describe' ? h('div', null, e.note) : null),
+      h('button', { class: 'btn small', type: 'button', disabled: c.locked, onclick: () => act(async () => {
+        if (!store.info.settings.authorName && !(await askName())) return null;
+        const p = await api.containerResolve(path, c.id, c.heads, e.id);
+        toast(d.conflictBox.done, 'ok');
+        return p;
+      }) }, d.conflictBox.choose)))));
+
+  const render = () => {
+    renderHead();
+    renderIssues();
+    renderList();
+    renderPanel();
+  };
+
+  function select(id: string) {
+    selected = id;
+    // The address follows, so the back button and a language change return here
+    history.replaceState(null, '', `#/${link(path, id)}`);
+    renderList();
+    renderPanel();
+    loadWorking();
+  }
+
+  async function loadWorking() {
+    const id = selected;
+    if (!id || !container()) return;
+    try {
+      const file = await api.containerWorking(path, id);
+      if (disposed || id !== selected) return;
+      working = { id, file };
+      renderPanel();
+    } catch (e) {
+      if (!disposed) err(e);
+    }
+  }
+
+  async function load() {
+    if (loading) return;
+    loading = true;
+    try {
+      const p = await api.projectLoad(path);
+      if (disposed) return;
+      project = p;
+      render();
+      loadWorking();
+    } catch (e) {
+      if (disposed) return;
+      clear(panel);
+      panel.append(h('p', { class: 'verdict mismatch' }, icon('warn', 16), h('span', null, errorText(e))));
+    } finally {
+      loading = false;
+    }
+  }
+
+  /** Run a change; whatever comes back is the new state. Another person's change is shown at once. */
+  async function act(change: () => Promise<ProjectView | null>) {
+    try {
+      const p = await change();
+      if (disposed) return;
+      if (p) {
+        project = p;
+        render();
+        loadWorking();
+      } else {
+        load();
+      }
+    } catch (e) {
+      err(e);
+      if (isAppError(e)) load();
+    }
+  }
+
+  async function add(): Promise<ProjectView | null> {
+    const r = await addFile(project!);
+    if (r?.id) {
+      selected = r.id;
+      history.replaceState(null, '', `#/${link(path, r.id)}`);
+    }
+    return r?.project ?? null;
+  }
+
+  async function verify() {
+    try {
+      const r = await api.projectVerify(path);
+      if (!r.problems.length) {
+        toast(plural(d.verified, r.files), 'ok');
+        return;
+      }
+      await modal({
+        title: d.verifyTitle,
+        body: [h('p', null, d.verifyHelp), h('ul', null, ...r.problems.map((x) => h('li', null, h('code', null, `${x.name} ${x.revision}`), ' – ', d.problem[x.code])))],
+        buttons: [{ value: 'ok', label: t().common.close, kind: 'primary' }],
+      });
+    } catch (e) {
+      err(e);
+    }
+  }
+
+  async function openInBuilder(c: Container) {
+    try {
+      await api.containerOpenInBuilder(path, c.id);
+      toast(fmt(t().tools.launched, { name: 'COYPU Builder' }), 'ok');
+    } catch (e) {
+      err(e);
+    }
+  }
+
+  // Coming back from another program, or from a colleague's change on the shared drive
+  const onFocus = () => { if (!document.querySelector('dialog[open]')) load(); };
+  window.addEventListener('focus', onFocus);
+
+  const el = h('div', { class: 'view project' }, head, issues,
+    h('div', { class: 'files-grid' },
+      h('section', { class: 'files-side' }, h('h2', { class: 'section-title' }, d.containers), list),
+      panel));
+  renderHead();
+  panel.append(h('p', { class: 'empty' }, t().common.loading));
+  load();
+  return {
+    el,
+    update() {
+      if (builderReady() !== builderWas) {
+        builderWas = builderReady();
+        renderPanel();
+      }
+    },
+    destroy() {
+      disposed = true;
+      window.removeEventListener('focus', onFocus);
+    },
+  };
+}

@@ -19,6 +19,12 @@ You will get an answer as soon as possible; fixes are released as a new launcher
 - **Safe unpacking.** ZIP entries with absolute paths, `..`, drive letters or symbolic links are rejected;
   size and entry-count limits stop archive bombs. Packages are unpacked into a staging folder and moved
   into place only when complete.
+- **Projects are untrusted input.** Others can write to a shared project folder. The launcher accepts only relative
+  paths inside the project, without `..`, drive, stream or device names, and refuses symbolic links and junctions on the way.
+  Every history entry must match the SHA-256 in its file name, and every recorded file is compared with its SHA-256 before
+  it moves on. This finds damage and careless edits, not a person who rewrites the whole history on purpose, and names
+  in it are statements, not proof of identity. Files are copied to a new place and never over another file; your originals
+  are only read. Only known document types can be added, and nothing from a project is started except COYPU Builder with its file.
 - **No secrets.** The launcher uses no GitHub token or API key and never asks for one. It stores no
   credentials. Tool-specific keys (for example a basemap key) stay in the tools themselves, in the
   operating system's credential store.
