@@ -237,12 +237,14 @@ Builder has merged it:
 - **Look at a recorded revision.** The Launcher compares the file with its SHA-256, sets its read-only attribute again if it is
   missing, and starts Builder with `--project <file> --read-only`. Both together matter: the switch holds for this one open, and the
   attribute also when the user opens the file again from Builder's menu.
-- **An older Builder** ignores the switch and would open the file for editing. So the Launcher first looks into the source checkout
-  whether Builder knows the switch. If not, it does not start and says that Builder needs an update.
-- **The version.** Asking for it runs `uv` in the checkout, which can download packages. The Launcher contacts nobody unasked, so it
-  asks only when the user clicks, and without the network.
+- **An older Builder** ignores the switch and would open the file for editing. So the Launcher first looks for the text `"--read-only"`
+  in `client/addons/coypu_core/core/cli_args.gd` of the source checkout, which Builder keeps stable for this. If it is not there, the
+  Launcher does not start Builder and says that Builder needs an update.
+- **The version** comes from Builder's own program in `backend/.venv` of the checkout, called with `--version`. That needs no network. It
+  still runs a program, so the Launcher asks only when the user clicks. Without that program the backend is not set up yet, and the
+  Launcher says so.
 - **Recent projects.** `recent-projects.json` (format `coypu-recent-projects`, version 1) is only read, with a limit on its size. A
-  file that is missing means no list. Paths are shown on this computer only and never written into a project; `PRIVACY.md` will
+  file that is missing means no list. Revisions opened for reading are not in it. Paths are shown on this computer only and never written into a project; `PRIVACY.md` will
   say so. A path inside a project of the Launcher leads to its container. Whether a file is still there is looked up in the
   background, because a drive that is not connected answers slowly.
 - **The id of a Builder project** is the same in every copy, so it can show that two files belong together, never which is newer.
