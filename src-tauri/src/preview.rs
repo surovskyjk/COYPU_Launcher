@@ -736,6 +736,18 @@ mod tests {
         assert!(parse_json_lenient("{broken").is_err());
     }
 
+    /// RUSTSEC-2026-0650: a nested private key of serde_json used to go around the limit of its depth, so a file
+    /// could end the launcher while it was previewed.
+    #[test]
+    fn deeply_nested_json_gives_an_error_and_not_a_crash() {
+        let mut nested = "1".to_string();
+        for _ in 0..200 {
+            let text = format!("{}{nested}{}", "[".repeat(120), "]".repeat(120)).replace('\\', "\\u005c").replace('"', "\\u0022");
+            nested = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
+        }
+        assert!(parse_json_lenient(&nested).is_err());
+    }
+
     const SAMPLE: &str = r#"<?xml version="1.0"?>
 <LandXML xmlns="http://www.landxml.org/schema/LandXML-1.2" version="1.2">
   <Units><Metric linearUnit="meter" areaUnit="squareMeter" volumeUnit="cubicMeter"/></Units>

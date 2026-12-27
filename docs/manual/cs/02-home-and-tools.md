@@ -124,11 +124,17 @@ zatím není veřejný, nebo do počítače bez internetu.
      nelze.
 3. Launcher také ověří, že jde o balíček daného nástroje.
 
+Ze souboru `COYPU.exe` není poznat jeho verze. Pokud ji launcher nezjistí jinak, ukáže karta označení
+z kontrolního součtu, například `file-1a2b3c4d`.
+
 ### Odinstalace nástroje
 
 Na kartě klikněte na **Odinstalovat** a potvrďte. Programové soubory se smažou; *vaše projekty v pracovní
 složce zůstanou, kde jsou*. Zůstane i nastavení, které si nástroj ukládá sám (například nastavení COYPU Feeder
 v `%APPDATA%\COYPU Feeder`); najdete ho na obrazovce **Data a složky**.
+
+COYPU má předvolby, klávesové zkratky a katalog vozidel ve své instalační složce, proto se **smažou s ním**.
+Dialog tyto složky vypíše. Chcete-li je zachovat, nejprve si je zkopírujte (**Instalační složka**).
 
 ### COYPU Builder ze zdrojového kódu
 

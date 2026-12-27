@@ -5,6 +5,7 @@
 use crate::error::{AppError, AppResult};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 const APP_DIR: &str = "COYPU Launcher";
@@ -138,6 +139,17 @@ impl Paths {
         })
     }
 
+    /// The launcher deletes files in the tools folder and in the download cache, so the workspace must not lie
+    /// there, and the tools not in the cache.
+    pub fn check_separate(&self) -> AppResult<()> {
+        for (outer, inner) in [(&self.tools, &self.workspace), (&self.downloads, &self.workspace), (&self.downloads, &self.tools)] {
+            if contains(outer, inner) {
+                return Err(AppError::new("folders_overlap", inner.display().to_string()));
+            }
+        }
+        Ok(())
+    }
+
     pub fn settings_file(&self) -> PathBuf {
         self.config_dir.join("settings.json")
     }
@@ -170,13 +182,28 @@ pub fn read_json<T: for<'de> Deserialize<'de>>(path: &Path) -> Option<T> {
     serde_json::from_slice(&bytes).ok()
 }
 
+/// Whether `inner` is `outer` or lies in it. Follows links as far as the path exists; on Windows the case of
+/// letters makes no difference.
+fn contains(outer: &Path, inner: &Path) -> bool {
+    let real = |p: &Path| {
+        let found = p.ancestors().find_map(|a| Some(std::fs::canonicalize(a).ok()?.join(p.strip_prefix(a).ok()?)));
+        let path = found.unwrap_or_else(|| p.to_path_buf());
+        if cfg!(windows) { PathBuf::from(path.to_string_lossy().to_lowercase()) } else { path }
+    };
+    real(inner).starts_with(real(outer))
+}
+
 /// Write JSON through a temporary file and a rename, so a crash never leaves a half-written file.
 pub fn write_json_atomic<T: Serialize>(path: &Path, value: &T) -> AppResult<()> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
     let tmp = path.with_extension("json.tmp");
-    std::fs::write(&tmp, serde_json::to_vec_pretty(value)?)?;
+    let mut file = std::fs::File::create(&tmp)?;
+    file.write_all(&serde_json::to_vec_pretty(value)?)?;
+    // On the disk before the rename: otherwise a power cut can leave the new name with an empty file
+    file.sync_all()?;
+    drop(file);
     std::fs::rename(&tmp, path)?;
     Ok(())
 }
@@ -211,5 +238,30 @@ mod tests {
         assert!(!s.auto_check_updates, "update checks must stay off until the user enables them");
         assert!(s.keep_previous_version);
         assert_eq!(s.consent_version, 0);
+    }
+
+    #[test]
+    fn the_workspace_never_lies_where_the_launcher_deletes() {
+        let t = tempfile::tempdir().unwrap();
+        let docs = t.path().join("Documents");
+        std::fs::create_dir_all(docs.join("COYPU")).unwrap();
+        let mut p = Paths::resolve(&Settings::default()).unwrap();
+        p.check_separate().unwrap();
+        p.workspace = docs.join("COYPU");
+        p.downloads = t.path().join("Downloads");
+        for tools in [docs.clone(), docs.join("COYPU"), p.downloads.join("x")] {
+            p.tools = tools;
+            assert_eq!(p.check_separate().unwrap_err().code, "folders_overlap", "{}", p.tools.display());
+        }
+        // A folder of its own is fine, also below the workspace
+        for tools in [t.path().join("Tools"), docs.join("COYPU").join("Tools"), docs.join("COYPU 2")] {
+            p.tools = tools;
+            p.check_separate().unwrap();
+        }
+        #[cfg(windows)]
+        {
+            p.tools = docs.join("coypu");
+            assert!(p.check_separate().is_err());
+        }
     }
 }

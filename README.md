@@ -39,7 +39,7 @@ The [user manual](docs/manual/README.md) (English and Czech) explains every scre
 
 - No accounts, no analytics, no telemetry. Settings stay on your computer. See [PRIVACY.md](PRIVACY.md).
 - Update checks are **off until you turn them on**; they are anonymous HTTPS requests to GitHub. No token or API key.
-- Every package is verified against the SHA-256 GitHub publishes for it before it is unpacked; archives are
+- Every downloaded package is verified against the SHA-256 GitHub publishes for it before it is unpacked; archives are
   checked for unsafe paths. See [SECURITY.md](SECURITY.md) for details and how to report a vulnerability.
 - The interface loads nothing from the internet (strict Content Security Policy, bundled fonts).
 
@@ -114,7 +114,7 @@ Windows 10 nebo 11 (x64). Microsoft Edge WebView2 je součástí aktuálních Wi
 
 - Žádné účty, analytika ani telemetrie. Nastavení zůstává ve vašem počítači. Viz [PRIVACY.md](PRIVACY.md).
 - Kontrola aktualizací je **vypnutá, dokud ji nezapnete**; jde o anonymní požadavky HTTPS na GitHub, bez tokenu a klíčů.
-- Každý balíček se před rozbalením ověří proti kontrolnímu součtu SHA-256, který GitHub zveřejňuje; archivy se
+- Každý stažený balíček se před rozbalením ověří proti kontrolnímu součtu SHA-256, který GitHub zveřejňuje; archivy se
   kontrolují na nebezpečné cesty. Podrobnosti a hlášení zranitelností: [SECURITY.md](SECURITY.md).
 - Rozhraní nic nenačítá z internetu (přísná Content Security Policy, písma jsou součástí aplikace).
 

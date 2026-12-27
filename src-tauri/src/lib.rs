@@ -9,7 +9,7 @@ mod preview;
 mod settings;
 mod workspace;
 
-use catalog::{catalog, Catalog, ToolStatus};
+use catalog::{catalog, Catalog, Tool, ToolStatus};
 use error::{AppError, AppResult};
 use github::{CacheEntry, ReleaseCache, ReleaseStatus};
 use serde::Serialize;
@@ -38,6 +38,15 @@ impl AppState {
         let paths = self.paths()?;
         let manifest = self.manifest.lock().unwrap().clone();
         settings::write_json_atomic(&paths.manifest_file(), &manifest)
+    }
+}
+
+/// A program that runs cannot be replaced or removed.
+fn not_running(state: &AppState, id: &str) -> AppResult<()> {
+    let mut running = state.running.lock().unwrap();
+    match running.get_mut(id).map(Child::try_wait) {
+        Some(Ok(None)) => Err(AppError::new("running", id.to_string())),
+        _ => Ok(()),
     }
 }
 
@@ -101,6 +110,9 @@ fn save_settings(state: State<'_, AppState>, settings: Settings) -> AppResult<Ap
     let settings = settings.sanitize();
     let old = state.paths()?;
     let new = Paths::resolve(&settings)?;
+    if (&old.workspace, &old.tools) != (&new.workspace, &new.tools) {
+        new.check_separate()?;
+    }
     settings::write_json_atomic(&new.settings_file(), &settings)?;
     *state.settings.lock().unwrap() = settings;
     if old.workspace != new.workspace && new.workspace.exists() {
@@ -228,6 +240,7 @@ async fn install_tool(app: tauri::AppHandle, state: State<'_, AppState>, id: Str
     let tool = catalog::tool(&id).ok_or_else(|| AppError::new("unknown_tool", id.clone()))?;
     let rule = tool.asset.clone().ok_or_else(|| AppError::new("not_installable", id.clone()))?;
     let _guard = BusyGuard::take(&state, &id)?;
+    not_running(&state, &id)?;
     let release = match state.releases.lock().unwrap().get(&id).and_then(|c| c.status.clone()) {
         Some(ReleaseStatus::Available { release }) => release,
         Some(ReleaseStatus::NotPublic) => return Err(AppError::new("not_public", id.clone())),
@@ -305,6 +318,7 @@ async fn check_package_file(state: State<'_, AppState>, id: String, path: String
 #[tauri::command]
 async fn install_from_file(app: tauri::AppHandle, state: State<'_, AppState>, id: String, path: String, version: Option<String>, allow_unverified: bool) -> AppResult<ToolInstall> {
     let _guard = BusyGuard::take(&state, &id)?;
+    not_running(&state, &id)?;
     let p = PathBuf::from(&path);
     emit(&app, &id, "verify", 0, 0);
     let check = tokio::task::block_in_place(|| check_local_package(&state, &id, &p))?;
@@ -313,29 +327,36 @@ async fn install_from_file(app: tauri::AppHandle, state: State<'_, AppState>, id
         "unknown" if !allow_unverified => return Err(AppError::new("unverified", check.asset_name)),
         _ => {}
     }
-    let version = check.version.or(version).ok_or_else(|| AppError::new("bad_version", "version unknown"))?;
+    let version = check.version.or(version).unwrap_or_else(|| unknown_version(&check.sha256));
     finish_install(&app, &state, &id, version, check.asset_name, p, check.sha256, check.verdict == "verified").await
+}
+
+/// `COYPU.exe` does not say its version, and without release information nothing else does. The checksum tells
+/// two such files apart, and every published version counts as newer.
+fn unknown_version(sha256: &str) -> String {
+    format!("file-{}", &sha256[..8])
+}
+
+/// Remove a tool from the disk and from the list. Versions in use stay in both, so that it can be tried again.
+fn uninstall(state: &AppState, paths: &Paths, tool: &Tool) -> AppResult<()> {
+    let Some(installed) = state.manifest.lock().unwrap().tools.remove(&tool.id) else { return Ok(()) };
+    let versions = install::remove_tool(&paths.tools, &tool.id, &installed.versions);
+    let in_use = !versions.is_empty();
+    if in_use {
+        let active = versions.last().map(|v| v.version.clone());
+        state.manifest.lock().unwrap().tools.insert(tool.id.clone(), ToolInstall { active, versions });
+    }
+    state.save_manifest()?;
+    if in_use { Err(AppError::new("running", tool.id.clone())) } else { Ok(()) }
 }
 
 #[tauri::command]
 async fn uninstall_tool(state: State<'_, AppState>, id: String) -> AppResult<()> {
     let _guard = BusyGuard::take(&state, &id)?;
-    if state.running.lock().unwrap().contains_key(&id) {
-        return Err(AppError::new("running", id));
-    }
+    not_running(&state, &id)?;
+    let tool = catalog::tool(&id).ok_or_else(|| AppError::new("unknown_tool", id.clone()))?;
     let paths = state.paths()?;
-    let removed = state.manifest.lock().unwrap().tools.remove(&id);
-    state.save_manifest()?;
-    if let Some(inst) = removed {
-        for v in inst.versions {
-            let _ = install::remove_inside(&paths.tools, &v.path);
-        }
-    }
-    let tool_dir = paths.tools.join(&id);
-    if tool_dir.is_dir() {
-        let _ = install::remove_inside(&paths.tools, &tool_dir);
-    }
-    Ok(())
+    uninstall(&state, &paths, tool)
 }
 
 /// Switch back to another installed version (roll back after a bad update).
@@ -481,14 +502,11 @@ fn reset_launcher(state: State<'_, AppState>, remove_tools: bool) -> AppResult<(
     }
     let paths = state.paths()?;
     if remove_tools {
-        let ids: Vec<String> = state.manifest.lock().unwrap().tools.keys().cloned().collect();
-        for id in ids {
-            if let Some(inst) = state.manifest.lock().unwrap().tools.get(&id) {
-                for v in &inst.versions {
-                    let _ = install::remove_inside(&paths.tools, &v.path);
-                }
-            }
-            let _ = install::remove_inside(&paths.tools, &paths.tools.join(&id));
+        for tool in &catalog().tools {
+            not_running(&state, &tool.id)?;
+        }
+        for tool in &catalog().tools {
+            uninstall(&state, &paths, tool)?;
         }
         state.manifest.lock().unwrap().tools.clear();
     }
@@ -499,7 +517,13 @@ fn reset_launcher(state: State<'_, AppState>, remove_tools: bool) -> AppResult<(
         let _ = std::fs::remove_file(paths.manifest_file());
     }
     let _ = std::fs::remove_dir_all(&paths.downloads);
-    *state.settings.lock().unwrap() = Settings::default();
+    // Tools that stay installed can be removed later only if the launcher still knows their folder
+    let tools_dir = if remove_tools { None } else { state.settings.lock().unwrap().tools_dir.clone() };
+    let settings = Settings { tools_dir, ..Settings::default() };
+    if settings.tools_dir.is_some() {
+        settings::write_json_atomic(&paths.settings_file(), &settings)?;
+    }
+    *state.settings.lock().unwrap() = settings;
     state.releases.lock().unwrap().clear();
     Ok(())
 }
@@ -573,5 +597,26 @@ mod tests {
         });
         let got = rx.recv_timeout(std::time::Duration::from_secs(5)).expect("app_info_of deadlocked");
         assert_eq!(got.unwrap(), settings::CONSENT_VERSION);
+    }
+
+    #[test]
+    fn a_file_without_a_version_gets_one_that_every_release_replaces() {
+        let v = unknown_version(&"ab".repeat(32));
+        assert_eq!(install::safe_version(&v).unwrap(), "file-abababab");
+    }
+
+    #[test]
+    fn a_running_tool_is_not_replaced() {
+        let s = state();
+        assert!(not_running(&s, "coypu").is_ok());
+        let (program, args) = if cfg!(windows) { ("ping", ["-n", "60", "127.0.0.1"].as_slice()) } else { ("sleep", ["60"].as_slice()) };
+        let child = std::process::Command::new(program).args(args).stdout(std::process::Stdio::null()).spawn().unwrap();
+        s.running.lock().unwrap().insert("coypu".into(), child);
+        assert_eq!(not_running(&s, "coypu").unwrap_err().code, "running");
+        let mut child = s.running.lock().unwrap().remove("coypu").unwrap();
+        child.kill().unwrap();
+        child.wait().unwrap();
+        s.running.lock().unwrap().insert("coypu".into(), child);
+        assert!(not_running(&s, "coypu").is_ok(), "a program that ended is not in the way");
     }
 }

@@ -37,7 +37,9 @@ it, **Forget checkout** removes the link.
 
 The launcher deletes its settings, the cached release information and the download cache (and, if you ticked
 it, the installed tools and their list), then starts like the first time. Your workspace is never touched,
-and neither is the data the tools keep themselves.
+and neither is the data the tools keep themselves. The one exception is described in
+[Data and folders](05-data-and-folders.md#tool-data): what COYPU and COYPU Karto keep in their installation goes
+with the tools. If the tools stay, the launcher also remembers the tools folder you chose.
 
 ## Privacy
 
@@ -57,6 +59,8 @@ The **About** screen holds the full privacy notice. In short:
 - The interface of the launcher loads nothing from the internet: fonts, pictures and texts are part of the
   application. A strict Content Security Policy enforces that.
 - Links open in your web browser, and only to the addresses on the launcher's list of allowed sites.
+- Windows draws the launcher's window with Microsoft Edge WebView2. That component can send diagnostic data and crash
+  reports to Microsoft on its own; see the privacy notice.
 
 The launcher's privacy notice is also in [PRIVACY.md](../../../PRIVACY.md) in its repository.
 
@@ -75,7 +79,7 @@ explains how to handle that data under the GDPR.
 - **Electronic communications** — no cookies or similar identifiers are stored on your device beyond what is
   strictly needed for the app to work (Directive 2002/58/EC, Czech Act No. 127/2005 Coll., on electronic
   communications).
-- **Software integrity** — downloads use HTTPS only; every package is verified against its published SHA-256
+- **Software integrity** — downloads use HTTPS only; every downloaded package is verified against its published SHA-256
   checksum before installation; archives are checked for unsafe paths; programs are installed per user,
   without administrator rights.
 - **Accessibility** — keyboard navigation, visible focus, sufficient contrast and a reduced-motion mode,

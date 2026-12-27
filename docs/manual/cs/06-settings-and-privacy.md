@@ -38,7 +38,9 @@ složku** vazbu zruší.
 
 Launcher smaže své nastavení, uložené informace o vydáních a mezipaměť stahování (a pokud jste to zaškrtli,
 i nainstalované nástroje a jejich seznam) a spustí se jako poprvé. Vaší pracovní složky se nikdy nedotkne,
-stejně jako dat, která si nástroje ukládají samy.
+stejně jako dat, která si nástroje ukládají samy. Jedinou výjimku popisují
+[Data a složky](05-data-and-folders.md#data-nástrojů): co mají COYPU a COYPU Karto ve své instalaci, odejde
+s nástroji. Pokud nástroje zůstanou, launcher si ponechá i zvolenou složku nástrojů.
 
 ## Ochrana soukromí
 
@@ -57,6 +59,8 @@ Obrazovka **O aplikaci** obsahuje úplné informace o ochraně soukromí. Struč
 - Rozhraní launcheru nic nenačítá z internetu: písma, obrázky i texty jsou součástí aplikace. Vynucuje to
   přísná Content Security Policy.
 - Odkazy se otevírají ve vašem webovém prohlížeči, a to jen na adresy ze seznamu povolených stránek launcheru.
+- Okno launcheru vykresluje součást Windows Microsoft Edge WebView2. Ta může sama posílat Microsoftu diagnostická
+  data a hlášení o pádech; viz informace o ochraně soukromí.
 
 Informace o ochraně soukromí launcheru jsou také v souboru [PRIVACY.md](../../../PRIVACY.md) v jeho
 repozitáři.
@@ -76,7 +80,7 @@ příručka vysvětluje, jak s nimi podle GDPR zacházet.
 - **Elektronické komunikace** — v zařízení se neukládají cookies ani podobné identifikátory nad rámec toho, co
   aplikace nezbytně potřebuje ke svému chodu (směrnice 2002/58/ES, zákon č. 127/2005 Sb., o elektronických
   komunikacích).
-- **Integrita softwaru** — stahuje se jen přes HTTPS; každý balíček se před instalací ověří proti zveřejněnému
+- **Integrita softwaru** — stahuje se jen přes HTTPS; každý stažený balíček se před instalací ověří proti zveřejněnému
   kontrolnímu součtu SHA-256; archivy se kontrolují na nebezpečné cesty; programy se instalují pro
   uživatele, bez práv správce.
 - **Přístupnost** — ovládání klávesnicí, viditelné zaměření, dostatečný kontrast a režim omezených animací,

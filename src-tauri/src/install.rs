@@ -160,6 +160,16 @@ pub fn place_package(
     let tool_root = tools_root.join(&tool.id);
     fs::create_dir_all(&tool_root)?;
     let staging = tool_root.join(format!(".staging-{version}"));
+    let target = tool_root.join(&version);
+    let replaced = tool_root.join(format!(".replaced-{version}"));
+    // An earlier replacement was interrupted: the version that was moved aside is still the good one
+    if replaced.exists() {
+        if target.exists() {
+            fs::remove_dir_all(&replaced)?;
+        } else {
+            fs::rename(&replaced, &target)?;
+        }
+    }
     if staging.exists() {
         fs::remove_dir_all(&staging)?;
     }
@@ -179,18 +189,33 @@ pub fn place_package(
         if let Some(prev) = previous {
             carry_over(tool, &prev.path, &staging)?;
         }
-        Ok(())
+        swap_in(&staging, &target, &replaced)
     })();
     if let Err(e) = result {
         let _ = fs::remove_dir_all(&staging);
         return Err(e);
     }
-    let target = tool_root.join(&version);
-    if target.exists() {
-        fs::remove_dir_all(&target)?;
-    }
-    fs::rename(&staging, &target)?;
     Ok(target)
+}
+
+/// Put `staging` in the place of `target`. The present version is moved aside in one step and deleted only
+/// when the new one is in place; if anything fails (Windows moves no folder with a running program in it),
+/// it stays complete, with the settings and catalogues the tool keeps there.
+fn swap_in(staging: &Path, target: &Path, replaced: &Path) -> AppResult<()> {
+    let had_one = target.exists();
+    if had_one {
+        fs::rename(target, replaced)?;
+    }
+    if let Err(e) = fs::rename(staging, target) {
+        if had_one {
+            fs::rename(replaced, target)?;
+        }
+        return Err(e.into());
+    }
+    if had_one {
+        let _ = fs::remove_dir_all(replaced);
+    }
+    Ok(())
 }
 
 /// Copy the files a tool writes next to its program (settings, catalogues) into a new version,
@@ -290,6 +315,28 @@ pub fn remove_inside(root: &Path, dir: &Path) -> AppResult<()> {
     }
     fs::remove_dir_all(dir)?;
     Ok(())
+}
+
+/// Remove the installed versions of a tool, and its folder if nothing else is in it. The folder can hold
+/// files of the user: `coypu` in a tools folder such as `Documents` is the workspace `COYPU` on Windows.
+/// Returns the versions that are in use; nothing in them is deleted.
+pub fn remove_tool(tools_root: &Path, id: &str, versions: &[InstalledVersion]) -> Vec<InstalledVersion> {
+    let tool_root = tools_root.join(id);
+    let mut in_use = Vec::new();
+    for v in versions.iter().filter(|v| v.path.parent() == Some(&tool_root) && v.path.is_dir()) {
+        // Windows moves no folder with a running program in it
+        if fs::rename(&v.path, tool_root.join(format!(".removed-{}", v.version))).is_err() {
+            in_use.push(v.clone());
+        }
+    }
+    for e in fs::read_dir(&tool_root).into_iter().flatten().flatten() {
+        let name = e.file_name().to_string_lossy().into_owned();
+        if [".staging-", ".replaced-", ".removed-"].iter().any(|p| name.starts_with(p)) {
+            let _ = remove_inside(tools_root, &e.path());
+        }
+    }
+    let _ = fs::remove_dir(&tool_root);
+    in_use
 }
 
 pub fn dir_size(path: &Path, budget: &mut u32) -> (u64, u64) {
@@ -410,6 +457,99 @@ mod tests {
         let v2 = place_package(coypu, "0.4.0", "COYPU.exe", &exe, &tools, Some(&prev)).unwrap();
         assert_eq!(fs::read(v2.join("COYPU.exe")).unwrap(), b"v2");
         assert!(v2.join("config/presets.json").is_file());
+    }
+
+    fn installed(version: &str, path: PathBuf) -> InstalledVersion {
+        InstalledVersion { version: version.into(), path, installed_at: String::new(), asset: "COYPU.exe".into(), sha256: String::new(), verified: true }
+    }
+
+    #[test]
+    fn a_failed_replacement_keeps_the_installed_version() {
+        let t = tempfile::tempdir().unwrap();
+        let (staging, target, replaced) = (t.path().join("s"), t.path().join("1.0"), t.path().join("r"));
+        fs::create_dir_all(target.join("vehicles")).unwrap();
+        fs::write(target.join("vehicles/mine.json"), b"{}").unwrap();
+        // No staging folder: the second step fails
+        assert!(swap_in(&staging, &target, &replaced).is_err());
+        assert!(target.join("vehicles/mine.json").is_file());
+        assert!(!replaced.exists());
+    }
+
+    #[test]
+    fn an_interrupted_replacement_is_undone_before_the_next_one() {
+        let t = tempfile::tempdir().unwrap();
+        let tools = t.path().join("Tools");
+        let coypu = tool("coypu").unwrap();
+        let exe = t.path().join("COYPU.exe");
+        fs::write(&exe, b"new").unwrap();
+        // The launcher stopped after it had moved the version aside
+        let aside = tools.join("coypu/.replaced-0.3.0");
+        fs::create_dir_all(aside.join("vehicles")).unwrap();
+        fs::write(aside.join("vehicles/mine.json"), b"{}").unwrap();
+        let prev = installed("0.3.0", tools.join("coypu/0.3.0"));
+        let v = place_package(coypu, "0.3.0", "COYPU.exe", &exe, &tools, Some(&prev)).unwrap();
+        assert_eq!(fs::read(v.join("COYPU.exe")).unwrap(), b"new");
+        assert!(v.join("vehicles/mine.json").is_file());
+        assert_eq!(fs::read_dir(tools.join("coypu")).unwrap().count(), 1, "nothing is left beside the version");
+    }
+
+    #[test]
+    fn removing_a_tool_leaves_files_of_the_user() {
+        let t = tempfile::tempdir().unwrap();
+        // The tools folder is `Documents`, where the workspace is `COYPU`
+        let docs = t.path().join("Documents");
+        let workspace = docs.join(if cfg!(windows) { "COYPU" } else { "coypu" });
+        fs::create_dir_all(workspace.join("Feeder")).unwrap();
+        fs::write(workspace.join("Feeder/line.xml"), b"<LandXML/>").unwrap();
+        let exe = t.path().join("COYPU.exe");
+        fs::write(&exe, b"MZ").unwrap();
+        let path = place_package(tool("coypu").unwrap(), "0.4.0", "COYPU.exe", &exe, &docs, None).unwrap();
+        fs::create_dir_all(docs.join("coypu/.staging-0.5.0")).unwrap();
+        // A path outside the folder of the tool can come only from a damaged list
+        let elsewhere = installed("0.1.0", workspace.clone());
+        assert!(remove_tool(&docs, "coypu", &[installed("0.4.0", path.clone()), elsewhere]).is_empty());
+        assert!(!path.exists() && !docs.join("coypu/.staging-0.5.0").exists());
+        assert!(workspace.join("Feeder/line.xml").is_file());
+        // A folder with nothing else in it goes too
+        let path = place_package(tool("feeder").unwrap(), "1", "x", &empty_zip(t.path()), &docs, None).unwrap();
+        remove_tool(&docs, "feeder", &[installed("1", path)]);
+        assert!(!docs.join("feeder").exists());
+    }
+
+    /// The tool was started outside the launcher, so the launcher does not know that it runs.
+    #[cfg(windows)]
+    #[test]
+    fn a_program_in_use_loses_nothing() {
+        let t = tempfile::tempdir().unwrap();
+        let tools = t.path().join("Tools");
+        let coypu = tool("coypu").unwrap();
+        // Any program that waits: the command processor does until its input ends
+        let exe = PathBuf::from(std::env::var_os("SystemRoot").unwrap()).join("System32/cmd.exe");
+        let v = installed("0.4.0", place_package(coypu, "0.4.0", "COYPU.exe", &exe, &tools, None).unwrap());
+        fs::create_dir_all(v.path.join("vehicles")).unwrap();
+        fs::write(v.path.join("vehicles/mine.json"), b"{}").unwrap();
+        let (null, piped) = (std::process::Stdio::null, std::process::Stdio::piped);
+        let mut child = std::process::Command::new(v.path.join("COYPU.exe")).stdin(piped()).stdout(null()).stderr(null()).spawn().unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        assert!(child.try_wait().unwrap().is_none());
+
+        let new = t.path().join("COYPU.exe");
+        fs::write(&new, b"new").unwrap();
+        assert!(place_package(coypu, "0.4.0", "COYPU.exe", &new, &tools, Some(&v)).is_err());
+        assert!(v.path.join("vehicles/mine.json").is_file() && v.path.join("COYPU.exe").is_file());
+        assert_eq!(remove_tool(&tools, "coypu", std::slice::from_ref(&v)).len(), 1);
+        assert!(v.path.join("vehicles/mine.json").is_file() && v.path.join("COYPU.exe").is_file());
+
+        child.kill().unwrap();
+        child.wait().unwrap();
+        assert!(remove_tool(&tools, "coypu", &[v]).is_empty());
+        assert!(!tools.join("coypu").exists());
+    }
+
+    fn empty_zip(dir: &Path) -> PathBuf {
+        let p = dir.join("empty.zip");
+        make_zip(&p, &[("Coypu-Feeder.exe", b"MZ")]);
+        p
     }
 
     #[test]

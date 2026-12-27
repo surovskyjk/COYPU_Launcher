@@ -37,6 +37,7 @@ cause: the launcher then ignores it and starts like the first time.)
 | **This file is not a package of this tool (…).** | You chose the package of another tool, or another kind of file. |
 | **The release has no Windows package for this tool.** | The newest release has no file the launcher recognises. Wait for the next release or install a package by hand. |
 | **Close the tool first.** | The tool is running. Close it (for COYPU Karto and TrackDesignUtility, close their console window), then try again. |
+| **Choose another folder. The launcher deletes files in the tools folder and in the download cache, …** | The workspace would lie in the tools folder, or one of the two in the download cache. Choose an empty folder of its own for the tools. |
 | **Another operation is still running for this tool.** | Wait until the current installation finishes. |
 | **The program was not found in the installation folder. Reinstall the tool.** | The installation is incomplete, for example after an antivirus program removed a file. Uninstall the tool and install it again. |
 

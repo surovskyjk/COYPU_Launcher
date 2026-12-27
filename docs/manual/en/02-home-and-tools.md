@@ -125,11 +125,17 @@ repository is not public yet, or a computer without internet access.
      installed.
 3. The launcher also checks that the file is a package of that tool.
 
+`COYPU.exe` does not say its version. If the launcher cannot find it out, the card shows a name made from the
+checksum, for example `file-1a2b3c4d`.
+
 ### Uninstall a tool
 
 Click **Uninstall** on the card and confirm. The program files are deleted; *your projects in the workspace
 stay where they are*. Settings the tool keeps itself (for example COYPU Feeder's settings in
 `%APPDATA%\COYPU Feeder`) stay too; they are listed on the **Data & folders** screen.
+
+COYPU keeps its presets, shortcuts and vehicle catalogue in its installation folder, so **they are deleted with
+it**. The dialog names these folders. If you want to keep them, copy them first (**Installation folder**).
 
 ### COYPU Builder from a source checkout
 
