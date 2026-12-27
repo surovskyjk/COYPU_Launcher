@@ -575,6 +575,37 @@ fn endless_sources_and_forks_do_no_harm() {
     assert!(fold(&many).is_none());
 }
 
+/// What was made from the side that lost a conflict is out of date, although no version came after its source.
+#[test]
+fn what_was_made_from_a_version_set_aside_is_out_of_date() {
+    let s = site();
+    let id = s.add("a.xml", "AL", XML, vec![]);
+    let away = Site { root: s.dir.path().join("away"), dir: tempfile::tempdir().unwrap() };
+    fs::create_dir(&away.root).unwrap();
+    synchronise(&s.root, &away.root);
+    s.save(&id, "<LandXML>here</LandXML>");
+    away.save(&id, "<LandXML>there</LandXML>");
+    away.go(&id, Stage::Shared).unwrap();
+    let from_shared = away.add("m.pdf", "M3", "model", vec![away.pick(&id, "P01")]);
+    let from_draft = away.add("n.csv", "ST", "table", vec![away.pick(&id, "P01.02")]);
+    let from_both = away.add("o.csv", "XX", "table", vec![away.pick(&id, "P01.01")]);
+    synchronise(&s.root, &away.root);
+
+    let end = |by_there: bool| {
+        let c = s.get(&id);
+        c.conflict.iter().find(|e| (e.kind == "move") == by_there).unwrap().id.clone()
+    };
+    resolve(&s.root, "Ann", &id, &s.get(&id).heads, &end(false)).unwrap();
+    // The chosen side shared nothing, so its draft is what counts
+    for made in [&from_shared, &from_draft] {
+        let c = s.get(made);
+        assert_eq!((c.freshness, c.versions[0].sources[0].newer.as_deref()), (Freshness::Newer, Some("P01.02")));
+        assert!(check(&s.root, made, Stage::Shared, "").unwrap().iter().any(|f| f.code == "outdated"));
+    }
+    // A version that both sides had is judged by what the chosen side made of it
+    assert_eq!(s.get(&from_both).freshness, Freshness::Newer);
+}
+
 /// The place of the original files can hold a user name, so it is never recorded.
 #[test]
 fn no_private_facts_are_written() {

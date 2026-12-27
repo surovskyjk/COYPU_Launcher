@@ -183,13 +183,20 @@ impl Marks {
             for v in state.versions.iter().rev() {
                 marks.place.insert(v.id.clone(), cid.clone());
                 // What counts less than the version that was used (a draft after a shared revision) does not matter
-                if let Some(n) = last[v.stage as usize].filter(|n| n.content.sha256 != v.content.sha256) {
+                if let Some(n) = last[v.stage as usize].filter(|n| !v.set_aside && n.content.sha256 != v.content.sha256) {
                     marks.newer.insert(v.id.clone(), n.content.revision.clone());
                 }
                 if !v.set_aside {
                     for l in &mut last[..=v.stage as usize] {
                         l.get_or_insert(v);
                     }
+                }
+            }
+            // A version that was set aside does not count, whatever came after it. The one that counts instead can
+            // stand before it in the list, and can be a draft when the other side shared nothing.
+            for v in state.versions.iter().filter(|v| v.set_aside) {
+                if let Some(n) = last[v.stage as usize].or(last[0]).filter(|n| n.content.sha256 != v.content.sha256) {
+                    marks.newer.insert(v.id.clone(), n.content.revision.clone());
                 }
             }
         }

@@ -7,7 +7,7 @@ use super::names::{self, known_type, safe_component, safe_name};
 use crate::error::{AppError, AppResult};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fs;
 use std::io::Write;
 use std::path::Path;
@@ -430,10 +430,12 @@ impl ContainerState {
         }
     }
 
-    fn add_from(&mut self, other: &ContainerState) {
-        for v in &other.versions {
-            if self.version(&v.id).is_none() {
-                self.versions.push(Version { set_aside: true, ..v.clone() });
+    /// Keep the versions of other ends too, marked as set aside.
+    fn add_from(&mut self, others: Vec<ContainerState>) {
+        let mut known: HashSet<String> = self.versions.iter().map(|v| v.id.clone()).collect();
+        for v in others.into_iter().flat_map(|o| o.versions) {
+            if known.insert(v.id.clone()) {
+                self.versions.push(Version { set_aside: true, ..v });
             }
         }
     }
@@ -486,9 +488,7 @@ pub fn fold(chain: &Chain) -> Option<ContainerState> {
             },
             Body::Resolve { chosen } => {
                 let mut s = take(chosen)?;
-                for p in e.parents.iter().filter(|p| *p != chosen) {
-                    s.add_from(&take(p)?);
-                }
+                s.add_from(e.parents.iter().filter(|p| *p != chosen).map(|p| take(p)).collect::<Option<_>>()?);
                 s
             }
             body => {
@@ -524,11 +524,7 @@ pub fn fold(chain: &Chain) -> Option<ContainerState> {
         states.insert(id, state);
     }
     let mut out = states.remove(chain.last_head()?)?;
-    for other in &chain.heads {
-        if let Some(s) = states.remove(other.as_str()) {
-            out.add_from(&s);
-        }
-    }
+    out.add_from(chain.heads.iter().filter_map(|h| states.remove(h.as_str())).collect());
     Some(out)
 }
 
