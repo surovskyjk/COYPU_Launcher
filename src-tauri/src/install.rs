@@ -189,6 +189,9 @@ pub fn place_package(
         if let Some(prev) = previous {
             carry_over(tool, &prev.path, &staging)?;
         }
+        if runs_from(&target) {
+            return Err(AppError::new("running", tool.id.clone()));
+        }
         swap_in(&staging, &target, &replaced)
     })();
     if let Err(e) = result {
@@ -199,8 +202,8 @@ pub fn place_package(
 }
 
 /// Put `staging` in the place of `target`. The present version is moved aside in one step and deleted only
-/// when the new one is in place; if anything fails (Windows moves no folder with a running program in it),
-/// it stays complete, with the settings and catalogues the tool keeps there.
+/// when the new one is in place; if anything fails, it stays complete, with the settings and catalogues the
+/// tool keeps there.
 fn swap_in(staging: &Path, target: &Path, replaced: &Path) -> AppResult<()> {
     let had_one = target.exists();
     if had_one {
@@ -216,6 +219,19 @@ fn swap_in(staging: &Path, target: &Path, replaced: &Path) -> AppResult<()> {
         let _ = fs::remove_dir_all(replaced);
     }
     Ok(())
+}
+
+/// Whether a program in `dir` runs. Windows moves a folder even then, and only deleting it stops, when a part of
+/// the files is gone. It does refuse to open a running program for writing, so that is tried first with every
+/// file. Nothing is written.
+fn runs_from(dir: &Path) -> bool {
+    // ERROR_SHARING_VIOLATION on Windows, ETXTBSY elsewhere
+    let busy = if cfg!(windows) { 32 } else { 26 };
+    fs::read_dir(dir).into_iter().flatten().flatten().any(|e| match e.file_type() {
+        Ok(t) if t.is_dir() => runs_from(&e.path()),
+        Ok(t) if t.is_file() => fs::OpenOptions::new().write(true).open(e.path()).is_err_and(|e| e.raw_os_error() == Some(busy)),
+        _ => false,
+    })
 }
 
 /// Copy the files a tool writes next to its program (settings, catalogues) into a new version,
@@ -324,8 +340,8 @@ pub fn remove_tool(tools_root: &Path, id: &str, versions: &[InstalledVersion]) -
     let tool_root = tools_root.join(id);
     let mut in_use = Vec::new();
     for v in versions.iter().filter(|v| v.path.parent() == Some(&tool_root) && v.path.is_dir()) {
-        // Windows moves no folder with a running program in it
-        if fs::rename(&v.path, tool_root.join(format!(".removed-{}", v.version))).is_err() {
+        // The move is refused too when a program holds a file open or works in the folder
+        if runs_from(&v.path) || fs::rename(&v.path, tool_root.join(format!(".removed-{}", v.version))).is_err() {
             in_use.push(v.clone());
         }
     }
@@ -529,19 +545,19 @@ mod tests {
         fs::create_dir_all(v.path.join("vehicles")).unwrap();
         fs::write(v.path.join("vehicles/mine.json"), b"{}").unwrap();
         let (null, piped) = (std::process::Stdio::null, std::process::Stdio::piped);
-        let mut child = std::process::Command::new(v.path.join("COYPU.exe")).stdin(piped()).stdout(null()).stderr(null()).spawn().unwrap();
-        std::thread::sleep(std::time::Duration::from_millis(500));
-        assert!(child.try_wait().unwrap().is_none());
-
         let new = t.path().join("COYPU.exe");
         fs::write(&new, b"new").unwrap();
-        assert!(place_package(coypu, "0.4.0", "COYPU.exe", &new, &tools, Some(&v)).is_err());
-        assert!(v.path.join("vehicles/mine.json").is_file() && v.path.join("COYPU.exe").is_file());
-        assert_eq!(remove_tool(&tools, "coypu", std::slice::from_ref(&v)).len(), 1);
-        assert!(v.path.join("vehicles/mine.json").is_file() && v.path.join("COYPU.exe").is_file());
-
-        child.kill().unwrap();
-        child.wait().unwrap();
+        // Windows itself refuses to move the folder only when the program also works in it
+        for folder in [t.path(), v.path.as_path()] {
+            let mut child = std::process::Command::new(v.path.join("COYPU.exe")).current_dir(folder).stdin(piped()).stdout(null()).stderr(null()).spawn().unwrap();
+            std::thread::sleep(std::time::Duration::from_millis(500));
+            assert!(child.try_wait().unwrap().is_none());
+            assert_eq!(place_package(coypu, "0.4.0", "COYPU.exe", &new, &tools, Some(&v)).unwrap_err().code, "running");
+            assert_eq!(remove_tool(&tools, "coypu", std::slice::from_ref(&v)).len(), 1);
+            assert!(v.path.join("vehicles/mine.json").is_file() && v.path.join("COYPU.exe").is_file());
+            child.kill().unwrap();
+            child.wait().unwrap();
+        }
         assert!(remove_tool(&tools, "coypu", &[v]).is_empty());
         assert!(!tools.join("coypu").exists());
     }
