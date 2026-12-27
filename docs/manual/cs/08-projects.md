@@ -55,7 +55,8 @@ Vzor později změníte v **Údaje o projektu…**. Platí pak pro nové soubory
 4. Klikněte na **Přidat do projektu**.
 
 **Původní soubor zůstane na svém místě a nikdy se nezmění.** Projekt dostane kopii, **pracovní soubor**, a druhou
-kopii jako záznam verze `P01.01`.
+kopii jako záznam verze `P01.01`. Pokud Windows označily soubor jako stažený z internetu, mají toto označení i kopie,
+takže je Word nebo Excel může otevřít v chráněném zobrazení.
 
 ![Soubor projektu](../img/cs/20-project-file.png)
 
