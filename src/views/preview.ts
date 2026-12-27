@@ -141,6 +141,35 @@ function profileCanvas(a: AlignmentPreview): HTMLElement {
   return canvas;
 }
 
+interface Box { x: number; y: number; w: number }
+const NAME_HEIGHT = 14;
+
+/** Where the name of a stop goes: beside it, inside the picture, and clear of the line and of the other names if it can be. */
+function nameBox([x, y]: XY, w: number, width: number, height: number, path: XY[], names: Box[]): Box {
+  const up = y - NAME_HEIGHT - 5, down = y + 5, right = x + 6, left = x - w - 6;
+  const middle = Math.max(4, Math.min(width - w - 4, x - w / 2));
+  const places = [
+    [right, up], [left, up], [right, down], [left, down],
+    [middle, up - 3], [middle, down + 3], [x + 9, y - NAME_HEIGHT / 2], [x - w - 9, y - NAME_HEIGHT / 2],
+  ].map(([px, py]) => ({ x: px, y: py, w }));
+  const cost = (b: Box) => {
+    if (b.x < 2 || b.y < 2 || b.x + w > width - 2 || b.y + NAME_HEIGHT > height - 2) return Infinity;
+    if (names.some((n) => b.x < n.x + n.w + 4 && n.x < b.x + w + 4 && Math.abs(b.y - n.y) < NAME_HEIGHT)) return 1e6;
+    let hits = 0;
+    for (let i = 1; i < path.length; i++) {
+      const [ax, ay] = path[i - 1], [bx, by] = path[i];
+      const steps = Math.min(200, Math.ceil(Math.hypot(bx - ax, by - ay) / 3)) || 1;
+      for (let k = 0; k <= steps; k++) {
+        const px = ax + ((bx - ax) * k) / steps, py = ay + ((by - ay) * k) / steps;
+        if (px > b.x - 1 && px < b.x + w + 1 && py > b.y - 1 && py < b.y + NAME_HEIGHT + 1) hits++;
+      }
+    }
+    return hits;
+  };
+  const costs = places.map(cost);
+  return places[costs.indexOf(Math.min(...costs))];
+}
+
 /** Lat/lon polyline (centreline of a .coypu line) with stops, schematic, no basemap. */
 function latLonCanvas(line: [number, number][], stops: { lat: number | null; lon: number | null; name: string }[]): HTMLElement {
   const canvas = h('canvas', { class: 'plot plan', role: 'img', 'aria-label': t().files.mapNote });
@@ -148,7 +177,7 @@ function latLonCanvas(line: [number, number][], stops: { lat: number | null; lon
   const k = Math.cos((lat0 * Math.PI) / 180);
   const pts = line.map(([lat, lon]) => [lon * k, lat] as XY);
   const stopPts = stops.filter((s) => s.lat !== null && s.lon !== null).map((s) => ({ p: [s.lon! * k, s.lat!] as XY, name: s.name }));
-  drawCanvas(canvas, (ctx, map) => {
+  drawCanvas(canvas, (ctx, map, w, hgt) => {
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(...map(p)) : ctx.moveTo(...map(p))));
     ctx.strokeStyle = color('straight');
@@ -156,6 +185,9 @@ function latLonCanvas(line: [number, number][], stops: { lat: number | null; lon
     ctx.lineJoin = 'round';
     ctx.stroke();
     ctx.font = canvasFont(12);
+    const every = stopPts.length <= 14 ? 1 : Math.ceil(stopPts.length / 14);
+    const path = pts.map(map);
+    const names: Box[] = [];
     stopPts.forEach((s, i) => {
       const [x, y] = map(s.p);
       ctx.beginPath();
@@ -165,10 +197,11 @@ function latLonCanvas(line: [number, number][], stops: { lat: number | null; lon
       ctx.lineWidth = 1.6;
       ctx.strokeStyle = color('text');
       ctx.stroke();
-      if (stopPts.length <= 14 || i % Math.ceil(stopPts.length / 14) === 0) {
-        ctx.fillStyle = color('text');
-        ctx.fillText(s.name, x + 6, y - 5);
-      }
+      if (i % every) return;
+      const box = nameBox([x, y], ctx.measureText(s.name).width, w, hgt, path, names);
+      names.push(box);
+      ctx.fillStyle = color('text');
+      ctx.fillText(s.name, box.x, box.y + NAME_HEIGHT - 3);
     });
   }, [...pts, ...stopPts.map((s) => s.p)], { equal: true, pad: 28 });
   return canvas;
