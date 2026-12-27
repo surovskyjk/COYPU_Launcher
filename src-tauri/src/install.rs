@@ -305,8 +305,8 @@ fn find_file(dir: &Path, name: &str, depth: u32) -> Option<PathBuf> {
 }
 
 /// Record a new installation and decide which older versions to delete.
-/// Returns the folders that should be removed.
-pub fn register(install: &mut ToolInstall, new: InstalledVersion, keep_previous: bool) -> Vec<PathBuf> {
+/// Returns the versions that should be removed.
+pub fn register(install: &mut ToolInstall, new: InstalledVersion, keep_previous: bool) -> Vec<InstalledVersion> {
     let previous_active = install.active.clone();
     install.versions.retain(|v| v.version != new.version);
     install.active = Some(new.version.clone());
@@ -319,11 +319,11 @@ pub fn register(install: &mut ToolInstall, new: InstalledVersion, keep_previous:
         .collect();
     let (kept, removed): (Vec<_>, Vec<_>) = install.versions.drain(..).partition(|v| keep.contains(&v.version));
     install.versions = kept;
-    removed.into_iter().map(|v| v.path).collect()
+    removed
 }
 
 /// Remove a folder only if it lies inside `root` (defence against a corrupted manifest).
-pub fn remove_inside(root: &Path, dir: &Path) -> AppResult<()> {
+fn remove_inside(root: &Path, dir: &Path) -> AppResult<()> {
     let root = fs::canonicalize(root)?;
     let Ok(dir) = fs::canonicalize(dir) else { return Ok(()) };
     if dir == root || !dir.starts_with(&root) {
@@ -333,10 +333,10 @@ pub fn remove_inside(root: &Path, dir: &Path) -> AppResult<()> {
     Ok(())
 }
 
-/// Remove the installed versions of a tool, and its folder if nothing else is in it. The folder can hold
+/// Remove versions of a tool, and the folder of the tool if nothing else is in it. The folder can hold
 /// files of the user: `coypu` in a tools folder such as `Documents` is the workspace `COYPU` on Windows.
 /// Returns the versions that are in use; nothing in them is deleted.
-pub fn remove_tool(tools_root: &Path, id: &str, versions: &[InstalledVersion]) -> Vec<InstalledVersion> {
+pub fn remove_versions(tools_root: &Path, id: &str, versions: &[InstalledVersion]) -> Vec<InstalledVersion> {
     let tool_root = tools_root.join(id);
     let mut in_use = Vec::new();
     for v in versions.iter().filter(|v| v.path.parent() == Some(&tool_root) && v.path.is_dir()) {
@@ -523,12 +523,12 @@ mod tests {
         fs::create_dir_all(docs.join("coypu/.staging-0.5.0")).unwrap();
         // A path outside the folder of the tool can come only from a damaged list
         let elsewhere = installed("0.1.0", workspace.clone());
-        assert!(remove_tool(&docs, "coypu", &[installed("0.4.0", path.clone()), elsewhere]).is_empty());
+        assert!(remove_versions(&docs, "coypu", &[installed("0.4.0", path.clone()), elsewhere]).is_empty());
         assert!(!path.exists() && !docs.join("coypu/.staging-0.5.0").exists());
         assert!(workspace.join("Feeder/line.xml").is_file());
         // A folder with nothing else in it goes too
         let path = place_package(tool("feeder").unwrap(), "1", "x", &empty_zip(t.path()), &docs, None).unwrap();
-        remove_tool(&docs, "feeder", &[installed("1", path)]);
+        remove_versions(&docs, "feeder", &[installed("1", path)]);
         assert!(!docs.join("feeder").exists());
     }
 
@@ -553,12 +553,12 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(500));
             assert!(child.try_wait().unwrap().is_none());
             assert_eq!(place_package(coypu, "0.4.0", "COYPU.exe", &new, &tools, Some(&v)).unwrap_err().code, "running");
-            assert_eq!(remove_tool(&tools, "coypu", std::slice::from_ref(&v)).len(), 1);
+            assert_eq!(remove_versions(&tools, "coypu", std::slice::from_ref(&v)).len(), 1);
             assert!(v.path.join("vehicles/mine.json").is_file() && v.path.join("COYPU.exe").is_file());
             child.kill().unwrap();
             child.wait().unwrap();
         }
-        assert!(remove_tool(&tools, "coypu", &[v]).is_empty());
+        assert!(remove_versions(&tools, "coypu", &[v]).is_empty());
         assert!(!tools.join("coypu").exists());
     }
 
@@ -582,7 +582,7 @@ mod tests {
         assert!(register(&mut inst, mk("1"), true).is_empty());
         assert!(register(&mut inst, mk("2"), true).is_empty());
         let removed = register(&mut inst, mk("3"), true);
-        assert_eq!(removed, vec![PathBuf::from("1")]);
+        assert_eq!(removed.iter().map(|v| v.version.as_str()).collect::<Vec<_>>(), ["1"]);
         assert_eq!(inst.active.as_deref(), Some("3"));
         let removed = register(&mut inst, mk("4"), false);
         assert_eq!(removed.len(), 2);

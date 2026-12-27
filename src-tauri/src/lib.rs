@@ -217,7 +217,7 @@ async fn finish_install(
     let (v, a, p) = (version.clone(), asset_name.clone(), payload.clone());
     let target = tokio::task::spawn_blocking(move || install::place_package(tool, &v, &a, &p, &tools_root, previous.as_ref())).await??;
     let keep = state.settings.lock().unwrap().keep_previous_version;
-    let (install, removed) = {
+    let (mut install, removed) = {
         let mut manifest = state.manifest.lock().unwrap();
         let entry = manifest.tools.entry(id.to_string()).or_default();
         let removed = install::register(
@@ -228,8 +228,14 @@ async fn finish_install(
         (entry.clone(), removed)
     };
     state.save_manifest()?;
-    for dir in removed {
-        let _ = install::remove_inside(&paths.tools, &dir);
+    let in_use = install::remove_versions(&paths.tools, id, &removed);
+    if !in_use.is_empty() {
+        // An old version that still runs stays on the disk and on the list; the next installation tries again
+        if let Some(entry) = state.manifest.lock().unwrap().tools.get_mut(id) {
+            entry.versions.splice(0..0, in_use);
+            install = entry.clone();
+        }
+        state.save_manifest()?;
     }
     emit(app, id, "done", 0, 0);
     Ok(install)
@@ -340,7 +346,7 @@ fn unknown_version(sha256: &str) -> String {
 /// Remove a tool from the disk and from the list. Versions in use stay in both, so that it can be tried again.
 fn uninstall(state: &AppState, paths: &Paths, tool: &Tool) -> AppResult<()> {
     let Some(installed) = state.manifest.lock().unwrap().tools.remove(&tool.id) else { return Ok(()) };
-    let versions = install::remove_tool(&paths.tools, &tool.id, &installed.versions);
+    let versions = install::remove_versions(&paths.tools, &tool.id, &installed.versions);
     let in_use = !versions.is_empty();
     if in_use {
         let active = versions.last().map(|v| v.version.clone());
