@@ -17,7 +17,7 @@ export async function askName(): Promise<boolean> {
 }
 
 /** The name for the history is asked once, before the first change. */
-async function named(): Promise<boolean> {
+export async function named(): Promise<boolean> {
   return !!store.info.settings.authorName || askName();
 }
 
@@ -144,17 +144,18 @@ export async function renameContainer(p: ProjectView, c: Container): Promise<Pro
   return result;
 }
 
-export async function addFile(p: ProjectView): Promise<{ project: ProjectView; id: string } | null> {
+/** Add a file as a new container. `from` is a file that is chosen already, with what is known about it. */
+export async function addFile(p: ProjectView, from?: { file: string; title: string; author: string; note: string }): Promise<{ project: ProjectView; id: string } | null> {
   if (!(await named())) return null;
-  const file = await pickFile();
+  const file = from?.file ?? await pickFile();
   if (!file) return null;
   const facts: FileFacts = await api.projectInspectFile(p.path, file, null);
   const d = t().projects;
   const name = nameFields(p, {});
-  const title = field(d.titleLabel, { value: facts.name.replace(/\.[^.]+$/, ''), required: true });
-  const author = field(d.author, { value: store.info.settings.authorName, max: 100, required: true });
+  const title = field(d.titleLabel, { value: from?.title || facts.name.replace(/\.[^.]+$/, ''), required: true });
+  const author = field(d.author, { value: (from?.author || store.info.settings.authorName).slice(0, 100), max: 100, required: true });
   const description = field(d.form.description, { multiline: true, max: 4000 });
-  const note = field(d.register.note, { max: 2000 });
+  const note = field(d.register.note, { value: from?.note, max: 2000 });
   const sources = sourcePicker(p, null, facts.sources, facts.sources.length > 0);
   let project: ProjectView | null = null;
   await formDialog({

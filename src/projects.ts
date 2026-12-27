@@ -70,6 +70,13 @@ export function sourceCandidates(project: ProjectView, own: string | null, chose
   });
 }
 
+/** What can be handed over: the newest shared and published revisions of files without a conflict. */
+export function sendable(project: ProjectView): { container: Container; version: Version }[] {
+  const doubled = new Set(project.issues.filter((i) => i.code === 'duplicateName').map((i) => i.container));
+  return project.containers.filter((c) => !c.locked && !c.conflict.length && !doubled.has(c.id)).flatMap((c) =>
+    (['published', 'shared'] as Stage[]).map((s) => latest(c, s)).filter((v) => v !== null).map((version) => ({ container: c, version })));
+}
+
 /** Files whose newest version was made from this one. */
 export function usedIn(project: ProjectView, id: string): Container[] {
   return project.containers.filter((c) => c.versions.filter((v) => !v.setAside).at(-1)?.sources.some((s) => s.container === id));

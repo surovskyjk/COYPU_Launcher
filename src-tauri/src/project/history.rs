@@ -15,6 +15,10 @@ use std::path::Path;
 /// Rises when an older launcher could misread an event.
 pub const FORMAT: u32 = 1;
 pub const PROJECT: &str = "project";
+/// The folder of the history that holds one folder for each transmittal
+pub const TRANSMITTALS: &str = "transmittals";
+/// Files in one transmittal: an event with that many still fits into its limit.
+pub const MAX_ITEMS: usize = 400;
 const MAX_EVENT_BYTES: u64 = 256 * 1024;
 const MAX_EVENTS: usize = 20_000;
 /// Room for people who write at the same moment, so that a full history can still be read.
@@ -77,6 +81,20 @@ pub struct Content {
     pub sources: Vec<SourceRef>,
 }
 
+/// One file that was handed over: a version of a container under the name and revision it had then.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Item {
+    pub container: String,
+    /// The event that recorded the version
+    pub version: String,
+    pub name: String,
+    pub revision: String,
+    pub sha256: String,
+    /// In the folder of the transmittal
+    pub file: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum Body {
@@ -110,6 +128,20 @@ pub enum Body {
         content: Content,
     },
     Resolve { chosen: String },
+    /// Files were put together for somebody. The first event of a transmittal
+    Issue {
+        number: String,
+        to: String,
+        purpose: String,
+        note: String,
+        /// The folder that is handed over, below the project folder
+        path: String,
+        /// Of the list for programs in that folder
+        list_sha256: String,
+        items: Vec<Item>,
+    },
+    /// The other side confirmed that it has the files
+    Receipt { person: String, date: String, note: String },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -182,16 +214,44 @@ fn content_ok(c: &Content, stage: Stage) -> bool {
         && c.sources.iter().all(|s| is_id(&s.container, 32) && is_id(&s.version, 64) && is_id(&s.sha256, 64) && s.revision.len() <= 12)
 }
 
+/// `T-0001`
+pub fn parse_number(number: &str) -> Option<u32> {
+    let n = number.strip_prefix("T-").filter(|n| (4..=6).contains(&n.len()) && n.bytes().all(|b| b.is_ascii_digit()))?;
+    n.parse().ok()
+}
+
+/// `2026-12-27`
+pub fn is_date(date: &str) -> bool {
+    let parts: Vec<&str> = date.split('-').collect();
+    let number = |i: usize, len: usize| parts.get(i).filter(|p| p.len() == len && p.bytes().all(|b| b.is_ascii_digit())).and_then(|p| p.parse::<u32>().ok());
+    parts.len() == 3 && number(0, 4).is_some() && number(1, 2).is_some_and(|m| (1..=12).contains(&m)) && number(2, 2).is_some_and(|d| (1..=31).contains(&d))
+}
+
+fn item_ok(i: &Item) -> bool {
+    is_id(&i.container, 32)
+        && is_id(&i.version, 64)
+        && is_id(&i.sha256, 64)
+        && safe_name(&i.name)
+        && parse_revision(&i.revision).is_some_and(|(s, _, _)| s != Stage::Wip)
+        && safe_component(&i.file)
+        && known_type(&i.file, None)
+}
+
 /// Whether an event from a shared folder is well formed. Names and paths in it are used for files later.
 fn event_ok(e: &Event, subject: &str) -> bool {
-    e.subject == subject
+    let transmittal = subject.starts_with(TRANSMITTALS);
+    let fits = match e.body {
+        Body::Create { .. } | Body::Configure { .. } => subject == PROJECT,
+        Body::Issue { .. } | Body::Receipt { .. } => transmittal,
+        _ => subject != PROJECT && !transmittal,
+    };
+    fits && e.subject == subject
         && e.parents.iter().all(|p| is_id(p, 64))
         && texts_ok(&[&e.time, &e.author, &e.app, &e.nonce], &[])
         && match &e.body {
-            Body::Create { info } | Body::Configure { info } => subject == PROJECT && names::Pattern::parse(&info.pattern).is_ok() && texts_ok(&[&info.name, &info.code], &[&info.description]),
+            Body::Create { info } | Body::Configure { info } => names::Pattern::parse(&info.pattern).is_ok() && texts_ok(&[&info.name, &info.code], &[&info.description]),
             Body::Register { name, fields, folder, file_name, type_key, original_name, title, description, author, content } => {
-                subject != PROJECT
-                    && e.parents.is_empty()
+                e.parents.is_empty()
                     && safe_name(name)
                     && safe_component(folder)
                     && safe_component(file_name)
@@ -201,16 +261,29 @@ fn event_ok(e: &Event, subject: &str) -> bool {
                     && fields_ok(fields)
                     && texts_ok(&[original_name, title, author], &[description])
             }
-            Body::Record { content } => subject != PROJECT && e.parents.len() == 1 && content_ok(content, Stage::Wip),
-            Body::Describe { title, description, author } => subject != PROJECT && e.parents.len() == 1 && texts_ok(&[title, author], &[description]),
+            Body::Record { content } => e.parents.len() == 1 && content_ok(content, Stage::Wip),
+            Body::Describe { title, description, author } => e.parents.len() == 1 && texts_ok(&[title, author], &[description]),
             Body::Rename { name, fields, folder, file_name } => {
-                subject != PROJECT && e.parents.len() == 1 && safe_name(name) && safe_component(folder) && safe_component(file_name) && known_type(file_name, None) && fields_ok(fields)
+                e.parents.len() == 1 && safe_name(name) && safe_component(folder) && safe_component(file_name) && known_type(file_name, None) && fields_ok(fields)
             }
             Body::Move { to, person, accepted, content, .. } => {
                 let codes: Vec<&str> = accepted.iter().map(String::as_str).collect();
-                subject != PROJECT && e.parents.len() == 1 && *to != Stage::Wip && content_ok(content, *to) && accepted.len() <= 50 && texts_ok(&codes, &[]) && texts_ok(&[person], &[])
+                e.parents.len() == 1 && *to != Stage::Wip && content_ok(content, *to) && accepted.len() <= 50 && texts_ok(&codes, &[]) && texts_ok(&[person], &[])
             }
-            Body::Resolve { chosen } => subject != PROJECT && e.parents.len() >= 2 && e.parents.contains(chosen),
+            Body::Resolve { chosen } => e.parents.len() >= 2 && e.parents.contains(chosen),
+            Body::Issue { number, to, purpose, note, path, list_sha256, items } => {
+                let parts: Vec<&str> = path.split('/').collect();
+                e.parents.is_empty()
+                    && parse_number(number).is_some()
+                    && texts_ok(&[to, purpose], &[note])
+                    && parts.len() == 3
+                    && parts[0] == TRANSMITTALS
+                    && parts.into_iter().all(safe_component)
+                    && is_id(list_sha256, 64)
+                    && (1..=MAX_ITEMS).contains(&items.len())
+                    && items.iter().all(item_ok)
+            }
+            Body::Receipt { person, date, note } => !e.parents.is_empty() && texts_ok(&[person], &[note]) && is_date(date),
         }
 }
 

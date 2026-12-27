@@ -1,6 +1,6 @@
 # Projects in the Launcher: design
 
-Status: the first slice is built (see [What is built](#what-is-built)); the rest is a plan.
+Status: the first two slices are built (see [What is built](#what-is-built)); the rest is a plan.
 
 The Launcher becomes the place where a COYPU project is kept, handed over and tracked. It **supports work by
 ISO 19650**: files are kept as information containers with a state, a revision and a history. The Launcher does not
@@ -30,13 +30,16 @@ My project/
   history/
     project/<sha256>.json        events of the project: name, code, naming pattern
     <container id>/<sha256>.json events of one container
+    transmittals/<id>/<sha256>.json events of one transmittal
   wip/<container>_3f9a2c/
     <container>.<ext>            the working file
     earlier/2026-12-26_81be02/<container>.<ext>   a working file that was replaced
     versions/P01.01_c07d15/<container>.<ext>      a recorded version
   shared/<container>/P01_5a40e9/<container>.<ext>
   published/<container>/C01_e2b711/<container>.<ext>
-  transmittals/                  later slice
+  transmittals/T-0001_44b0a8/
+    KRN-T-0001/                  the folder to hand over: the files and two lists
+    KRN-T-0001.zip               the same as a ZIP, if wanted
 ```
 
 - A person without the Launcher can open `shared` or `published` and find the files by name and revision.
@@ -131,7 +134,8 @@ An event is one JSON file:
 }
 ```
 
-Kinds: `create` and `configure` for the project; `register`, `record`, `describe`, `rename`, `move` and `resolve` for a container.
+Kinds: `create` and `configure` for the project; `register`, `record`, `describe`, `rename`, `move` and `resolve` for a container;
+`issue` and `receipt` for a transmittal.
 
 - **The name of the file is the SHA-256 of its bytes**, and each event names the events before it. A changed event no
   longer fits its name, and a removed one is missed by the next. The Launcher then shows the project with a problem and
@@ -237,22 +241,31 @@ first one, for the command line, is in a draft pull request there. So:
   show the program and its version. It will never write one.
 - A result names its input by `input_fingerprint`, a SHA-256 of a canonical text and not of the file. The Launcher must not
   compare it with the SHA-256 of a version.
-- Both documents may carry `sources`: the name (without a folder) and the SHA-256 of each file they were made from, the same
-  proposal as above. The Launcher finds those sources by itself, as it does for a `.coypub`. Where the list is missing, the
-  person ticks them under **Made from**.
+- Both documents may carry `sources`: the name (without a folder) and the SHA-256 of each file they were made from. The Launcher
+  finds those files in the project by itself, as it does for a `.coypub`. Where the list is missing, the person ticks them
+  under **Made from**.
 - Today such a file is registered as JSON. The two types come when Designer's draft is merged.
 
-## Transmittals (later slice)
+## Transmittals
 
 A transmittal is a record of what was handed over, to whom and why.
 
-- The person chooses shared or published versions, the receivers, the purpose and a note. Numbers run `T-0001`, `T-0002`.
-- The Launcher makes a new folder `transmittals/T-0001/` with copies named `<name>_<revision>.<ext>`, a list for people
-  (`transmittal.html`) and one for programs (`transmittal.json`: name, revision, state, suitability, SHA-256, size), and
-  on request a ZIP with the same.
-- An event in `history/transmittals/` keeps the SHA-256 of the list. A receipt is a second event.
-- The Launcher sends nothing. The person sends the folder or the ZIP by their own means.
-- On the other side, the Launcher checks a received folder against its list and registers the files.
+- The person chooses from the newest shared and published revisions, and types the receiver, the purpose and a note. Files in
+  conflict or with a doubled name are not offered. Numbers run `T-0001`, `T-0002`.
+- The Launcher makes a new folder with copies named `<name>_<revision>.<ext>`, a list for people (`transmittal.html`) and one
+  for programs ([`transmittal.json`](transmittal-format.md)), and on request a ZIP with the same. Every copy is compared with
+  the SHA-256 in the history on the way.
+- Each transmittal has a history of its own in `history/transmittals/<id>/`. The first event, `issue`, holds the versions, the
+  names of the copies and the SHA-256 of the list. Each confirmation of the other side is another event, `receipt`. Receipts
+  do not depend on each other, so two at the same time are no conflict.
+- **Check files** compares the folders of transmittals too.
+- The Launcher sends nothing. The person hands over the folder or the ZIP by their own means.
+- On the other side, **Check received files…** compares a received folder with its list and adds single files to a project. It
+  only reads the folder. The names in the list are untrusted: one that leads elsewhere is refused, and a program can be
+  listed but not added. The list shows that files arrived whole, and proves nothing about who sent them.
+- Two people without a connection can both make `T-0005`. Both stay, and the project shows it. The number is not changed,
+  because the other side may already have it.
+- When a newer revision is shared later, the transmittal shows it, so it is clear whom to inform.
 
 ## Security and privacy
 
@@ -282,7 +295,10 @@ The first slice: create and open a project, register a file, edit its details, r
 with a check and a named person, see the history, conflicts and what is out of date, check all files against their SHA-256, and
 open a Builder project from it. In the catalogue: Designer's repository, and IFC as a known type.
 
-Next, in this order: transmittals, archiving by hand and the reservation of a working file, request and approval as two
+The second slice: transmittals, their confirmations, and the check of a received folder. The sources that a document of Designer
+names are found.
+
+Next, in this order: archiving by hand and the reservation of a working file, request and approval as two
 steps, recent projects and the state of a running Builder, Designer's exchange files.
 
 ## Decisions
@@ -300,6 +316,10 @@ steps, recent projects and the state of a running Builder, Designer's exchange f
 | Rename a container | Until it is shared, or when two have the same name | After that the name is what others refer to |
 | Use an existing open-source CDE? | No, see below | None under the MIT licence works without a server |
 | Delete a container | Not possible | The history is only added to |
+| What can be handed over? | The newest shared and published revisions | Work in progress is for its author; an older revision would be a mistake most of the time |
+| A transmittal with an open conflict | Not possible for the files in conflict | It is not yet decided which content counts |
+| Language of the list for people | The language of the interface at that moment | The person knows the receiver; the list for programs is the same in every language |
+| Send by e-mail or upload? | No | The Launcher sends nothing |
 
 ### Existing open-source software
 

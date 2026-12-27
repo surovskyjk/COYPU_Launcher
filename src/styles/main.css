@@ -384,8 +384,9 @@ pre.code { margin: 0; max-height: 520px; overflow: auto; padding: 14px; backgrou
 .view.project .files-side { position: static; max-height: none; }
 .container-row { align-items: flex-start; border-color: var(--line); }
 .container-row .fname { gap: 3px; width: 100%; }
+.side-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .revs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
-.revs .pill.small { margin-left: 0; }
+.revs .pill.small, td .pill.small { margin-left: 0; }
 .rev { font: 600 11.5px var(--mono); padding: 1px 7px; border-radius: 5px; border: 1px solid var(--line-2); color: var(--muted); }
 .rev-shared, .stage-shared strong, .state-shared { color: var(--cyan); }
 .rev-published, .stage-published strong, .state-published { color: var(--green); }

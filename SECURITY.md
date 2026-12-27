@@ -25,6 +25,9 @@ You will get an answer as soon as possible; fixes are released as a new launcher
   it moves on. This finds damage and careless edits, not a person who rewrites the whole history on purpose, and names
   in it are statements, not proof of identity. Files are copied to a new place and never over another file; your originals
   are only read. Only known document types can be added, and nothing from a project is started except COYPU Builder with its file.
+- **Received files are untrusted too.** The list of a transmittal is only read. A name in it that leads to another folder or
+  through a link is refused. Its checksums show that files arrived whole, not who sent them. The page the launcher writes for people has
+  no scripts, loads nothing, and shows typed text as text.
 - **No secrets.** The launcher uses no GitHub token or API key and never asks for one. It stores no
   credentials. Tool-specific keys (for example a basemap key) stay in the tools themselves, in the
   operating system's credential store.

@@ -8,7 +8,7 @@ export interface Field { el: HTMLElement; input: HTMLInputElement | HTMLTextArea
 let nextId = 0;
 
 export function field(label: string, opts: {
-  value?: string; help?: string; max?: number; multiline?: boolean; required?: boolean; suggestions?: string[] | [string, string][]; mono?: boolean; disabled?: boolean; onInput?: (v: string) => void;
+  value?: string; help?: string; max?: number; multiline?: boolean; required?: boolean; suggestions?: string[] | [string, string][]; mono?: boolean; disabled?: boolean; type?: 'text' | 'date'; onInput?: (v: string) => void;
 } = {}): Field {
   const id = `f${++nextId}`;
   const attrs = {
@@ -17,7 +17,7 @@ export function field(label: string, opts: {
   };
   const input: HTMLInputElement | HTMLTextAreaElement = opts.multiline
     ? h('textarea', { ...attrs, rows: 3 })
-    : h('input', { ...attrs, type: 'text', autocomplete: 'off', list: opts.suggestions?.length ? `${id}-list` : null });
+    : h('input', { ...attrs, type: opts.type ?? 'text', autocomplete: 'off', list: opts.suggestions?.length ? `${id}-list` : null });
   input.value = opts.value ?? '';
   const el = h('div', { class: 'field' },
     h('label', { for: id }, label, opts.required ? h('span', { class: 'req', 'aria-hidden': 'true' }, ' *') : null),

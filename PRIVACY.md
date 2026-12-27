@@ -22,7 +22,7 @@ Your workspace (by default `Documents\COYPU`) belongs to you. The launcher creat
 project into the COYPU Karto data folder when you ask it to; it never deletes or uploads anything there.
 
 **Projects.** When you create or change a project, the launcher writes into the project folder you chose: the copies of
-your files, their original file names, what you typed (including names of people who checked or approved something), your
+your files, their original file names, what you typed (including names of people who checked, approved or received something), your
 name as you gave it, and the time. If the folder is shared, everyone who can read it can read this. The history is only added to, so
 a name in it cannot be removed later; initials or a role are enough. The launcher does not write the name of your Windows
 account, your computer or the path of the original file. Removing the launcher's data does not touch project folders.
@@ -79,7 +79,7 @@ Pracovní prostor (výchozí `Dokumenty\COYPU`) patří vám. Launcher v něm vy
 zkopíruje projekt do datové složky COYPU Karto; nikdy v něm nic nemaže ani neodesílá.
 
 **Projekty.** Když projekt zakládáte nebo měníte, launcher zapisuje do složky projektu, kterou jste zvolili: kopie vašich
-souborů, jejich původní názvy, co jste zadali (včetně jmen lidí, kteří něco zkontrolovali nebo schválili), vaše jméno tak,
+souborů, jejich původní názvy, co jste zadali (včetně jmen lidí, kteří něco zkontrolovali, schválili nebo převzali), vaše jméno tak,
 jak jste ho uvedli, a čas. Je-li složka sdílená, přečte si to každý, kdo k ní má přístup. Do historie se jen přidává, jméno
 z ní proto později nelze odstranit; stačí iniciály nebo role. Jméno účtu Windows, počítače ani cestu k původnímu souboru
 launcher nezapisuje. Odstranění dat launcheru se složek projektů nedotkne.

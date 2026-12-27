@@ -597,6 +597,29 @@ async fn container_working(state: State<'_, AppState>, path: String, id: String)
     reading(&state, &path, move |root| project::working(root, &id)).await
 }
 
+/// Put copies of shared or published revisions together for somebody. Nothing is sent.
+#[tauri::command]
+async fn transmittal_issue(state: State<'_, AppState>, path: String, request: project::TransmittalRequest) -> AppResult<project::ProjectView> {
+    changing(&state, &path, |root, author| project::issue(root, author, &request).map(|_| ()))
+}
+
+#[tauri::command]
+async fn transmittal_receipt(state: State<'_, AppState>, path: String, id: String, person: String, date: String, note: String) -> AppResult<project::ProjectView> {
+    changing(&state, &path, |root, author| project::receive(root, author, &id, &person, &date, &note))
+}
+
+/// Show the ZIP or the folder of a transmittal in the file manager.
+#[tauri::command]
+async fn transmittal_reveal(state: State<'_, AppState>, path: String, id: String) -> AppResult<()> {
+    launch::reveal(&reading(&state, &path, move |root| project::place(root, &id)).await?)
+}
+
+/// Compare a folder that somebody handed over with its list.
+#[tauri::command]
+async fn transmittal_inspect(state: State<'_, AppState>, path: String, folder: String) -> AppResult<project::Received> {
+    reading(&state, &path, move |root| project::inspect_received(root, Path::new(&folder))).await
+}
+
 /// Start COYPU Builder with the working file of a container.
 #[tauri::command]
 async fn container_open_in_builder(state: State<'_, AppState>, path: String, id: String) -> AppResult<()> {
@@ -725,6 +748,10 @@ pub fn run() {
             container_working,
             container_open_in_builder,
             container_reveal,
+            transmittal_issue,
+            transmittal_receipt,
+            transmittal_reveal,
+            transmittal_inspect,
             open_folder,
             reveal_file,
             open_file,

@@ -6,6 +6,7 @@
 mod files;
 mod history;
 mod names;
+mod transmittal;
 
 use crate::error::{AppError, AppResult};
 use crate::install::sha256_file;
@@ -61,6 +62,8 @@ pub struct ProjectView {
     /// Two people changed the project's details at the same time
     pub conflict: bool,
     pub containers: Vec<ContainerView>,
+    /// The newest first
+    pub transmittals: Vec<TransmittalView>,
     pub issues: Vec<Issue>,
 }
 
@@ -68,6 +71,7 @@ pub struct ProjectView {
 #[serde(rename_all = "camelCase")]
 pub struct Issue {
     pub code: &'static str,
+    /// The container or the transmittal it is about; the project itself when there is none
     pub container: Option<String>,
     pub detail: String,
 }
@@ -158,6 +162,7 @@ struct Loaded {
     info: ProjectInfo,
     project: Chain,
     containers: BTreeMap<String, (Chain, ContainerState)>,
+    transmittals: BTreeMap<String, Transmittal>,
     issues: Vec<Issue>,
     marks: Marks,
 }
@@ -253,6 +258,8 @@ fn event_view(id: &str, e: &history::Event) -> EventView {
             v.accepted.clone_from(accepted);
         }
         Body::Resolve { .. } => v.kind = "resolve",
+        // These belong to a transmittal, which has a view of its own
+        Body::Issue { .. } | Body::Receipt { .. } => {}
     }
     v
 }
@@ -284,6 +291,36 @@ fn chain_issues(chain: &Chain, container: Option<&str>, issues: &mut Vec<Issue>)
     }
 }
 
+/// The histories in one folder, each with its id. One that cannot be read must not hide the others.
+fn chains(root: &Path, folder: &str, max: usize, issues: &mut Vec<Issue>) -> AppResult<Vec<(String, Chain)>> {
+    let mut out = Vec::new();
+    let entries = match fs::read_dir(inside(root, folder)?) {
+        // No transmittal was made yet
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound && folder != "history" => return Ok(out),
+        entries => entries?,
+    };
+    for entry in entries {
+        let entry = entry?;
+        let id = entry.file_name().to_string_lossy().into_owned();
+        if !is_id(&id, 32) || !fs::symlink_metadata(entry.path())?.is_dir() {
+            continue;
+        }
+        if out.len() >= max {
+            return Err(AppError::new("too_large", root.display().to_string()));
+        }
+        let subject = format!("{folder}/{id}").trim_start_matches("history/").to_string();
+        match read_chain(root, &subject) {
+            Ok(chain) => {
+                chain_issues(&chain, Some(&id), issues);
+                out.push((id, chain));
+            }
+            Err(e) if e.code == "too_large" => issues.push(Issue { code: "damaged", container: Some(id), detail: e.detail }),
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(out)
+}
+
 fn read(root: &Path) -> AppResult<Loaded> {
     let id = open(root)?;
     let mut issues = Vec::new();
@@ -298,25 +335,7 @@ fn read(root: &Path) -> AppResult<Loaded> {
         })
         .ok_or_else(|| AppError::new(if project.newer { "project_newer" } else { "history_incomplete" }, ""))?;
     let mut containers = BTreeMap::new();
-    for entry in fs::read_dir(inside(root, "history")?)? {
-        let entry = entry?;
-        let name = entry.file_name().to_string_lossy().into_owned();
-        if !is_id(&name, 32) || !fs::symlink_metadata(entry.path())?.is_dir() {
-            continue;
-        }
-        if containers.len() >= MAX_CONTAINERS {
-            return Err(AppError::new("too_large", root.display().to_string()));
-        }
-        let chain = match read_chain(root, &name) {
-            Ok(chain) => chain,
-            // One history that cannot be read must not hide the others
-            Err(e) if e.code == "too_large" => {
-                issues.push(Issue { code: "damaged", container: Some(name), detail: e.detail });
-                continue;
-            }
-            Err(e) => return Err(e),
-        };
-        chain_issues(&chain, Some(&name), &mut issues);
+    for (name, chain) in chains(root, "history", MAX_CONTAINERS, &mut issues)? {
         // A folder without any event is an attempt that did not finish
         if let Some(state) = fold(&chain) {
             containers.insert(name, (chain, state));
@@ -334,7 +353,8 @@ fn read(root: &Path) -> AppResult<Loaded> {
         }
     }
     let marks = Marks::new(&containers);
-    Ok(Loaded { id, info, project, containers, issues, marks })
+    let transmittals = transmittal::read_all(root, &mut issues)?;
+    Ok(Loaded { id, info, project, containers, transmittals, issues, marks })
 }
 
 impl Loaded {
@@ -389,6 +409,8 @@ impl Loaded {
     fn view(self, root: &Path) -> AppResult<ProjectView> {
         let mut containers: Vec<ContainerView> = self.containers.iter().map(|(id, (chain, s))| self.container_view(id, chain, s)).collect();
         containers.sort_by_key(|c| c.name.to_lowercase());
+        let mut transmittals: Vec<TransmittalView> = self.transmittals.iter().map(|(id, t)| t.view(id, &self)).collect();
+        transmittals.sort_by(|a, b| (&b.number, &b.time).cmp(&(&a.number, &a.time)));
         Ok(ProjectView {
             path: root.display().to_string(),
             fields: Pattern::parse(&self.info.pattern)?.fields(),
@@ -397,6 +419,7 @@ impl Loaded {
             info: self.info,
             heads: self.project.heads,
             containers,
+            transmittals,
             issues: self.issues,
         })
     }
@@ -959,7 +982,9 @@ pub struct BuilderLock {
 struct LockRecord {
     pid: u32,
     host: String,
+    #[serde(default)]
     user: String,
+    #[serde(default)]
     time: String,
     #[serde(default)]
     started: serde_json::Value,
@@ -970,16 +995,20 @@ struct LockRecord {
 fn builder_lock(file: &Path) -> Option<BuilderLock> {
     let name = format!("{}.lock", file.file_name()?.to_string_lossy());
     let lock = file.with_file_name(name);
-    let meta = fs::symlink_metadata(&lock).ok().filter(|m| m.is_file())?;
-    let record = (meta.len() < 16 * 1024).then(|| crate::settings::read_json::<LockRecord>(&lock)).flatten();
-    match record {
+    let bytes = match fs::symlink_metadata(&lock).and_then(|m| if m.is_file() && m.len() < 16 * 1024 { fs::read(&lock) } else { Ok(vec![]) }) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return None,
+        // A lock that cannot be read may well be held: better to refuse once too often than to replace an open file
+        Err(_) => return Some(BuilderLock::default()),
+        Ok(bytes) => bytes,
+    };
+    match serde_json::from_slice::<LockRecord>(&bytes).ok() {
         Some(r) => {
             let started = r.started.as_str().unwrap_or_default();
             process::still_runs(&r.host, r.pid, started).then(|| BuilderLock { elsewhere: !process::is_here(&r.host), user: r.user, host: r.host, time: r.time })
         }
         // It is being written at this moment, or it is no lock of Builder
         None => {
-            let old = meta.modified().ok()?.elapsed().is_ok_and(|t| t.as_secs() >= 2);
+            let old = fs::symlink_metadata(&lock).ok()?.modified().ok()?.elapsed().is_ok_and(|t| t.as_secs() >= 2);
             (!old).then(BuilderLock::default)
         }
     }
@@ -999,17 +1028,49 @@ pub struct FileFacts {
     pub coypub: Option<CoypubInfo>,
 }
 
-fn known_sources(p: &Loaded, info: Option<&CoypubInfo>, own: Option<&str>) -> Vec<SourceRef> {
-    let Some(info) = info else { return vec![] };
+/// The part of COYPU Designer's documents (its docs/data-contracts/exchange.md) that matters here.
+#[derive(Deserialize)]
+struct DesignerDocument {
+    format: String,
+    version: u32,
+    #[serde(default)]
+    sources: Vec<DesignerSource>,
+}
+
+#[derive(Deserialize)]
+struct DesignerSource {
+    sha256: String,
+}
+
+/// The SHA-256 of the files a JSON file was made from, when it is an input or a result of COYPU Designer. The file
+/// says what it is in `format`; its name says nothing.
+fn designer_sources(file: &Path) -> HashSet<String> {
+    let small = fs::metadata(file).is_ok_and(|m| m.len() <= 64 * 1024 * 1024);
+    let doc = small.then(|| crate::settings::read_json::<DesignerDocument>(file)).flatten();
+    doc.filter(|d| matches!(d.format.as_str(), "coypu-designer-input" | "coypu-designer-result") && d.version == 1)
+        .map(|d| d.sources.into_iter().map(|s| s.sha256).collect())
+        .unwrap_or_default()
+}
+
+fn known_sources(p: &Loaded, made_from: &HashSet<String>, own: Option<&str>) -> Vec<SourceRef> {
     let mut out = Vec::new();
     for (cid, (_, s)) in p.containers.iter().filter(|(cid, _)| own != Some(cid.as_str())) {
         // The same content can be a draft, shared and published: the one that counts most is the source
-        let best = s.versions.iter().filter(|v| !v.set_aside && info.source_hashes.contains(&v.content.sha256)).max_by_key(|v| v.stage);
+        let best = s.versions.iter().filter(|v| !v.set_aside && made_from.contains(&v.content.sha256)).max_by_key(|v| v.stage);
         if let Some(v) = best {
             out.push(SourceRef { container: cid.clone(), version: v.id.clone(), revision: v.content.revision.clone(), sha256: v.content.sha256.clone() });
         }
     }
     out
+}
+
+/// The SHA-256 of what a file was made from, as far as the file itself says so.
+fn made_from(file: &Path, type_key: &str, coypub: Option<&CoypubInfo>) -> HashSet<String> {
+    match (type_key, coypub) {
+        (_, Some(info)) => info.source_hashes.clone(),
+        ("json", None) => designer_sources(file),
+        _ => HashSet::new(),
+    }
 }
 
 /// Look at a file before it is registered or takes the place of a working file.
@@ -1022,7 +1083,7 @@ pub fn inspect(root: &Path, file: &Path, own: Option<&str>) -> AppResult<FileFac
     Ok(FileFacts {
         name: file.file_name().unwrap_or_default().to_string_lossy().into_owned(),
         bytes: fs::metadata(file)?.len(),
-        sources: known_sources(&p, coypub.as_ref(), own),
+        sources: known_sources(&p, &made_from(file, &type_key, coypub.as_ref()), own),
         type_key,
         sha256,
         known_as,
@@ -1058,7 +1119,7 @@ pub fn working(root: &Path, id: &str) -> AppResult<WorkingView> {
         exists,
         changed,
         lock,
-        sources: known_sources(&p, coypub.as_ref(), Some(id)),
+        sources: known_sources(&p, &if exists { made_from(&path, &state.type_key, coypub.as_ref()) } else { HashSet::new() }, Some(id)),
         coypub,
     })
 }
@@ -1093,8 +1154,10 @@ pub struct Verification {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Problem {
+    /// The container or the transmittal
     pub container: String,
     pub name: String,
+    /// Of the container, or the file of the transmittal
     pub revision: String,
     /// `missing` or `changed`
     pub code: &'static str,
@@ -1107,18 +1170,29 @@ pub fn verify(root: &Path) -> AppResult<Verification> {
     for (id, (_, s)) in &p.containers {
         for v in &s.versions {
             out.files += 1;
-            let code = match inside(root, &v.content.path).and_then(|f| sha256_file(&f)) {
-                Ok(sha) if sha == v.content.sha256 => continue,
-                Ok(_) => "changed",
-                Err(_) => "missing",
-            };
-            out.problems.push(Problem { container: id.clone(), name: s.name.clone(), revision: v.content.revision.clone(), code });
+            if let Some(code) = compare(root, &v.content.path, &v.content.sha256) {
+                out.problems.push(Problem { container: id.clone(), name: s.name.clone(), revision: v.content.revision.clone(), code });
+            }
         }
+    }
+    for (id, t) in &p.transmittals {
+        t.verify(root, id, &mut out);
     }
     Ok(out)
 }
 
+/// `missing` or `changed`, when a file is not what it should be.
+fn compare(root: &Path, rel: &str, sha256: &str) -> Option<&'static str> {
+    match inside(root, rel).and_then(|f| sha256_file(&f)) {
+        Ok(sha) if sha == sha256 => None,
+        Ok(_) => Some("changed"),
+        Err(_) => Some("missing"),
+    }
+}
+
 pub use history::{ProjectInfo as Info, Stage as MoveTarget};
+pub use transmittal::{inspect_received, issue, place, receive, Received, TransmittalRequest, TransmittalView};
+use transmittal::Transmittal;
 
 #[cfg(test)]
 mod tests;

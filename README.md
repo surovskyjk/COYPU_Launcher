@@ -21,8 +21,8 @@ in the **Academy**. Czech, English and German.
 
 **Projects** supports work by ISO 19650 on your own computer or a shared folder, without a server or an account: files
 are work in progress, shared, published or archived, each with a revision, a check, an approval and a SHA-256, and the
-launcher shows what is out of date. See the [manual](docs/manual/en/08-projects.md) and the
-[design](docs/design/project-cde.md).
+launcher shows what is out of date. Revisions are handed over with a list and checksums; you send them yourself. See the
+[manual](docs/manual/en/08-projects.md) and the [design](docs/design/project-cde.md).
 
 Repositories that are not public yet are shown as such; a package you received can be installed with
 **Install from a downloaded file…**.
@@ -103,7 +103,7 @@ na kterém nástroje stojí. Česky, anglicky a německy.
 
 **Projekty** podporují práci podle ISO 19650 ve vašem počítači nebo ve sdílené složce, bez serveru a bez účtu: soubory
 jsou rozpracované, sdílené, publikované nebo archivované, každý s revizí, kontrolou, schválením a SHA-256, a launcher
-ukáže, co není aktuální. Viz [příručka](docs/manual/cs/08-projects.md) a [návrh](docs/design/project-cde.md) (anglicky).
+ukáže, co není aktuální. Revize předáváte se seznamem a kontrolními součty; odesíláte je sami. Viz [příručka](docs/manual/cs/08-projects.md) a [návrh](docs/design/project-cde.md) (anglicky).
 
 Repozitáře, které zatím nejsou veřejné, launcher takto označí; balíček, který jste dostali, nainstalujete
 přes **Nainstalovat ze staženého souboru…**.

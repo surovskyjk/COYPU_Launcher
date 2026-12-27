@@ -184,7 +184,7 @@ export interface Container {
   locked: boolean;
 }
 
-export interface ProjectIssue { code: 'damaged' | 'newer' | 'incomplete' | 'duplicateName'; container: string | null; detail: string }
+export interface ProjectIssue { code: 'damaged' | 'newer' | 'incomplete' | 'duplicateName' | 'duplicateNumber'; /** Or the transmittal */ container: string | null; detail: string }
 
 export interface ProjectView extends ProjectInfo {
   path: string;
@@ -193,8 +193,40 @@ export interface ProjectView extends ProjectInfo {
   heads: string[];
   conflict: boolean;
   containers: Container[];
+  transmittals: Transmittal[];
   issues: ProjectIssue[];
 }
+
+export interface Transmittal {
+  id: string;
+  number: string;
+  time: string;
+  by: string;
+  to: string;
+  purpose: string;
+  note: string;
+  items: { container: string; name: string; title: string; revision: string; newer: string | null }[];
+  receipts: { time: string; by: string; person: string; date: string; note: string }[];
+  locked: boolean;
+}
+
+export interface TransmittalRequest { items: SourcePick[]; to: string; purpose: string; note: string; zip: boolean; /** The words of the list for people */ labels: Record<string, string> }
+
+export interface ReceivedFile {
+  file: string;
+  name: string;
+  title: string;
+  author: string;
+  revision: string;
+  state: string;
+  suitability: string;
+  status: 'ok' | 'changed' | 'missing' | 'refused';
+  /** Only when it can be added to a project */
+  path: string | null;
+  knownAs: string | null;
+}
+
+export interface Received { number: string; project: string; code: string; issued: string; by: string; to: string; purpose: string; note: string; files: ReceivedFile[]; extra: string[] }
 
 export interface CoypubInfo { name: string; toolVersion: string; savedAt: string; revision: number; crs: string | null; linkedFiles: number }
 export interface FileFacts { name: string; typeKey: string; bytes: number; sha256: string; knownAs: string | null; sources: SourceRef[]; coypub: CoypubInfo | null }
@@ -248,6 +280,10 @@ export const api = {
   containerWorking: (path: string, id: string) => invoke<WorkingFile>('container_working', { path, id }),
   containerOpenInBuilder: (path: string, id: string) => invoke<void>('container_open_in_builder', { path, id }),
   containerReveal: (path: string, id: string, version: string | null) => invoke<void>('container_reveal', { path, id, version }),
+  transmittalIssue: (path: string, request: TransmittalRequest) => invoke<ProjectView>('transmittal_issue', { path, request }),
+  transmittalReceipt: (path: string, id: string, person: string, date: string, note: string) => invoke<ProjectView>('transmittal_receipt', { path, id, person, date, note }),
+  transmittalReveal: (path: string, id: string) => invoke<void>('transmittal_reveal', { path, id }),
+  transmittalInspect: (path: string, folder: string) => invoke<Received>('transmittal_inspect', { path, folder }),
   openFolder: (path: string) => invoke<void>('open_folder', { path }),
   revealFile: (path: string) => invoke<void>('reveal_file', { path }),
   openFile: (path: string) => invoke<void>('open_file', { path }),
