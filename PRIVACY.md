@@ -17,6 +17,7 @@ Only on your computer, in your user profile:
 | Names and folders of the projects you opened last | `%APPDATA%\COYPU Launcher\projects.json` |
 | Cached release information from GitHub | `%LOCALAPPDATA%\COYPU Launcher\releases.json` |
 | Downloaded packages (temporary) and installed tools | `%LOCALAPPDATA%\COYPU Launcher\Downloads`, `…\Tools` |
+| Working data of the embedded web view | `%LOCALAPPDATA%\io.github.surovskyjk.coypu-launcher` |
 
 Your workspace (by default `Documents\COYPU`) belongs to you. The launcher creates its folders and copies a
 project into the COYPU Karto data folder when you ask it to; it never deletes or uploads anything there.
@@ -27,7 +28,9 @@ name as you gave it, and the time. If the folder is shared, everyone who can rea
 a name in it cannot be removed later; initials or a role are enough. The launcher does not write the name of your Windows
 account, your computer or the path of the original file. Removing the launcher's data does not touch project folders.
 
-You can delete all launcher data at any time in **Settings → Remove launcher data** or by uninstalling.
+You can delete the launcher's data at any time in **Settings → Remove launcher data**; tick the box there to remove the
+installed tools and their list too. The uninstaller removes the program and, if you tick **Delete the application data**,
+the data of the web view. It leaves everything else in place.
 
 ## Network access
 
@@ -43,6 +46,12 @@ Links you open (manuals, Academy sources) open in your web browser, only for an 
 The web interface inside the launcher loads nothing from the internet: fonts, pictures and texts are part of
 the application, and a strict Content Security Policy blocks any other source. The launcher stores no cookies
 or similar identifiers beyond what the embedded web view needs to work.
+
+**Microsoft Edge WebView2** draws the launcher's window. It is a component of Windows, not of the launcher, and can send
+diagnostic data and reports about its own crashes to Microsoft. What it sends beyond the required data depends on
+**Settings → Privacy & security → Diagnostics & feedback** in Windows, and Microsoft's privacy statement applies
+([details](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/data-privacy)). The launcher does not
+receive this data.
 
 ## Legal basis and your rights
 
@@ -74,6 +83,7 @@ Pouze na váš počítač, do vašeho uživatelského profilu:
 | Názvy a složky naposledy otevřených projektů | `%APPDATA%\COYPU Launcher\projects.json` |
 | Uložené informace o vydáních z GitHubu | `%LOCALAPPDATA%\COYPU Launcher\releases.json` |
 | Stažené balíčky (dočasně) a nainstalované nástroje | `%LOCALAPPDATA%\COYPU Launcher\Downloads`, `…\Tools` |
+| Pracovní data vestavěného webového zobrazení | `%LOCALAPPDATA%\io.github.surovskyjk.coypu-launcher` |
 
 Pracovní prostor (výchozí `Dokumenty\COYPU`) patří vám. Launcher v něm vytváří složky a na vaši žádost
 zkopíruje projekt do datové složky COYPU Karto; nikdy v něm nic nemaže ani neodesílá.
@@ -84,7 +94,9 @@ jak jste ho uvedli, a čas. Je-li složka sdílená, přečte si to každý, kdo
 z ní proto později nelze odstranit; stačí iniciály nebo role. Jméno účtu Windows, počítače ani cestu k původnímu souboru
 launcher nezapisuje. Odstranění dat launcheru se složek projektů nedotkne.
 
-Všechna data launcheru můžete kdykoli smazat v **Nastavení → Odstranit data launcheru** nebo odinstalací.
+Data launcheru můžete kdykoli smazat v **Nastavení → Odstranit data launcheru**; zaškrtnutím políčka tam odeberete
+i nainstalované nástroje a jejich seznam. Odinstalátor odebere program a po zaškrtnutí **Smazat data aplikace** také data
+webového zobrazení. Vše ostatní nechá na místě.
 
 ## Přístup k síti
 
@@ -100,6 +112,12 @@ GitHubu. Odkazy (příručky, zdroje Akademie) se otevírají ve vašem prohlí�
 Webové rozhraní launcheru nic nenačítá z internetu: písma, obrázky a texty jsou součástí aplikace a přísná
 Content Security Policy blokuje jakýkoli jiný zdroj. Launcher neukládá cookies ani podobné identifikátory
 nad rámec toho, co vestavěné webové zobrazení nezbytně potřebuje.
+
+**Microsoft Edge WebView2** vykresluje okno launcheru. Je to součást Windows, ne launcheru, a může Microsoftu posílat
+diagnostická data a hlášení o vlastních pádech. Co odešle nad rámec povinných dat, určuje v systému Windows
+**Nastavení → Soukromí a zabezpečení → Diagnostika a zpětná vazba**; platí prohlášení Microsoftu o ochraně osobních údajů
+([podrobnosti](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/data-privacy), anglicky). Launcher
+tato data nedostává.
 
 ## Právní základ a vaše práva
 

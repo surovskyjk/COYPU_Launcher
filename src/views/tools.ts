@@ -208,7 +208,10 @@ export function toolsView(): View {
   async function uninstall(tool: Tool) {
     const answer = await modal({
       title: d.tools.uninstall,
-      body: [h('p', null, fmt(d.tools.confirmUninstall, { name: tool.name }))],
+      body: [
+        h('p', null, fmt(d.tools.confirmUninstall, { name: tool.name })),
+        ...(tool.carryOver.length ? [h('p', { class: 'verdict unknown' }, icon('warn', 18), h('span', null, fmt(d.tools.uninstallAlso, { list: tool.carryOver.join(', ') })))] : []),
+      ],
       buttons: [{ value: 'no', label: d.common.cancel, kind: 'primary' }, { value: 'yes', label: d.tools.uninstall, kind: 'danger' }],
     });
     if (answer !== 'yes') return;

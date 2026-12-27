@@ -18,6 +18,8 @@ export interface Tool {
   branch?: string | null;
   asset?: { kind: 'exe' | 'zip'; exact?: string | null; prefix?: string | null; suffix?: string | null } | null;
   launch?: { candidates: string[]; search: string; console: boolean; args: string[] } | null;
+  /** Files the tool keeps in its installation folder; an update takes them over */
+  carryOver: string[];
   workspaceDirs: string[];
   produces: string[];
   consumes: string[];

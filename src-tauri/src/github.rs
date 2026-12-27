@@ -115,7 +115,8 @@ fn to_release(r: ApiRelease, owner: &str, repo: &str) -> AppResult<Release> {
     let assets = r
         .assets
         .into_iter()
-        .filter(|a| a.browser_download_url.starts_with(&prefix))
+        // The name becomes a file name in the download cache
+        .filter(|a| a.browser_download_url.starts_with(&prefix) && !a.name.contains(['/', '\\', ':']))
         .map(|a| Asset {
             name: a.name,
             size: a.size,
@@ -280,6 +281,7 @@ mod tests {
             prerelease: false,
             assets: vec![
                 ApiAsset { name: "a.zip".into(), size: 1, digest: None, browser_download_url: "https://github.com/o/r/releases/download/v1.3.0/a.zip".into() },
+                ApiAsset { name: "../a.zip".into(), size: 1, digest: None, browser_download_url: "https://github.com/o/r/releases/download/v1.3.0/a.zip".into() },
                 ApiAsset { name: "b.zip".into(), size: 1, digest: None, browser_download_url: "https://evil.example/b.zip".into() },
             ],
         };
