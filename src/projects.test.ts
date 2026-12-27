@@ -17,6 +17,7 @@ const project = (containers: Container[]): ProjectView => ({
 describe('names', () => {
   it('shows characters that would turn a name around', () => {
     expect(visible('b\u202Exslx.html')).toBe('b\uFFFDxslx.html');
+    expect(visible('b\u202Exslx.html', '')).toBe('bxslx.html');
     expect(visible('Trať Köln – 1:500 “A”')).toBe('Trať Köln – 1:500 “A”');
   });
 

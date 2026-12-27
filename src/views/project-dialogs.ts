@@ -152,7 +152,7 @@ export async function addFile(p: ProjectView, from?: { file: string; title: stri
   const facts: FileFacts = await api.projectInspectFile(p.path, file, null);
   const d = t().projects;
   const name = nameFields(p, {});
-  const title = field(d.titleLabel, { value: from?.title || facts.name.replace(/\.[^.]+$/, ''), required: true });
+  const title = field(d.titleLabel, { value: from?.title || visible(facts.name, '').replace(/\.[^.]+$/, ''), required: true });
   const author = field(d.author, { value: (from?.author || store.info.settings.authorName).slice(0, 100), max: 100, required: true });
   const description = field(d.form.description, { multiline: true, max: 4000 });
   const note = field(d.register.note, { value: from?.note, max: 2000 });
