@@ -549,7 +549,21 @@ async fn project_open(state: State<'_, AppState>, path: String) -> AppResult<pro
 #[tauri::command]
 async fn project_create(state: State<'_, AppState>, parent: String, info: project::Info) -> AppResult<project::ProjectView> {
     let author = author(&state);
-    tokio::task::block_in_place(|| remember(&state, &project::create(Path::new(&parent), &info, &author)?))
+    tokio::task::block_in_place(|| {
+        stays(&state, Path::new(&parent))?;
+        remember(&state, &project::create(Path::new(&parent), &info, &author)?)
+    })
+}
+
+/// Whether what the user puts into a folder stays there. The launcher deletes the download cache and the
+/// versions of the tools with everything in them.
+fn stays(state: &AppState, folder: &Path) -> AppResult<()> {
+    let mut deleted = vec![state.paths()?.downloads];
+    deleted.extend(state.manifest.lock().unwrap().tools.values().flat_map(|t| t.versions.iter().map(|v| v.path.clone())));
+    if deleted.iter().any(|d| settings::contains(d, folder)) {
+        return Err(AppError::new("folders_overlap", folder.display().to_string()));
+    }
+    Ok(())
 }
 
 /// Take a project off the list. Its folder stays as it is.
@@ -790,6 +804,21 @@ mod tests {
         settings::remember_project(&mut s.projects.lock().unwrap(), p);
         assert!(known_project(&s, "/data/demo").is_ok());
         assert!(known_project(&s, "/data/demo/../other").is_err());
+    }
+
+    #[test]
+    fn no_project_is_made_where_the_launcher_deletes() {
+        let s = state();
+        let tools = tempfile::tempdir().unwrap();
+        let version = tools.path().join("coypu/0.4.0");
+        std::fs::create_dir_all(&version).unwrap();
+        let v = InstalledVersion { version: "0.4.0".into(), path: version.clone(), installed_at: String::new(), asset: String::new(), sha256: String::new(), verified: true };
+        s.manifest.lock().unwrap().tools.insert("coypu".into(), ToolInstall { active: None, versions: vec![v] });
+        for folder in [version.join("My projects"), version, s.paths().unwrap().downloads.join("a")] {
+            assert_eq!(stays(&s, &folder).unwrap_err().code, "folders_overlap", "{}", folder.display());
+        }
+        // Beside the versions nothing is deleted
+        assert!(stays(&s, &tools.path().join("coypu")).is_ok());
     }
 
     #[test]

@@ -211,7 +211,7 @@ pub fn read_json<T: for<'de> Deserialize<'de>>(path: &Path) -> Option<T> {
 
 /// Whether `inner` is `outer` or lies in it. Follows links as far as the path exists; on Windows the case of
 /// letters makes no difference.
-fn contains(outer: &Path, inner: &Path) -> bool {
+pub fn contains(outer: &Path, inner: &Path) -> bool {
     let real = |p: &Path| {
         let found = p.ancestors().find_map(|a| Some(std::fs::canonicalize(a).ok()?.join(p.strip_prefix(a).ok()?)));
         let path = found.unwrap_or_else(|| p.to_path_buf());
