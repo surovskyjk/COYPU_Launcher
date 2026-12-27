@@ -20,7 +20,7 @@ const MAX_EVENTS: usize = 20_000;
 /// Room for people who write at the same moment, so that a full history can still be read.
 const MARGIN: usize = 100;
 /// Files of any kind in one history folder
-const MAX_ENTRIES: usize = 100_000;
+pub const MAX_ENTRIES: usize = if cfg!(test) { 2_000 } else { 100_000 };
 /// Versions that are copied while a history with many forks is added up. Real histories need a few hundred.
 const MAX_COPIED: usize = 200_000;
 

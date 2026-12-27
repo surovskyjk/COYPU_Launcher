@@ -203,7 +203,11 @@ From [project-file.md](https://github.com/surovskyjk/COYPU_Builder/blob/master/d
   time of saving, revision, coordinate system) and the table `source_file`, read-only, with a small reader of its own
   (`sqlite.rs`). It never writes to the file. The lock beside the file says who has it open.
 - **Unsaved changes** are not in the file. When the lock is there, the Launcher says so before it records, and sharing
-  asks for a tick. The lock can also be left over from a crash, so it does not stop the person.
+  asks for a tick.
+- **A lock that was left behind does not count.** Builder's process can be stopped before it removes its lock, on Windows
+  even when Builder is closed as usual. The Launcher uses Builder's own rule: a lock of this computer counts only while its process
+  runs (`pid` and `started`), and one of another computer always counts, because nobody can look from here. The Launcher
+  never removes a lock; Builder takes it over at the next start.
 - **The working file is never replaced while the lock is there.** Builder does not look whether the file changed and would
   save over the new one. Recording another file and renaming are refused until Builder has closed the project.
 - **While the lock is there the Launcher does not read the whole file** to compare its SHA-256, because on Windows Builder
@@ -268,7 +272,8 @@ A transmittal is a record of what was handed over, to whom and why.
   a file ending that does not fit the type, or a very long text is not used, whoever wrote it.
 - **A project has room for 5000 files, and a file for 20 000 events.** The Launcher refuses a new one shortly before, so that a
   project it filled can always be opened.
-- **No new dependency.** The random ids come from the standard library, SHA-256 is already used, and the reader for
+- **No new code from others.** Seeing whether a process runs needs three calls to Windows. They come from `windows-sys`, which
+  was in the build already through Tauri. The random ids come from the standard library, SHA-256 is already used, and the reader for
   `.coypub` is about 250 lines. A SQLite library would bring a large C code base for one row and one table.
 
 ## What is built

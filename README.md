@@ -64,7 +64,7 @@ npm run tauri build      # Windows installer in src-tauri/target/release/bundle/
 
 | Path | Contents |
 |---|---|
-| `src-tauri/src/` | Rust back end: GitHub releases (`github.rs`), verified install and rollback (`install.rs`), file previews (`preview.rs`), workspace and folders (`workspace.rs`), starting tools (`launch.rs`), projects (`project/`), a small read-only SQLite reader for `.coypub` (`sqlite.rs`) |
+| `src-tauri/src/` | Rust back end: GitHub releases (`github.rs`), verified install and rollback (`install.rs`), file previews (`preview.rs`), workspace and folders (`workspace.rs`), starting tools (`launch.rs`), whether another program still runs (`process.rs`), projects (`project/`), a small read-only SQLite reader for `.coypub` (`sqlite.rs`) |
 | `src-tauri/catalog.json` | The tool catalogue: repositories, release asset names, how each tool starts |
 | `src/` | TypeScript interface; `src/views/` one file per screen, `src/hero/` the animated network |
 | `src/i18n/` | Czech, English and German texts (`en.ts` is the reference; a test keeps the three in step) |

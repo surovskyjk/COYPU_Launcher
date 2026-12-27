@@ -130,7 +130,9 @@ and neither can be shared until you open one of them and click **Rename…**.
 After you solve a conflict, look at the **working file**: it can still hold the content of the other person.
 
 The working file itself is an ordinary file. The launcher shows when COYPU Builder has it open, and does not replace it
-until Builder has closed it. For the other tools, agree who works on it.
+until Builder has closed it. For the other tools, agree who works on it. Builder marks an open file with a small file with
+the ending `.lock` beside it. If that file stays behind from another computer and nobody has the project open there,
+delete it.
 
 The folder may also be synchronised by a cloud client. Changes then arrive later, so conflicts are more likely. Wait
 until the synchronisation finishes if the launcher says that the history is incomplete.

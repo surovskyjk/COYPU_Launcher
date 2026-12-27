@@ -198,7 +198,7 @@ export interface ProjectView extends ProjectInfo {
 
 export interface CoypubInfo { name: string; toolVersion: string; savedAt: string; revision: number; crs: string | null; linkedFiles: number }
 export interface FileFacts { name: string; typeKey: string; bytes: number; sha256: string; knownAs: string | null; sources: SourceRef[]; coypub: CoypubInfo | null }
-export interface WorkingFile { path: string; exists: boolean; /** Not known while COYPU Builder has it open */ changed: boolean | null; lock: { user: string; host: string; time: string } | null; coypub: CoypubInfo | null; sources: SourceRef[] }
+export interface WorkingFile { path: string; exists: boolean; /** Not known while COYPU Builder has it open */ changed: boolean | null; lock: { user: string; host: string; time: string; elsewhere: boolean } | null; coypub: CoypubInfo | null; sources: SourceRef[] }
 export interface Registration { file: string; fields: Record<string, string>; title: string; description: string; author: string; note: string; sources: SourcePick[] }
 export interface Recording { file: string | null; note: string; sources: SourcePick[] }
 export interface Finding { code: string; error: boolean; detail: string }

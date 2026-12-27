@@ -375,7 +375,7 @@ fn too_many_files_in_one_history_are_reported() {
     let s = site();
     let (a, b) = (s.add("a.xml", "AL", XML, vec![]), s.add("b.csv", "ST", "x", vec![]));
     let dir = s.root.join(format!("history/{a}"));
-    for n in 0..100_000 {
+    for n in 0..history::MAX_ENTRIES {
         fs::File::create(dir.join(format!("{n}"))).unwrap();
     }
     let v = load(&s.root).unwrap();
@@ -445,7 +445,8 @@ fn a_builder_document_names_its_sources() {
     assert_eq!((key.as_str(), file.file_name().unwrap().to_str().unwrap()), ("coypub", "T092-M3-0001.coypub"));
     fs::write(file.with_file_name("T092-M3-0001.coypub.lock"), r#"{"pid":1,"host":"h","user":"bob","time":"2026-01-01T00:00:00+00:00","app_version":"0.1.0"}"#).unwrap();
     let w = working(&s.root, &m).unwrap();
-    assert_eq!((w.lock.unwrap().user.as_str(), w.changed), ("bob", None));
+    let held = w.lock.unwrap();
+    assert_eq!((held.user.as_str(), held.elsewhere, w.changed), ("bob", true, None));
     let found = check(&s.root, &m, Stage::Shared, "").unwrap();
     assert!(found.iter().any(|f| f.code == "linkedFiles" && f.detail == "1"));
     assert!(found.iter().any(|f| f.code == "builderOpen" && !f.error));
@@ -453,6 +454,40 @@ fn a_builder_document_names_its_sources() {
     let other = Recording { file: Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/demo.coypub")), note: "x".into(), sources: vec![] };
     assert_eq!(record(&s.root, "Ann", &m, &s.get(&m).heads, &other).unwrap_err().code, "open_in_builder");
     assert_eq!(rename(&s.root, "Ann", &m, &s.get(&m).heads, &number("M3", "2")).unwrap_err().code, "open_in_builder");
+}
+
+/// Builder's process is stopped from outside on Windows, and its lock stays. Such a lock must not block for good.
+#[test]
+fn a_lock_that_was_left_behind_does_not_count() {
+    let s = site();
+    let r = Registration { file: Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/demo.coypub"), fields: number("M3", "1"), title: "Model".into(), description: String::new(), author: "Ann".into(), note: String::new(), sources: vec![] };
+    let m = register(&s.root, "Ann", &r).unwrap();
+    let lock = s.working(&m).with_file_name("T092-M3-0001.coypub.lock");
+    let write = |pid: u32, started: &str| {
+        let record = serde_json::json!({ "pid": pid, "host": process::here(), "user": "ann", "time": "2026-01-01T00:00:00+00:00", "app_version": "0.1.0", "started": started });
+        fs::write(&lock, record.to_string()).unwrap();
+    };
+    let held = || working(&s.root, &m).unwrap().lock;
+    let me = std::process::id();
+    write(me, &process::started(me).unwrap());
+    assert!(held().is_some_and(|l| l.user == "ann" && !l.elsewhere));
+    write(me, "1");
+    assert!(held().is_none(), "the number belongs to another process now");
+    process::with_stopped(|pid| {
+        write(pid, "");
+        assert!(held().is_none());
+        assert!(!check(&s.root, &m, Stage::Shared, "").unwrap().iter().any(|f| f.code == "builderOpen"));
+        rename(&s.root, "Ann", &m, &s.get(&m).heads, &number("M3", "2")).unwrap();
+    });
+    // The lock is Builder's: it stays where it is
+    assert!(lock.is_file());
+
+    // One that cannot be read is just being written, or is no lock
+    let lock = s.working(&m).with_file_name("T092-M3-0002.coypub.lock");
+    fs::write(&lock, "").unwrap();
+    assert!(held().is_some());
+    fs::File::options().write(true).open(&lock).unwrap().set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(5)).unwrap();
+    assert!(held().is_none());
 }
 
 fn number(kind: &str, n: &str) -> BTreeMap<String, String> {

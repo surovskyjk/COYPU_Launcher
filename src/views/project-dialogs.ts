@@ -248,7 +248,7 @@ export async function recordVersion(p: ProjectView, c: Container, working: Worki
 
 export function lockNote(lock: NonNullable<WorkingFile['lock']>): HTMLElement {
   const time = Number.isNaN(Date.parse(lock.time)) ? t().common.unknown : fmtDate(lock.time, true);
-  return h('p', { class: 'verdict unknown' }, icon('lock', 18), h('span', null, fmt(t().projects.working.lock, { u: lock.user || t().common.unknown, t: time })));
+  return h('p', { class: 'verdict unknown' }, icon('lock', 18), h('span', null, fmt(lock.elsewhere ? t().projects.working.lockElsewhere : t().projects.working.lock, { u: lock.user || t().common.unknown, h: lock.host, t: time })));
 }
 
 export function findingText(code: string, detail: string): string {

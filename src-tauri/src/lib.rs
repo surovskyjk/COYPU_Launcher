@@ -6,6 +6,7 @@ mod github;
 mod install;
 mod launch;
 mod preview;
+mod process;
 mod project;
 mod settings;
 mod sqlite;

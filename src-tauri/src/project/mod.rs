@@ -10,6 +10,7 @@ mod names;
 use crate::error::{AppError, AppResult};
 use crate::install::sha256_file;
 use crate::preview::{iso_time, type_key};
+use crate::process;
 use crate::sqlite;
 use files::{copy_new, protect, Claim};
 use history::{fold, is_id, read_chain, unique_id, write_event, Body, Chain, ContainerState, Content, ProjectInfo, SourceRef, Stage, Version, PROJECT};
@@ -943,23 +944,45 @@ fn coypub_info(file: &Path) -> AppResult<CoypubInfo> {
     })
 }
 
-/// Who has a document open in COYPU Builder: the lock Builder writes beside it.
-#[derive(Debug, Serialize, Deserialize)]
+/// Who has a document open in COYPU Builder.
+#[derive(Debug, Default, Serialize)]
 pub struct BuilderLock {
-    #[serde(default)]
     pub user: String,
-    #[serde(default)]
     pub host: String,
-    #[serde(default)]
     pub time: String,
+    /// On another computer, where nobody can see from here whether Builder still runs
+    pub elsewhere: bool,
 }
 
+/// The lock Builder writes beside a document, as far as it matters here.
+#[derive(Deserialize)]
+struct LockRecord {
+    pid: u32,
+    host: String,
+    user: String,
+    time: String,
+    #[serde(default)]
+    started: serde_json::Value,
+}
+
+/// The lock beside a document, when it counts. Builder leaves its lock behind when it is stopped from outside, and
+/// takes over such a lock itself: the rule here is Builder's own (docs/data-contracts/project-file.md there).
 fn builder_lock(file: &Path) -> Option<BuilderLock> {
     let name = format!("{}.lock", file.file_name()?.to_string_lossy());
     let lock = file.with_file_name(name);
     let meta = fs::symlink_metadata(&lock).ok().filter(|m| m.is_file())?;
-    let found = (meta.len() < 16 * 1024).then(|| crate::settings::read_json::<BuilderLock>(&lock)).flatten();
-    Some(found.unwrap_or(BuilderLock { user: String::new(), host: String::new(), time: String::new() }))
+    let record = (meta.len() < 16 * 1024).then(|| crate::settings::read_json::<LockRecord>(&lock)).flatten();
+    match record {
+        Some(r) => {
+            let started = r.started.as_str().unwrap_or_default();
+            process::still_runs(&r.host, r.pid, started).then(|| BuilderLock { elsewhere: !process::is_here(&r.host), user: r.user, host: r.host, time: r.time })
+        }
+        // It is being written at this moment, or it is no lock of Builder
+        None => {
+            let old = meta.modified().ok()?.elapsed().is_ok_and(|t| t.as_secs() >= 2);
+            (!old).then(BuilderLock::default)
+        }
+    }
 }
 
 #[derive(Debug, Serialize)]

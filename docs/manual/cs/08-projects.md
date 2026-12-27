@@ -128,7 +128,8 @@ a žádný z nich nepůjde sdílet, dokud jeden neotevřete a nekliknete na **P�
 Po vyřešení konfliktu se podívejte na **pracovní soubor**: může v něm být ještě obsah druhé osoby.
 
 Samotný pracovní soubor je obyčejný soubor. Launcher ukáže, když ho má otevřený COYPU Builder, a dokud ho Builder
-nezavře, nenahradí ho. U ostatních nástrojů se domluvte, kdo na něm pracuje.
+nezavře, nenahradí ho. U ostatních nástrojů se domluvte, kdo na něm pracuje. Builder označuje otevřený soubor malým
+souborem s příponou `.lock` vedle něj. Zůstane-li tam z jiného počítače a nikdo tam projekt otevřený nemá, smažte ho.
 
 Složku může synchronizovat i cloudový klient. Změny pak přicházejí později a konflikty jsou pravděpodobnější. Hlásí-li
 launcher, že historie není úplná, počkejte na dokončení synchronizace.
