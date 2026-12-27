@@ -882,7 +882,7 @@ fn copies_keep_the_mark_of_a_file_from_outside() {
     let c = s.get(&id);
     assert_eq!(files::outside_zone(&working_file(&s.root, &id).unwrap().0), Some(3));
     for v in &c.versions {
-        assert_eq!(files::outside_zone(&s.root.join(&v.content.path)), Some(3), "{}", v.content.revision);
+        assert_eq!(files::outside_zone(&s.root.join(&v.path)), Some(3), "{}", v.revision);
     }
     issue(&s.root, "Ann", &request(vec![s.pick(&id, "P01")], true)).unwrap();
     let v = load(&s.root).unwrap();
