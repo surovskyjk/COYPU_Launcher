@@ -6,7 +6,7 @@ import { fmt, fmtBytes, fmtDate, plural, t } from '../i18n';
 import { latest, STAGES, usedIn } from '../projects';
 import { errorText, store, tool, toolState } from '../state';
 import { typeLabel } from './preview';
-import { addFile, askName, createProject, editDetails, editProject, findingText, lockNote, moveOn, recordVersion } from './project-dialogs';
+import { addFile, askName, createProject, editDetails, editProject, findingText, lockNote, moveOn, recordVersion, renameContainer } from './project-dialogs';
 import { navigate, type View } from './view';
 
 /** Types COYPU Builder opens; the Rust side reads the same list from the catalogue. */
@@ -192,7 +192,7 @@ function projectView(path: string, selectedId: string | null): View {
     const x = d.working;
     const doc = w.coypub;
     return h('div', { class: 'working' },
-      h('p', { class: `meta ${w.changed || !w.exists ? 'warn' : 'ok'}` }, icon(w.changed || !w.exists ? 'warn' : 'check', 15),
+      w.exists && w.changed === null ? null : h('p', { class: `meta ${w.changed || !w.exists ? 'warn' : 'ok'}` }, icon(w.changed || !w.exists ? 'warn' : 'check', 15),
         !w.exists ? x.missing : w.changed ? x.changed : fmt(x.same, { r: latest(c, 'wip')?.revision ?? '' })),
       doc ? h('p', { class: 'meta' }, icon('cube', 15), fmt(x.builder, { v: doc.toolVersion, t: fmtDate(doc.savedAt, true), r: doc.revision })) : null,
       doc?.linkedFiles ? h('p', { class: 'meta warn' }, icon('link', 15), findingText('linkedFiles', String(doc.linkedFiles))) : null,
@@ -230,6 +230,10 @@ function projectView(path: string, selectedId: string | null): View {
       h('button', { class: 'btn', type: 'button', disabled: stuck, onclick: () => act(() => moveOn(p, c, 'shared')) }, icon('upload', 16), d.actions.share),
       h('button', { class: 'btn', type: 'button', disabled: stuck || !latest(c, 'shared'), onclick: () => act(() => moveOn(p, c, 'published')) }, icon('check', 16), d.actions.publish),
       h('button', { class: 'btn ghost', type: 'button', disabled: stuck, onclick: () => act(() => editDetails(p, c)) }, icon('edit', 16), d.actions.edit),
+      // Others may refer to the name of a shared file, so it stays; two files with one name are the exception
+      c.versions.every((v) => v.stage === 'wip') || p.issues.some((i) => i.code === 'duplicateName' && i.container === c.id)
+        ? h('button', { class: 'btn ghost', type: 'button', disabled: stuck, onclick: () => act(() => renameContainer(p, c)) }, icon('edit', 16), d.actions.rename)
+        : null,
       h('button', { class: 'btn ghost', type: 'button', onclick: () => api.containerReveal(path, c.id, null).catch(err) }, icon('folder', 16), t().common.reveal),
     ];
     const archived = c.versions.filter((v) => v.state === 'archived' && !v.setAside).length;
@@ -258,7 +262,7 @@ function projectView(path: string, selectedId: string | null): View {
           h('ol', { class: 'events' }, ...c.history.map((e) => h('li', null,
             h('span', { class: 'event-text' }, eventText(e)),
             h('small', { class: 'muted' }, `${e.author} · ${fmtDate(e.time, true)}`, ' · ', h('span', { class: 'mono', title: e.id }, e.id.slice(0, 8))),
-            e.kind !== 'describe' && e.note ? h('span', null, e.note) : null,
+            !['describe', 'rename'].includes(e.kind) && e.note ? h('span', null, e.note) : null,
             e.accepted.length ? h('small', { class: 'meta warn' }, fmt(d.event.accepted, { w: e.accepted.map((a) => findingText(a, '…')).join(' ') })) : null))))));
   };
 
@@ -266,7 +270,7 @@ function projectView(path: string, selectedId: string | null): View {
     h('h3', null, icon('warn', 18), d.conflictBox.title),
     h('p', null, d.conflictBox.help),
     h('ul', { class: 'plain' }, ...c.conflict.map((e) => h('li', { class: 'end' },
-      h('div', null, h('strong', null, eventText(e)), h('br'), h('small', { class: 'muted' }, `${e.author} · ${fmtDate(e.time, true)}`), e.note && e.kind !== 'describe' ? h('div', null, e.note) : null),
+      h('div', null, h('strong', null, eventText(e)), h('br'), h('small', { class: 'muted' }, `${e.author} · ${fmtDate(e.time, true)}`), e.note && !['describe', 'rename'].includes(e.kind) ? h('div', null, e.note) : null),
       h('button', { class: 'btn small', type: 'button', disabled: c.locked, onclick: () => act(async () => {
         if (!store.info.settings.authorName && !(await askName())) return null;
         const p = await api.containerResolve(path, c.id, c.heads, e.id);

@@ -78,7 +78,8 @@ A file can be in several states at once: you work on `P02.01` while `C01` is the
   **Another file…** you take a new export instead; the earlier working file stays in the folder `earlier`.
 - **Share…** makes a shared revision from the newest work-in-progress version.
 - **Publish…** makes a published revision from the newest shared one.
-- **Edit details…** changes the title, the author and the description. The name does not change.
+- **Edit details…** changes the title, the author and the description.
+- **Rename…** gives the file another name. It is there until the file is shared; after that others may refer to the name.
 
 ### The check and the approval
 
@@ -86,9 +87,9 @@ A file can be in several states at once: you work on `P02.01` while `C01` is the
 
 Before it shares or publishes, the launcher checks the file. An error stops you, for example a recorded file whose
 SHA-256 no longer matches. A warning must be ticked if you accept it, and it is then kept in the history: a source
-has a newer revision or was never shared, the working file has unrecorded changes, or a COYPU Builder project links files
-outside itself. Put those files into the project in COYPU Builder first (**Embed** or **Pack project…**), because only the
-`.coypub` itself is recorded.
+has a newer revision or was never shared, the working file has unrecorded changes or is open in COYPU Builder, or a
+COYPU Builder project links files outside itself. Put those files into the project in COYPU Builder first (**Embed** or
+**Pack project…**), because only the `.coypub` itself is recorded.
 
 **Suitability** is a short code that says what the revision may be used for. The launcher suggests usual ones
 (`S1` to `S4`, `A1`, `B1`) and takes any code your project agreed on. **Checked by** and **Approved by** take the
@@ -123,10 +124,13 @@ could stay behind, and nobody overwrites anybody's record:
 
 ![A conflict](../img/en/22-project-conflict.png)
 
+If two people add files while they are not connected, both files can get the same name. The launcher then shows a message,
+and neither can be shared until you open one of them and click **Rename…**.
+
 After you solve a conflict, look at the **working file**: it can still hold the content of the other person.
 
-The working file itself is an ordinary file. The launcher shows when COYPU Builder has it open; for the other tools,
-agree who works on it.
+The working file itself is an ordinary file. The launcher shows when COYPU Builder has it open, and does not replace it
+until Builder has closed it. For the other tools, agree who works on it.
 
 The folder may also be synchronised by a cloud client. Changes then arrive later, so conflicts are more likely. Wait
 until the synchronisation finishes if the launcher says that the history is incomplete.
@@ -138,10 +142,11 @@ until the synchronisation finishes if the launcher says that the history is inco
 | `coypu-project.json`, `README.txt` | what this folder is |
 | `history\` | the history, one small file per change. **Do not change or delete anything here.** |
 | `wip\` | working files and work-in-progress versions |
-| `shared\`, `published\` | the revisions, `<name>\<revision>\<file>`; readable without the launcher |
+| `shared\`, `published\` | the revisions, for example `KRN-TRK-ALI-0001\P01_5a40e9\`; readable without the launcher |
 
-Recorded files are marked read-only. Each version is a whole copy, so a project with large files needs space. Back up
-the folder like any other work; the launcher makes no backup.
+The six characters at the end of a folder's name keep the copies of two people apart. Recorded files are marked
+read-only. Each version is a whole copy, so a project with large files needs space. Back up the folder like any other
+work; the launcher makes no backup.
 
 ## Not available yet
 

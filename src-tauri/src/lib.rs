@@ -572,6 +572,11 @@ async fn container_describe(state: State<'_, AppState>, path: String, id: String
 }
 
 #[tauri::command]
+async fn container_rename(state: State<'_, AppState>, path: String, id: String, heads: Vec<String>, fields: BTreeMap<String, String>) -> AppResult<project::ProjectView> {
+    changing(&state, &path, |root, author| project::rename(root, author, &id, &heads, &fields))
+}
+
+#[tauri::command]
 async fn container_check(state: State<'_, AppState>, path: String, id: String, to: project::MoveTarget, person: String) -> AppResult<Vec<project::Finding>> {
     reading(&state, &path, move |root| project::check(root, &id, to, &person)).await
 }
@@ -712,6 +717,7 @@ pub fn run() {
             container_register,
             container_record,
             container_describe,
+            container_rename,
             container_check,
             container_move,
             container_resolve,

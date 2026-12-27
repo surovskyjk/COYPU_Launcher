@@ -3,7 +3,7 @@
 //! The name of an event file is the SHA-256 of its bytes and every event names the ones before it, so damage
 //! shows, and two people who write at the same time make two ends of a chain instead of losing a change.
 
-use super::names::{self, safe_component, safe_name};
+use super::names::{self, known_type, safe_component, safe_name};
 use crate::error::{AppError, AppResult};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -17,6 +17,12 @@ pub const FORMAT: u32 = 1;
 pub const PROJECT: &str = "project";
 const MAX_EVENT_BYTES: u64 = 256 * 1024;
 const MAX_EVENTS: usize = 20_000;
+/// Room for people who write at the same moment, so that a full history can still be read.
+const MARGIN: usize = 100;
+/// Files of any kind in one history folder
+const MAX_ENTRIES: usize = 100_000;
+/// Versions that are copied while a history with many forks is added up. Real histories need a few hundred.
+const MAX_COPIED: usize = 200_000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -79,7 +85,7 @@ pub enum Body {
     Register {
         name: String,
         fields: BTreeMap<String, String>,
-        /// The container's folder below `wip`, `shared` and `published`
+        /// The container's folder below `wip`
         folder: String,
         file_name: String,
         type_key: String,
@@ -91,6 +97,8 @@ pub enum Body {
     },
     Record { content: Content },
     Describe { title: String, description: String, author: String },
+    /// Another name, for a container that nobody relies on yet
+    Rename { name: String, fields: BTreeMap<String, String>, folder: String, file_name: String },
     Move {
         to: Stage,
         /// The version (its event) that was moved on
@@ -151,8 +159,22 @@ pub fn parse_revision(r: &str) -> Option<(Stage, u32, u32)> {
     }
 }
 
+/// The last part of a path that uses `/`.
+fn file_of(path: &str) -> &str {
+    path.rsplit('/').next().unwrap_or(path)
+}
+
+/// The launcher never writes texts longer than these: one line, and a description or note.
+fn texts_ok(lines: &[&str], long: &[&str]) -> bool {
+    lines.iter().all(|t| t.len() <= 1000) && long.iter().all(|t| t.len() <= 20_000)
+}
+
+fn fields_ok(fields: &BTreeMap<String, String>) -> bool {
+    fields.len() <= 20 && fields.iter().all(|(k, v)| texts_ok(&[k, v], &[]))
+}
+
 fn content_ok(c: &Content, stage: Stage) -> bool {
-    parse_revision(&c.revision).is_some_and(|(s, _, _)| s == stage)
+    texts_ok(&[&c.suitability], &[&c.note]) && known_type(file_of(&c.path), None) && parse_revision(&c.revision).is_some_and(|(s, _, _)| s == stage)
         && is_id(&c.sha256, 64)
         && c.path.split('/').next() == Some(stage.folder())
         && c.path.split('/').all(safe_component)
@@ -164,14 +186,30 @@ fn content_ok(c: &Content, stage: Stage) -> bool {
 fn event_ok(e: &Event, subject: &str) -> bool {
     e.subject == subject
         && e.parents.iter().all(|p| is_id(p, 64))
+        && texts_ok(&[&e.time, &e.author, &e.app, &e.nonce], &[])
         && match &e.body {
-            Body::Create { info } | Body::Configure { info } => subject == PROJECT && names::Pattern::parse(&info.pattern).is_ok(),
-            Body::Register { name, folder, file_name, content, .. } => {
-                subject != PROJECT && e.parents.is_empty() && safe_name(name) && safe_component(folder) && safe_component(file_name) && content_ok(content, Stage::Wip)
+            Body::Create { info } | Body::Configure { info } => subject == PROJECT && names::Pattern::parse(&info.pattern).is_ok() && texts_ok(&[&info.name, &info.code], &[&info.description]),
+            Body::Register { name, fields, folder, file_name, type_key, original_name, title, description, author, content } => {
+                subject != PROJECT
+                    && e.parents.is_empty()
+                    && safe_name(name)
+                    && safe_component(folder)
+                    && safe_component(file_name)
+                    && known_type(file_name, Some(type_key))
+                    && file_of(&content.path) == file_name
+                    && content_ok(content, Stage::Wip)
+                    && fields_ok(fields)
+                    && texts_ok(&[original_name, title, author], &[description])
             }
             Body::Record { content } => subject != PROJECT && e.parents.len() == 1 && content_ok(content, Stage::Wip),
-            Body::Describe { .. } => subject != PROJECT && e.parents.len() == 1,
-            Body::Move { to, content, .. } => subject != PROJECT && e.parents.len() == 1 && *to != Stage::Wip && content_ok(content, *to),
+            Body::Describe { title, description, author } => subject != PROJECT && e.parents.len() == 1 && texts_ok(&[title, author], &[description]),
+            Body::Rename { name, fields, folder, file_name } => {
+                subject != PROJECT && e.parents.len() == 1 && safe_name(name) && safe_component(folder) && safe_component(file_name) && known_type(file_name, None) && fields_ok(fields)
+            }
+            Body::Move { to, person, accepted, content, .. } => {
+                let codes: Vec<&str> = accepted.iter().map(String::as_str).collect();
+                subject != PROJECT && e.parents.len() == 1 && *to != Stage::Wip && content_ok(content, *to) && accepted.len() <= 50 && texts_ok(&codes, &[]) && texts_ok(&[person], &[])
+            }
             Body::Resolve { chosen } => subject != PROJECT && e.parents.len() >= 2 && e.parents.contains(chosen),
         }
 }
@@ -198,6 +236,9 @@ impl Chain {
         if self.incomplete || !self.damaged.is_empty() {
             return Err(AppError::new("history_incomplete", ""));
         }
+        if self.events.len() + MARGIN > MAX_EVENTS {
+            return Err(AppError::new("project_full", ""));
+        }
         Ok(())
     }
 
@@ -218,7 +259,10 @@ pub fn read_chain(root: &Path, subject: &str) -> AppResult<Chain> {
     let dir = names::inside(root, &format!("history/{subject}"))?;
     let mut chain = Chain::default();
     let mut found: BTreeMap<String, Event> = BTreeMap::new();
-    for entry in fs::read_dir(&dir)?.take(MAX_EVENTS + 1) {
+    for (n, entry) in fs::read_dir(&dir)?.enumerate() {
+        if n >= MAX_ENTRIES {
+            return Err(AppError::new("too_large", dir.display().to_string()));
+        }
         let entry = entry?;
         let name = entry.file_name().to_string_lossy().into_owned();
         // Temporary files and copies a synchronising program makes have other names
@@ -396,7 +440,7 @@ impl ContainerState {
 }
 
 /// The state of a container after all its events. In a conflict: the newest end, with the versions of the
-/// other ends marked as set aside.
+/// other ends marked as set aside. `None` when there is nothing to add up, or far too much.
 pub fn fold(chain: &Chain) -> Option<ContainerState> {
     let mut uses: HashMap<&str, usize> = HashMap::new();
     for (_, e) in &chain.events {
@@ -405,12 +449,17 @@ pub fn fold(chain: &Chain) -> Option<ContainerState> {
         }
     }
     let mut states: HashMap<&str, ContainerState> = HashMap::new();
+    let mut copied = 0;
     for (id, e) in &chain.events {
         let mut take = |p: &str| -> Option<ContainerState> {
             let n = uses.get_mut(p)?;
             *n -= 1;
             // The last one who needs a state takes it, so a long history is not copied again and again
-            if *n == 0 { states.remove(p) } else { states.get(p).cloned() }
+            if *n == 0 {
+                return states.remove(p);
+            }
+            copied += states.get(p)?.versions.len();
+            if copied > MAX_COPIED { None } else { states.get(p).cloned() }
         };
         let version = |stage, content: &Content, person: Option<&String>, accepted: &[String]| Version {
             id: id.clone(),
@@ -444,6 +493,15 @@ pub fn fold(chain: &Chain) -> Option<ContainerState> {
             }
             body => {
                 let mut s = take(e.parents.first()?)?;
+                // A container keeps its type, whatever an event says
+                let name = match body {
+                    Body::Record { content } | Body::Move { content, .. } => file_of(&content.path),
+                    Body::Rename { file_name, .. } => file_name,
+                    _ => &s.file_name,
+                };
+                if !known_type(name, Some(&s.type_key)) {
+                    return None;
+                }
                 match body {
                     Body::Record { content } => s.versions.push(version(Stage::Wip, content, None, &[])),
                     Body::Move { to, person, accepted, content, .. } => s.versions.push(version(*to, content, Some(person), accepted)),
@@ -451,6 +509,12 @@ pub fn fold(chain: &Chain) -> Option<ContainerState> {
                         s.title.clone_from(title);
                         s.description.clone_from(description);
                         s.author.clone_from(author);
+                    }
+                    Body::Rename { name, fields, folder, file_name } => {
+                        s.name.clone_from(name);
+                        s.fields.clone_from(fields);
+                        s.folder.clone_from(folder);
+                        s.file_name.clone_from(file_name);
                     }
                     _ => return None,
                 }

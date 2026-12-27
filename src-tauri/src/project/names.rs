@@ -157,6 +157,32 @@ pub fn safe_component(c: &str) -> bool {
     !(matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$") || numbered("COM") || numbered("LPT"))
 }
 
+/// File types that can become a container, and the endings each can have: documents and data, never programs
+/// or archives.
+const TYPES: &[(&str, &[&str])] = &[
+    ("landxml", &["xml", "landxml"]),
+    ("coypu", &["coypu"]),
+    ("coypuf", &["coypuf"]),
+    ("coypub", &["coypub"]),
+    ("ifc", &["ifc"]),
+    ("csv", &["csv"]),
+    ("tdu-project", &["json"]),
+    ("json", &["json", "geojson"]),
+    ("pdf", &["pdf"]),
+    ("image", &["png", "jpg", "jpeg", "webp", "svg"]),
+    ("html", &["html", "htm"]),
+    ("dxf", &["dxf"]),
+    ("gpkg", &["gpkg"]),
+    ("xlsx", &["xlsx"]),
+    ("docx", &["docx"]),
+];
+
+/// Whether a file of this name can hold this type. The type is `None` where it is not known yet.
+pub fn known_type(file_name: &str, type_key: Option<&str>) -> bool {
+    let Some((_, ending)) = file_name.rsplit_once('.') else { return false };
+    TYPES.iter().any(|(key, endings)| type_key.is_none_or(|t| t == *key) && endings.iter().any(|e| e.eq_ignore_ascii_case(ending)))
+}
+
 /// The path of `rel` (parts separated by `/`) below `root`. Refuses unsafe parts and any symbolic link or
 /// junction on the way, so a project folder that others can write to never leads outside itself.
 pub fn inside(root: &Path, rel: &str) -> AppResult<PathBuf> {
@@ -231,6 +257,14 @@ mod tests {
     }
 
     #[test]
+    fn only_documents_and_data_are_known() {
+        assert!(known_type("a.XML", Some("landxml")) && known_type("a.tdu.json", Some("tdu-project")) && known_type("a.pdf", None));
+        for (name, key) in [("a.exe", None), ("a.pdf.exe", Some("pdf")), ("a.exe", Some("exe")), ("a.pdf", Some("dxf")), ("pdf", Some("pdf")), ("a.zip", None), ("a.lnk", Some("pdf"))] {
+            assert!(!known_type(name, key), "{name}");
+        }
+    }
+
+    #[test]
     fn paths_stay_inside_the_project() {
         let t = tempfile::tempdir().unwrap();
         assert!(inside(t.path(), "shared/A/P01/A.xml").is_ok());
@@ -242,6 +276,17 @@ mod tests {
             std::os::unix::fs::symlink("/tmp", t.path().join("shared")).unwrap();
             assert!(inside(t.path(), "shared/A").is_err());
             assert!(ensure_dir(t.path(), "shared/A").is_err());
+        }
+        // A junction needs no special rights on Windows, so it is the likelier trap there
+        #[cfg(windows)]
+        {
+            let outside = tempfile::tempdir().unwrap();
+            let link = t.path().join("shared");
+            let made = std::process::Command::new("cmd").args(["/C", "mklink", "/J"]).arg(&link).arg(outside.path()).output().unwrap();
+            assert!(made.status.success() && link.is_dir(), "the junction was not made");
+            assert!(inside(t.path(), "shared/A").is_err());
+            assert!(ensure_dir(t.path(), "shared/A").is_err());
+            assert_eq!(std::fs::read_dir(outside.path()).unwrap().count(), 0);
         }
     }
 }

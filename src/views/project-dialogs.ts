@@ -99,11 +99,8 @@ async function pickFile(): Promise<string | null> {
   return typeof path === 'string' ? path : null;
 }
 
-export async function addFile(p: ProjectView): Promise<{ project: ProjectView; id: string } | null> {
-  if (!(await named())) return null;
-  const file = await pickFile();
-  if (!file) return null;
-  const facts: FileFacts = await api.projectInspectFile(p.path, file, null);
+/** The fields of the project's naming pattern, with the name they make. */
+function nameFields(p: ProjectView, start: Record<string, string>) {
   const d = t().projects;
   const labels = d.fields as Record<string, string>;
   const result = h('strong', { class: 'mono' });
@@ -118,11 +115,42 @@ export async function addFile(p: ProjectView): Promise<{ project: ProjectView; i
   const inputs = p.fields.map(({ name, width }) => ({
     name,
     field: field(labels[name] ?? name, {
-      value: name === 'project' ? p.code : '', disabled: name === 'project', max: width ?? 24, required: true, mono: true,
+      value: name === 'project' ? p.code : start[name] ?? '', disabled: name === 'project', max: width ?? 24, required: true, mono: true,
       suggestions: name === 'project' || name === 'number' ? [] : usedValues(p, name), onInput: () => refresh(name),
     }),
   }));
   refresh();
+  return {
+    values,
+    body: [
+      h('div', { class: 'name-fields' }, ...inputs.map((i) => i.field.el)),
+      h('p', { class: 'name-preview', 'aria-live': 'polite' }, `${d.register.nameResult}: `, result),
+    ],
+  };
+}
+
+export async function renameContainer(p: ProjectView, c: Container): Promise<ProjectView | null> {
+  if (!(await named())) return null;
+  const d = t().projects.rename;
+  const name = nameFields(p, c.fields);
+  let result: ProjectView | null = null;
+  await formDialog({
+    title: fmt(d.title, { n: c.name }),
+    body: [h('p', null, d.help), ...name.body],
+    submitLabel: d.submit,
+    submit: async () => { result = await api.containerRename(p.path, c.id, c.heads, name.values()); },
+  });
+  if (result) toast(fmt(d.done, { n: previewName(p.pattern, name.values()) }), 'ok');
+  return result;
+}
+
+export async function addFile(p: ProjectView): Promise<{ project: ProjectView; id: string } | null> {
+  if (!(await named())) return null;
+  const file = await pickFile();
+  if (!file) return null;
+  const facts: FileFacts = await api.projectInspectFile(p.path, file, null);
+  const d = t().projects;
+  const name = nameFields(p, {});
   const title = field(d.titleLabel, { value: facts.name.replace(/\.[^.]+$/, ''), required: true });
   const author = field(d.author, { value: store.info.settings.authorName, max: 100, required: true });
   const description = field(d.form.description, { multiline: true, max: 4000 });
@@ -135,8 +163,7 @@ export async function addFile(p: ProjectView): Promise<{ project: ProjectView; i
     body: [
       h('p', null, h('span', { class: 'pill' }, typeLabel(facts.typeKey)), ' ', h('small', { class: 'muted' }, fmtBytes(facts.bytes)), h('br'), fmt(d.register.help, { f: facts.name })),
       facts.knownAs ? h('p', { class: 'verdict unknown' }, icon('warn', 18), h('span', null, fmt(d.register.known, { n: facts.knownAs }))) : null,
-      h('div', { class: 'name-fields' }, ...inputs.map((i) => i.field.el)),
-      h('p', { class: 'name-preview', 'aria-live': 'polite' }, `${d.register.nameResult}: `, result),
+      ...name.body,
       h('div', { class: 'field-row' }, title.el, author.el),
       description.el,
       sources.el,
@@ -144,7 +171,7 @@ export async function addFile(p: ProjectView): Promise<{ project: ProjectView; i
     ],
     submitLabel: d.register.submit,
     submit: async () => {
-      project = await api.containerRegister(p.path, { file, fields: values(), title: title.value(), description: description.value(), author: author.value(), note: note.value(), sources: sources.value() });
+      project = await api.containerRegister(p.path, { file, fields: name.values(), title: title.value(), description: description.value(), author: author.value(), note: note.value(), sources: sources.value() });
     },
   });
   const after = project as ProjectView | null;

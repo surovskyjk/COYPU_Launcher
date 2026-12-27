@@ -83,7 +83,9 @@ fn a_container_goes_from_work_to_shared_to_published() {
     let c = s.get(&id);
     let expected = [("P01.01", "wip"), ("P01.02", "wip"), ("P01", "archived"), ("C01", "archived"), ("P02.01", "wip"), ("P02", "shared"), ("C02", "published")];
     assert_eq!(revisions(&c), expected.map(|(r, st)| (r.to_string(), st)));
-    assert_eq!(c.versions[3].path, "published/T092-AL-0001/C01/T092-AL-0001.xml");
+    let place: Vec<_> = c.versions[3].path.split('/').collect();
+    assert_eq!((place[0], place[1], place[3]), ("published", "T092-AL-0001", "T092-AL-0001.xml"));
+    assert!(place[2].starts_with("C01_"));
     assert_eq!(c.versions[3].person.as_deref(), Some("Bob"));
     assert_eq!(c.history.len(), 7);
     assert_eq!(verify(&s.root).unwrap().files, 7);
@@ -100,7 +102,8 @@ fn files_are_refused_or_kept_but_never_lost() {
     let id = s.add("a.xml", "AL", XML, vec![]);
     let rec = |file: Option<PathBuf>| record(&s.root, "Ann", &id, &s.get(&id).heads, &Recording { file, note: String::new(), sources: vec![] });
     assert_eq!(rec(None).unwrap_err().code, "nothing_changed");
-    assert_eq!(fs::read_dir(s.root.join("wip/T092-AL-0001/versions")).unwrap().count(), 1, "a refused version leaves no folder");
+    let folder = s.working(&id).parent().unwrap().to_path_buf();
+    assert_eq!(fs::read_dir(folder.join("versions")).unwrap().count(), 1, "a refused version leaves no folder");
     // Another file must not hide changes that were not recorded
     fs::write(s.working(&id), "<LandXML>mine</LandXML>").unwrap();
     let other = s.file("b.xml", "<LandXML>other</LandXML>");
@@ -109,11 +112,20 @@ fn files_are_refused_or_kept_but_never_lost() {
     rec(None).unwrap();
     rec(Some(other)).unwrap();
     assert_eq!(fs::read_to_string(s.working(&id)).unwrap(), "<LandXML>other</LandXML>");
-    assert_eq!(fs::read_to_string(s.root.join("wip/T092-AL-0001/earlier/1/T092-AL-0001.xml")).unwrap(), "<LandXML>mine</LandXML>");
-    // A working file that somebody deleted comes back from the newest version
+    let earlier = fs::read_dir(folder.join("earlier")).unwrap().next().unwrap().unwrap().path();
+    assert_eq!(fs::read_to_string(earlier.join("T092-AL-0001.xml")).unwrap(), "<LandXML>mine</LandXML>");
+    // A working file that somebody deleted comes back from the newest version, but not from a changed one
+    let last = version_file(&s.root, &id, &s.get(&id).versions.last().unwrap().id).unwrap();
+    fs::remove_file(s.working(&id)).unwrap();
+    fs::rename(&last, s.dir.path().join("kept")).unwrap();
+    fs::write(&last, "changed").unwrap();
+    assert_eq!(working_file(&s.root, &id).unwrap_err().code, "recorded_changed");
+    fs::remove_file(&last).unwrap();
+    fs::rename(s.dir.path().join("kept"), &last).unwrap();
+    s.working(&id);
     fs::remove_file(s.working(&id)).unwrap();
     assert_eq!(fs::read_to_string(s.working(&id)).unwrap(), "<LandXML>other</LandXML>");
-    assert!(!working(&s.root, &id).unwrap().changed);
+    assert_eq!(working(&s.root, &id).unwrap().changed, Some(false));
 }
 
 #[test]
@@ -296,7 +308,7 @@ fn events_with_unsafe_paths_are_not_used() {
     let s = site();
     let secret = s.file("secret.xml", XML);
     let sha256 = sha256_file(&secret).unwrap();
-    for (folder, file_name, path) in [("..", "a.xml", "wip/a/a.xml"), ("a", "../../secret.xml", "wip/a/a.xml"), ("a", "a.xml", "wip/../../secret.xml"), ("a", "a.xml", "/secret.xml"), ("a", "a.xml", "history/a.xml"), ("a", "NUL", "wip/a/a.xml")] {
+    for (folder, file_name, path) in [("..", "a.xml", "wip/a/a.xml"), ("a", "../../secret.xml", "wip/a/a.xml"), ("a", "a.xml", "wip/../../secret.xml"), ("a", "a.xml", "/secret.xml"), ("a", "a.xml", "history/a.xml"), ("a", "NUL", "wip/a/a.xml"), ("a", "plan.exe", "wip/a/plan.exe"), ("a", "a.xml", "wip/a/plan.exe"), ("a", "a.xml", "wip/a/b.xml"), ("a", "a.pdf", "wip/a/a.pdf")] {
         let id = unique_id();
         let content = Content { revision: "P01.01".into(), suitability: "S0".into(), sha256: sha256.clone(), bytes: 1, path: path.into(), note: String::new(), sources: vec![] };
         let body = Body::Register { name: "X".into(), fields: BTreeMap::new(), folder: folder.into(), file_name: file_name.into(), type_key: "landxml".into(), original_name: String::new(), title: String::new(), description: String::new(), author: String::new(), content };
@@ -311,6 +323,77 @@ fn events_with_unsafe_paths_are_not_used() {
         assert!(v.containers.is_empty());
         assert!(v.issues.iter().any(|i| i.code == "damaged" && i.container.as_deref() == Some(&id)));
     }
+}
+
+fn put_event(root: &Path, id: &str, bytes: &[u8]) {
+    let name = hex::encode(<sha2::Sha256 as sha2::Digest>::digest(bytes));
+    fs::create_dir_all(root.join("history").join(id)).unwrap();
+    fs::write(root.join(format!("history/{id}/{name}.json")), bytes).unwrap();
+}
+
+/// A later event cannot turn a document into a program either, and long texts are refused.
+#[test]
+fn a_container_keeps_its_type() {
+    let s = site();
+    let id = s.add("a.xml", "AL", XML, vec![]);
+    let c = s.get(&id);
+    let event = |body| serde_json::to_vec(&history::Event { format: 1, subject: id.clone(), parents: c.heads.clone(), time: String::new(), author: "Eve".into(), app: String::new(), nonce: String::new(), body }).unwrap();
+    let content = |path: &str, note: String| Content { revision: "P01.02".into(), suitability: "S0".into(), sha256: c.versions[0].sha256.clone(), bytes: 1, path: path.into(), note, sources: vec![] };
+    let name = |file_name: &str| Body::Rename { name: "X".into(), fields: BTreeMap::new(), folder: "x".into(), file_name: file_name.into() };
+    for body in [name("x.exe"), name("x.pdf"), Body::Record { content: content("wip/a/x.exe", String::new()) }, Body::Record { content: content("wip/a/x.pdf", String::new()) }, Body::Record { content: content("wip/a/x.xml", "x".repeat(30_000)) }] {
+        let bytes = event(body);
+        put_event(&s.root, &id, &bytes);
+        let v = load(&s.root).unwrap();
+        assert!(v.issues.iter().any(|i| i.code == "damaged"));
+        assert!(v.containers.iter().all(|c| c.versions.len() == 1 && c.name == "T092-AL-0001"));
+        let name = hex::encode(<sha2::Sha256 as sha2::Digest>::digest(&bytes));
+        fs::remove_file(s.root.join(format!("history/{id}/{name}.json"))).unwrap();
+    }
+    assert!(load(&s.root).unwrap().issues.is_empty());
+}
+
+/// RUSTSEC-2026-0650: a small text that made the JSON reader use up the stack.
+#[test]
+fn nested_json_in_an_event_does_no_harm() {
+    let s = site();
+    let id = s.add("a.xml", "AL", XML, vec![]);
+    let mut nested = "1".to_string();
+    for _ in 0..400 {
+        let text = format!("{}{nested}{}", "[".repeat(120), "]".repeat(120)).replace('\\', "\\u005c").replace('"', "\\u0022");
+        nested = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
+        if nested.len() > 200_000 {
+            break;
+        }
+    }
+    put_event(&s.root, &id, nested.as_bytes());
+    assert_eq!(load(&s.root).unwrap().issues[0].code, "damaged");
+}
+
+/// Files that do not belong into the history are counted, so they cannot push events out of sight.
+#[test]
+fn too_many_files_in_one_history_are_reported() {
+    let s = site();
+    let (a, b) = (s.add("a.xml", "AL", XML, vec![]), s.add("b.csv", "ST", "x", vec![]));
+    let dir = s.root.join(format!("history/{a}"));
+    for n in 0..100_000 {
+        fs::File::create(dir.join(format!("{n}"))).unwrap();
+    }
+    let v = load(&s.root).unwrap();
+    assert_eq!((v.issues[0].code, v.issues[0].container.as_deref()), ("damaged", Some(a.as_str())));
+    assert_eq!(v.containers.iter().map(|c| &c.id).collect::<Vec<_>>(), [&b]);
+}
+
+#[test]
+fn a_project_that_could_not_be_made_leaves_nothing() {
+    let s = site();
+    let root = s.dir.path().join("Second");
+    // The event is refused, because the name of the person is too long for it
+    assert!(make(&root, info(), &"x".repeat(2000)).is_err());
+    assert!(!root.exists());
+    make(&root, info(), "Ann").unwrap();
+    // A folder that was there before is never cleared
+    assert_eq!(make(&root, info(), &"x".repeat(2000)).unwrap_err().code, "folder_exists");
+    assert!(load(&root).unwrap().issues.is_empty());
 }
 
 #[test]
@@ -357,13 +440,139 @@ fn a_builder_document_names_its_sources() {
     let r = Registration { file: demo, fields: [("type".to_string(), "M3".to_string()), ("number".to_string(), "1".to_string())].into(), title: "Model".into(), description: String::new(), author: "Ann".into(), note: String::new(), sources: vec![s.pick(&csv, "P01.01")] };
     let m = register(&s.root, "Ann", &r).unwrap();
     let w = working(&s.root, &m).unwrap();
-    assert!(w.exists && !w.changed && w.lock.is_none());
+    assert!(w.exists && w.changed == Some(false) && w.lock.is_none());
     let (file, key) = working_file(&s.root, &m).unwrap();
     assert_eq!((key.as_str(), file.file_name().unwrap().to_str().unwrap()), ("coypub", "T092-M3-0001.coypub"));
     fs::write(file.with_file_name("T092-M3-0001.coypub.lock"), r#"{"pid":1,"host":"h","user":"bob","time":"2026-01-01T00:00:00+00:00","app_version":"0.1.0"}"#).unwrap();
-    assert_eq!(working(&s.root, &m).unwrap().lock.unwrap().user, "bob");
+    let w = working(&s.root, &m).unwrap();
+    assert_eq!((w.lock.unwrap().user.as_str(), w.changed), ("bob", None));
     let found = check(&s.root, &m, Stage::Shared, "").unwrap();
     assert!(found.iter().any(|f| f.code == "linkedFiles" && f.detail == "1"));
+    assert!(found.iter().any(|f| f.code == "builderOpen" && !f.error));
+    // Builder would save over a file that took the place of the one it has open
+    let other = Recording { file: Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/demo.coypub")), note: "x".into(), sources: vec![] };
+    assert_eq!(record(&s.root, "Ann", &m, &s.get(&m).heads, &other).unwrap_err().code, "open_in_builder");
+    assert_eq!(rename(&s.root, "Ann", &m, &s.get(&m).heads, &number("M3", "2")).unwrap_err().code, "open_in_builder");
+}
+
+fn number(kind: &str, n: &str) -> BTreeMap<String, String> {
+    [("type".to_string(), kind.to_string()), ("number".to_string(), n.to_string())].into()
+}
+
+fn all_files(root: &Path) -> Vec<PathBuf> {
+    let (mut out, mut pending) = (vec![], vec![root.to_path_buf()]);
+    while let Some(dir) = pending.pop() {
+        for e in fs::read_dir(dir).unwrap().flatten() {
+            if e.path().is_dir() { pending.push(e.path()) } else { out.push(e.path()) }
+        }
+    }
+    out
+}
+
+/// What a synchronising program does: files that are only there come over, and one that differs stays as it is
+/// (the program would put the other beside it under a new name).
+fn synchronise(a: &Path, b: &Path) {
+    for (from, to) in [(a, b), (b, a)] {
+        for f in all_files(from) {
+            let target = to.join(f.strip_prefix(from).unwrap());
+            if !target.exists() {
+                fs::create_dir_all(target.parent().unwrap()).unwrap();
+                fs::copy(&f, &target).unwrap();
+            }
+        }
+    }
+}
+
+/// Two copies of one folder that did not see each other for a while.
+#[test]
+fn work_without_a_connection_comes_together_whole() {
+    let s = site();
+    let id = s.add("a.xml", "AL", XML, vec![]);
+    let away = Site { root: s.dir.path().join("away"), dir: tempfile::tempdir().unwrap() };
+    fs::create_dir(&away.root).unwrap();
+    synchronise(&s.root, &away.root);
+
+    s.save(&id, "<LandXML>here</LandXML>");
+    s.go(&id, Stage::Shared).unwrap();
+    away.save(&id, "<LandXML>there</LandXML>");
+    away.go(&id, Stage::Shared).unwrap();
+    // The launcher offers both the same next number
+    let (one, two) = (s.add("n.csv", "ST", "here", vec![]), away.add("n.csv", "ST", "there", vec![]));
+    synchronise(&s.root, &away.root);
+
+    for site in [&s, &away] {
+        assert!(verify(&site.root).unwrap().problems.is_empty(), "no recorded file took the place of another");
+        assert_eq!(site.get(&id).conflict.len(), 2);
+        assert_eq!(load(&site.root).unwrap().issues.iter().filter(|i| i.code == "duplicateName").count(), 2);
+        assert!(check(&site.root, &one, Stage::Shared, "").unwrap().iter().any(|f| f.code == "duplicateName" && f.error));
+    }
+    let c = s.get(&id);
+    let texts: HashSet<_> = c.versions.iter().filter(|v| v.revision == "P01").map(|v| fs::read_to_string(version_file(&s.root, &id, &v.id).unwrap()).unwrap()).collect();
+    assert_eq!(texts, ["<LandXML>here</LandXML>".to_string(), "<LandXML>there</LandXML>".to_string()].into());
+    let chosen = c.conflict[0].id.clone();
+    resolve(&s.root, "Ann", &id, &c.heads, &chosen).unwrap();
+    s.go(&id, Stage::Published).unwrap();
+
+    assert_eq!(rename(&s.root, "Ann", &two, &s.get(&two).heads, &number("ST", "1")).unwrap_err().code, "name_taken");
+    rename(&s.root, "Ann", &two, &s.get(&two).heads, &number("ST", "2")).unwrap();
+    let c = s.get(&two);
+    assert_eq!((c.name.as_str(), c.fields["number"].as_str()), ("T092-ST-0002", "2"));
+    assert_eq!(fs::read_to_string(s.working(&two)).unwrap(), "there");
+    assert_eq!(s.working(&two).file_name().unwrap(), "T092-ST-0002.csv");
+    s.go(&one, Stage::Shared).unwrap();
+    s.go(&two, Stage::Shared).unwrap();
+    assert!(load(&s.root).unwrap().issues.is_empty());
+    assert_eq!(rename(&s.root, "Ann", &two, &s.get(&two).heads, &number("ST", "3")).unwrap_err().code, "already_shared");
+}
+
+#[test]
+fn a_new_name_loses_no_change() {
+    let s = site();
+    let id = s.add("a.xml", "AL", XML, vec![]);
+    let before = s.working(&id);
+    fs::write(&before, "<LandXML>mine</LandXML>").unwrap();
+    let go = |n: &str| rename(&s.root, "Ann", &id, &s.get(&id).heads, &number("AL", n));
+    assert_eq!(go("2").unwrap_err().code, "working_changed");
+    s.save(&id, "<LandXML>mine</LandXML>");
+    go("2").unwrap();
+    assert!(!before.exists(), "nobody goes on with the file under the old name");
+    assert!(all_files(before.parent().unwrap()).iter().any(|f| f.components().any(|c| c.as_os_str() == "earlier")));
+    s.save(&id, "<LandXML>next</LandXML>");
+    let c = s.get(&id);
+    assert_eq!(revisions(&c).len(), 3);
+    assert!(c.versions[2].path.ends_with("/T092-AL-0002.xml"));
+    assert_eq!(c.history[1].kind, "rename");
+    assert!(verify(&s.root).unwrap().problems.is_empty());
+}
+
+/// Sources and forks come from files that others can write. However many there are, the launcher must not crash.
+#[test]
+fn endless_sources_and_forks_do_no_harm() {
+    let sha = |n: usize| format!("{n:064x}");
+    let content = |n: usize, sources| Content { revision: "P01.01".into(), suitability: "S0".into(), sha256: sha(n), bytes: 1, path: "wip/a/a.xml".into(), note: String::new(), sources };
+    let version = |n: usize, stage, sources| Version { id: sha(n), stage, content: content(n, sources), time: String::new(), by: String::new(), person: None, accepted: vec![], set_aside: false };
+    let source = |container: &str, n: usize| SourceRef { container: container.into(), version: sha(n), revision: String::new(), sha256: sha(n) };
+    // Each version of a is made from the one of b before it, and the other way round; the ends meet in a circle
+    let n = 200_000;
+    let mut states = [ContainerState::default(), ContainerState::default()];
+    for i in 0..n {
+        let from = source(["b", "a"][i % 2], if i == 0 { n - 1 } else { i - 1 });
+        states[i % 2].versions.push(version(i, Stage::Published, vec![from]));
+    }
+    let [a, b] = states;
+    let marks = Marks::new(&[("a".to_string(), (Chain::default(), a)), ("b".to_string(), (Chain::default(), b))].into());
+    assert_eq!(marks.stale.len(), n);
+
+    let event = |parents: Vec<String>, body| history::Event { format: 1, subject: "x".into(), parents, time: String::new(), author: String::new(), app: String::new(), nonce: String::new(), body };
+    let describe = |t: &str| Body::Describe { title: t.into(), description: String::new(), author: String::new() };
+    let register = Body::Register { name: "X".into(), fields: BTreeMap::new(), folder: "a".into(), file_name: "a.xml".into(), type_key: "landxml".into(), original_name: String::new(), title: String::new(), description: String::new(), author: String::new(), content: content(0, vec![]) };
+    let mut events = vec![(sha(0), event(vec![], register))];
+    events.extend((1..2000).map(|i| (sha(i), event(vec![sha(i - 1)], Body::Record { content: content(i, vec![]) }))));
+    let few = Chain { heads: vec![sha(1999)], events: events.clone(), ..Chain::default() };
+    assert_eq!(fold(&few).unwrap().versions.len(), 2000);
+    events.extend((2000..4000).map(|i| (sha(i), event(vec![sha(1999)], describe("fork")))));
+    let many = Chain { heads: (2000..4000).map(sha).collect(), events, ..Chain::default() };
+    assert!(fold(&many).is_none());
 }
 
 /// The place of the original files can hold a user name, so it is never recorded.
@@ -373,18 +582,9 @@ fn no_private_facts_are_written() {
     let id = s.add("a.xml", "AL", XML, vec![]);
     s.go(&id, Stage::Shared).unwrap();
     let place = s.dir.path().display().to_string();
-    let mut pending = vec![s.root.join("history")];
-    let mut seen = 0;
-    while let Some(dir) = pending.pop() {
-        for e in fs::read_dir(dir).unwrap().flatten() {
-            if e.path().is_dir() {
-                pending.push(e.path());
-            } else {
-                seen += 1;
-                let text = fs::read_to_string(e.path()).unwrap();
-                assert!(!text.contains(&place), "the history holds a path of this computer");
-            }
-        }
+    let files = all_files(&s.root.join("history"));
+    for f in &files {
+        assert!(!fs::read_to_string(f).unwrap().contains(&place), "the history holds a path of this computer");
     }
-    assert_eq!(seen, 3);
+    assert_eq!(files.len(), 3);
 }

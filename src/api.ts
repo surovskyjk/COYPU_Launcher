@@ -159,7 +159,7 @@ export interface HistoryEvent {
   id: string;
   time: string;
   author: string;
-  kind: 'create' | 'configure' | 'register' | 'record' | 'describe' | 'move' | 'resolve';
+  kind: 'create' | 'configure' | 'register' | 'record' | 'describe' | 'rename' | 'move' | 'resolve';
   revision: string | null;
   to: Stage | null;
   person: string | null;
@@ -198,7 +198,7 @@ export interface ProjectView extends ProjectInfo {
 
 export interface CoypubInfo { name: string; toolVersion: string; savedAt: string; revision: number; crs: string | null; linkedFiles: number }
 export interface FileFacts { name: string; typeKey: string; bytes: number; sha256: string; knownAs: string | null; sources: SourceRef[]; coypub: CoypubInfo | null }
-export interface WorkingFile { path: string; exists: boolean; changed: boolean; lock: { user: string; host: string; time: string } | null; coypub: CoypubInfo | null; sources: SourceRef[] }
+export interface WorkingFile { path: string; exists: boolean; /** Not known while COYPU Builder has it open */ changed: boolean | null; lock: { user: string; host: string; time: string } | null; coypub: CoypubInfo | null; sources: SourceRef[] }
 export interface Registration { file: string; fields: Record<string, string>; title: string; description: string; author: string; note: string; sources: SourcePick[] }
 export interface Recording { file: string | null; note: string; sources: SourcePick[] }
 export interface Finding { code: string; error: boolean; detail: string }
@@ -241,6 +241,7 @@ export const api = {
   containerRecord: (path: string, id: string, heads: string[], recording: Recording) => invoke<ProjectView>('container_record', { path, id, heads, recording }),
   containerDescribe: (path: string, id: string, heads: string[], d: { title: string; description: string; author: string }) =>
     invoke<ProjectView>('container_describe', { path, id, heads, ...d }),
+  containerRename: (path: string, id: string, heads: string[], fields: Record<string, string>) => invoke<ProjectView>('container_rename', { path, id, heads, fields }),
   containerCheck: (path: string, id: string, to: Stage, person: string) => invoke<Finding[]>('container_check', { path, id, to, person }),
   containerMove: (path: string, id: string, heads: string[], request: MoveRequest) => invoke<ProjectView>('container_move', { path, id, heads, request }),
   containerResolve: (path: string, id: string, heads: string[], chosen: string) => invoke<ProjectView>('container_resolve', { path, id, heads, chosen }),

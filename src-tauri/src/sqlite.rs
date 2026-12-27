@@ -15,13 +15,16 @@ const MAGIC: &[u8; 16] = b"SQLite format 3\0";
 const MAX_ROW_BYTES: usize = 64 * 1024;
 const MAX_PAGES: u32 = 50_000;
 const MAX_DEPTH: u32 = 20;
+const MAX_COLUMNS: usize = 500;
+/// Longer texts of a row (embedded files) are not kept: none of the values the launcher needs is that long.
+const MAX_TEXT: usize = 1024;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Value {
     Null,
     Int(i64),
     Text(String),
-    /// A real number, a blob, or a value beyond the part of the row that was read
+    /// A real number, a blob, a long text, or a value beyond the part of the row that was read
     Other,
 }
 
@@ -145,13 +148,13 @@ impl Database {
     }
 
     /// The rows of the table b-tree rooted at `root`, in order, at most `limit`.
-    fn rows(&mut self, root: u32, limit: usize) -> AppResult<Vec<Vec<Value>>> {
+    fn rows(&mut self, root: u32, limit: usize, max_text: usize) -> AppResult<Vec<Vec<Value>>> {
         let mut out = Vec::new();
-        self.walk(root, 0, limit, &mut out)?;
+        self.walk(root, 0, limit, max_text, &mut out)?;
         Ok(out)
     }
 
-    fn walk(&mut self, number: u32, depth: u32, limit: usize, out: &mut Vec<Vec<Value>>) -> AppResult<()> {
+    fn walk(&mut self, number: u32, depth: u32, limit: usize, max_text: usize, out: &mut Vec<Vec<Value>>) -> AppResult<()> {
         if depth > MAX_DEPTH {
             return Err(damaged("tree too deep"));
         }
@@ -168,18 +171,18 @@ impl Database {
             match kind {
                 5 => {
                     let child = be32(&page, cell)?;
-                    self.walk(child, depth + 1, limit, out)?;
+                    self.walk(child, depth + 1, limit, max_text, out)?;
                 }
                 13 => {
                     let payload = self.payload(&page, cell)?;
-                    out.push(record(&payload)?);
+                    out.push(record(&payload, max_text)?);
                 }
                 _ => return Err(damaged("not a table page")),
             }
         }
         if kind == 5 {
             let last = be32(&page, head + 8)?;
-            self.walk(last, depth + 1, limit, out)?;
+            self.walk(last, depth + 1, limit, max_text, out)?;
         }
         Ok(())
     }
@@ -187,14 +190,14 @@ impl Database {
     /// Rows of the table `name` as column → value, at most `limit`; `None` when there is no such table.
     pub fn table(&mut self, name: &str, limit: usize) -> AppResult<Option<Vec<Row>>> {
         // sqlite_schema: type, name, tbl_name, rootpage, sql
-        for entry in self.rows(1, 1000)? {
+        for entry in self.rows(1, 1000, MAX_ROW_BYTES)? {
             let is_table = entry.first().and_then(Value::text) == Some("table") && entry.get(1).and_then(Value::text) == Some(name);
             if !is_table {
                 continue;
             }
             let root = entry.get(3).and_then(Value::int).and_then(|r| u32::try_from(r).ok()).ok_or_else(|| damaged("table root"))?;
             let columns = columns_of(entry.get(4).and_then(Value::text).ok_or_else(|| damaged("table definition"))?);
-            let rows = self.rows(root, limit)?;
+            let rows = self.rows(root, limit, MAX_TEXT)?;
             return Ok(Some(rows.into_iter().map(|r| columns.iter().cloned().zip(r).collect()).collect()));
         }
         Ok(None)
@@ -202,12 +205,15 @@ impl Database {
 }
 
 /// Decode one record. A value that lies beyond the bytes at hand becomes `Other`.
-fn record(b: &[u8]) -> AppResult<Vec<Value>> {
+fn record(b: &[u8], max_text: usize) -> AppResult<Vec<Value>> {
     let (head_len, mut at) = varint(b, 0)?;
     let head_len = usize::try_from(head_len).ok().filter(|n| *n <= b.len()).ok_or_else(|| damaged("row header"))?;
     let mut body = head_len;
     let mut out = Vec::new();
     while at < head_len {
+        if out.len() >= MAX_COLUMNS {
+            return Err(damaged("too many columns"));
+        }
         let (serial, next) = varint(b, at)?;
         at = next;
         let size = match serial {
@@ -229,7 +235,7 @@ fn record(b: &[u8]) -> AppResult<Vec<Value>> {
                 let negative = s[0] & 0x80 != 0;
                 Value::Int(s.iter().fold(if negative { -1 } else { 0 }, |v: i64, x| (v << 8) | i64::from(*x)))
             }
-            (n, Some(s)) if n >= 13 && n % 2 == 1 => Value::Text(String::from_utf8_lossy(s).into_owned()),
+            (n, Some(s)) if n >= 13 && n % 2 == 1 && s.len() <= max_text => Value::Text(String::from_utf8_lossy(s).into_owned()),
             _ => Value::Other,
         });
     }
@@ -333,6 +339,19 @@ mod tests {
         }
         std::fs::write(&path, b"plain text, not a database").unwrap();
         assert!(Database::open(&path).is_err());
+    }
+
+    #[test]
+    fn a_row_cannot_take_much_memory() {
+        // header length, then one serial type per column
+        let mut wide = vec![0x83, 0x72];
+        wide.extend(std::iter::repeat_n(8u8, 496));
+        assert_eq!(record(&wide, 10).unwrap().len(), 496);
+        let mut wider = vec![0x84, 0x59];
+        wider.extend(std::iter::repeat_n(8u8, 599));
+        assert!(record(&wider, 10).is_err());
+        let text = [3, 13 + 2 * 3, 13 + 2 * 4, b'a', b'b', b'c', b'd', b'e', b'f', b'g'];
+        assert_eq!(record(&text, 3).unwrap(), [Value::Text("abc".into()), Value::Other]);
     }
 
     #[test]

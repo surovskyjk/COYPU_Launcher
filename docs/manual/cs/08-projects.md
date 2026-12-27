@@ -77,7 +77,8 @@ Soubor může být ve více stavech najednou: pracujete na `P02.01` a publikovan
   soubor…** místo něj vezmete nový export; dosavadní pracovní soubor zůstane ve složce `earlier`.
 - **Sdílet…** vytvoří sdílenou revizi z nejnovější rozpracované verze.
 - **Publikovat…** vytvoří publikovanou revizi z nejnovější sdílené.
-- **Upravit údaje…** změní titulek, autora a popis. Název se nemění.
+- **Upravit údaje…** změní titulek, autora a popis.
+- **Přejmenovat…** dá souboru jiný název. Lze to, dokud soubor není sdílený; potom se na název mohou odkazovat ostatní.
 
 ### Kontrola a schválení
 
@@ -85,9 +86,9 @@ Soubor může být ve více stavech najednou: pracujete na `P02.01` a publikovan
 
 Před sdílením a publikováním launcher soubor zkontroluje. Chyba vás zastaví, například když zaznamenaný soubor
 neodpovídá svému SHA-256. Upozornění musíte zaškrtnout, pokud ho přijímáte, a uloží se do historie: podklad má novější
-revizi nebo nebyl nikdy sdílen, pracovní soubor má nezaznamenané změny nebo projekt COYPU Builder odkazuje na soubory
-mimo sebe. Takové soubory nejprve v COYPU Builder vložte do projektu (**Embed** nebo **Pack project…**), protože se
-zaznamenává jen samotný `.coypub`.
+revizi nebo nebyl nikdy sdílen, pracovní soubor má nezaznamenané změny nebo je otevřený v COYPU Builder, nebo projekt
+COYPU Builder odkazuje na soubory mimo sebe. Takové soubory nejprve v COYPU Builder vložte do projektu (**Embed** nebo
+**Pack project…**), protože se zaznamenává jen samotný `.coypub`.
 
 **Vhodnost** je krátký kód, který říká, k čemu se revize smí použít. Launcher nabízí obvyklé (`S1` až `S4`, `A1`, `B1`)
 a přijme i jiný, na kterém se projekt dohodl. **Kontrolu provedl(a)** a **Schválil(a)** je jméno osoby, která to
@@ -121,10 +122,13 @@ zůstat viset, a nikdo nepřepíše záznam druhého:
 
 ![Konflikt](../img/cs/22-project-conflict.png)
 
+Přidají-li dva lidé soubory ve chvíli, kdy nejsou propojení, mohou oba soubory dostat stejný název. Launcher to ohlásí
+a žádný z nich nepůjde sdílet, dokud jeden neotevřete a nekliknete na **Přejmenovat…**.
+
 Po vyřešení konfliktu se podívejte na **pracovní soubor**: může v něm být ještě obsah druhé osoby.
 
-Samotný pracovní soubor je obyčejný soubor. Launcher ukáže, když ho má otevřený COYPU Builder; u ostatních nástrojů se
-domluvte, kdo na něm pracuje.
+Samotný pracovní soubor je obyčejný soubor. Launcher ukáže, když ho má otevřený COYPU Builder, a dokud ho Builder
+nezavře, nenahradí ho. U ostatních nástrojů se domluvte, kdo na něm pracuje.
 
 Složku může synchronizovat i cloudový klient. Změny pak přicházejí později a konflikty jsou pravděpodobnější. Hlásí-li
 launcher, že historie není úplná, počkejte na dokončení synchronizace.
@@ -136,10 +140,11 @@ launcher, že historie není úplná, počkejte na dokončení synchronizace.
 | `coypu-project.json`, `README.txt` | co je tato složka |
 | `history\` | historie, jeden malý soubor pro každou změnu. **Nic v ní neměňte ani nemažte.** |
 | `wip\` | pracovní soubory a rozpracované verze |
-| `shared\`, `published\` | revize, `<název>\<revize>\<soubor>`; čitelné i bez launcheru |
+| `shared\`, `published\` | revize, například `KRN-TRK-ALI-0001\P01_5a40e9\`; čitelné i bez launcheru |
 
-Zaznamenané soubory jsou označené jen pro čtení. Každá verze je celá kopie, projekt s velkými soubory proto potřebuje
-místo. Složku zálohujte jako každou jinou práci; launcher zálohu nedělá.
+Šest znaků na konci názvu složky odděluje kopie dvou lidí. Zaznamenané soubory jsou označené jen pro čtení. Každá verze
+je celá kopie, projekt s velkými soubory proto potřebuje místo. Složku zálohujte jako každou jinou práci; launcher zálohu
+nedělá.
 
 ## Co zatím není k dispozici
 

@@ -67,13 +67,12 @@ pub struct Claim {
 }
 
 impl Claim {
-    /// Create `<parent>/<base>`, or `<base>~2`, `~3`… when that exists. Creating a folder either succeeds
-    /// or finds it taken, so two people never get the same one on a shared drive.
+    /// Create `<parent>/<base>_<six random hex digits>`. Two people never get the same folder: not on a shared
+    /// drive, and not in a synchronised folder either, where each writes without seeing the other.
     pub fn new(root: &Path, parent: &str, base: &str) -> AppResult<Self> {
         names::ensure_dir(root, parent)?;
-        for n in 1..1000 {
-            let name = if n == 1 { base.to_string() } else { format!("{base}~{n}") };
-            let rel = format!("{parent}/{name}");
+        for _ in 0..100 {
+            let rel = format!("{parent}/{base}_{}", &super::history::unique_id()[..6]);
             let path = names::inside(root, &rel)?;
             match fs::create_dir(&path) {
                 Ok(()) => return Ok(Self { path, rel, keep: false }),
@@ -124,11 +123,11 @@ mod tests {
     fn claims_are_unique_and_clean_up() {
         let t = tempfile::tempdir().unwrap();
         let first = Claim::new(t.path(), "shared/A", "P01").unwrap();
-        assert_eq!(first.folder(), "P01");
+        assert!(first.folder().starts_with("P01_") && first.folder().len() == 10);
         let kept = first.path.clone();
         first.keep();
         let second = Claim::new(t.path(), "shared/A", "P01").unwrap();
-        assert_eq!(second.rel, "shared/A/P01~2");
+        assert_ne!(second.path, kept);
         let dropped = second.path.clone();
         drop(second);
         assert!(kept.is_dir() && !dropped.exists());

@@ -30,16 +30,18 @@ My project/
   history/
     project/<sha256>.json        events of the project: name, code, naming pattern
     <container id>/<sha256>.json events of one container
-  wip/<container>/
+  wip/<container>_3f9a2c/
     <container>.<ext>            the working file
-    earlier/<n>/<container>.<ext>   a working file that was replaced
-    versions/P01.01/<container>.<ext>   a recorded version
-  shared/<container>/P01/<container>.<ext>
-  published/<container>/C01/<container>.<ext>
+    earlier/2026-12-26_81be02/<container>.<ext>   a working file that was replaced
+    versions/P01.01_c07d15/<container>.<ext>      a recorded version
+  shared/<container>/P01_5a40e9/<container>.<ext>
+  published/<container>/C01_e2b711/<container>.<ext>
   transmittals/                  later slice
 ```
 
 - A person without the Launcher can open `shared` or `published` and find the files by name and revision.
+- The six random characters keep two people apart who work in copies of the folder that are not connected at the
+  moment. Without them both would write `P02/<container>.<ext>`, and a synchronising program would rename one of the two.
 - Every file under `versions`, `shared` and `published` is a copy that the Launcher made. It is marked read-only and is
   never written again.
 - There is no database and no index file. Everything shown is computed from the events, so nothing can disagree with
@@ -65,7 +67,7 @@ whole container by hand is a later slice.
 
 | Field | Belongs to | Notes |
 |---|---|---|
-| Name | container | built from the naming pattern; does not change |
+| Name | container | built from the naming pattern; can change until the container is shared |
 | Title, description, author | container | can be edited; every edit is an event. The author is the person responsible for the content |
 | Type | container | from the file, as on the **Files** screen |
 | Original file name | container | the name only, never the path, because a path often holds a user name |
@@ -97,6 +99,7 @@ One move is one step in the Launcher: the automatic check, then a named person.
    | The container is in conflict, or another one has the same name | error |
    | The recorded file is missing, or its SHA-256 is another one | error |
    | The working file has changes that are not recorded, so they would not go along | warning |
+   | Builder has the working file open, so its newest work may not be saved yet | warning |
    | A source has a newer revision (out of date), or was never shared | warning |
    | A Builder project links files that lie outside it | warning |
    | The same content already has this state | warning |
@@ -128,7 +131,7 @@ An event is one JSON file:
 }
 ```
 
-Kinds: `create` and `configure` for the project; `register`, `record`, `describe`, `move` and `resolve` for a container.
+Kinds: `create` and `configure` for the project; `register`, `record`, `describe`, `rename`, `move` and `resolve` for a container.
 
 - **The name of the file is the SHA-256 of its bytes**, and each event names the events before it. A changed event no
   longer fits its name, and a removed one is missed by the next. The Launcher then shows the project with a problem and
@@ -146,8 +149,8 @@ Kinds: `create` and `configure` for the project; `register`, `record`, `describe
 There is no server, and locks are not reliable on every network drive and do not exist in a synchronised folder. So the
 design does not depend on a lock.
 
-1. **Nothing is overwritten.** Each event is a new file, and each recorded file gets a folder that is created only if it
-   does not exist. Two people can never write over each other.
+1. **Nothing is overwritten.** Each event is a new file, and each recorded file gets a folder of its own with a random
+   ending. Two people can never write over each other, on a shared drive or in a synchronised folder.
 2. **Every change says what it was based on.** The Launcher sends the last events it showed. If another one has arrived
    since, the change is refused with "somebody changed this container" and the screen is loaded again. It looks twice:
    before the copy and just before the event.
@@ -155,7 +158,10 @@ design does not depend on a lock.
    computers that were not connected. The container then has two ends. It is **in conflict**, and both ends are shown with
    the person, the time and the revision. No change is taken but the solution: a person chooses the end that counts. The
    files and events of the other stay, marked as set aside.
-4. **The working file** is an ordinary file and can be edited by two people outside the Launcher. Builder locks its project
+4. **Two containers with one name.** Two people who add files without seeing each other are offered the same next
+   number. Both containers are kept and marked, and neither can move on until one is renamed. For this case only, a shared
+   container can be renamed too.
+5. **The working file** is an ordinary file and can be edited by two people outside the Launcher. Builder locks its project
    (`<file>.lock`), and the Launcher shows who holds it. For the other tools a later slice adds a reservation, an
    event "I am working on it", which warns and does not block.
 
@@ -191,12 +197,19 @@ From [project-file.md](https://github.com/surovskyjk/COYPU_Builder/blob/master/d
 [attach.md](https://github.com/surovskyjk/COYPU_Builder/blob/master/docs/protocol/attach.md):
 
 - **Start with a project.** `--project <file>`, as the Launcher does today from the **Files** screen. From a project it passes
-  the **working file**. A shared or published file is not opened in Builder: Builder would put its lock beside it, and
-  saving into a recorded revision must not be possible.
+  the **working file**. A shared or published file is not opened in Builder yet: Builder has no way to start read-only, and
+  saving into a recorded revision must not be possible. It opens a file read-only when somebody else holds the lock.
 - **Version and state.** A `.coypub` is a SQLite database. The Launcher reads the row of `project` (name, version of Builder,
   time of saving, revision, coordinate system) and the table `source_file`, read-only, with a small reader of its own
   (`sqlite.rs`). It never writes to the file. The lock beside the file says who has it open.
-- **Unsaved changes** are not in the file. When the lock is there, the Launcher says so before it records.
+- **Unsaved changes** are not in the file. When the lock is there, the Launcher says so before it records, and sharing
+  asks for a tick. The lock can also be left over from a crash, so it does not stop the person.
+- **The working file is never replaced while the lock is there.** Builder does not look whether the file changed and would
+  save over the new one. Recording another file and renaming are refused until Builder has closed the project.
+- **While the lock is there the Launcher does not read the whole file** to compare its SHA-256, because on Windows Builder
+  cannot save while another program reads the file.
+- **The SHA-256 changes with every save**, even without an edit. So the Launcher compares it with recorded versions only and
+  takes the number `revision` of the file as information, never as a revision of the container.
 - **Linked files.** A `.coypub` can link files relative to its own folder (`references.md`). A copy in another folder loses
   them. The Launcher warns and points to **Embed** and **Pack project…** in Builder. It does not follow the links.
 - **Recent projects** (later slice). Builder keeps them in its own `settings.cfg`, which is not a contract. The better way
@@ -210,15 +223,20 @@ From [project-file.md](https://github.com/surovskyjk/COYPU_Builder/blob/master/d
 
 ## Designer
 
-The repository [COYPU_Designer](https://github.com/surovskyjk/COYPU_Designer) exists and holds no program yet. So:
+The repository [COYPU_Designer](https://github.com/surovskyjk/COYPU_Designer) exists. Its main branch holds no program yet; the
+first one, for the command line, is in a draft pull request there. So:
 
 - The catalogue names the repository and keeps the tool as **planned**: a link to the source, no installation, no check for
   releases.
-- Designer takes LandXML and `.coypub`. Its own exchange files are not defined. The Launcher will **read** them only: show a
-  preview, register them, compare their sources. It will never write one.
-- Proposal to Designer: JSON named `*.designer.json`, with `format`, `version`, `application` and `sources` (name and SHA-256
-  of each file it was computed from). Then the Launcher finds the sources by itself. Until that is agreed, such a file is
-  registered as JSON, and reports as PDF.
+- Designer's draft defines two JSON documents, version 1: `coypu-designer-input` and `coypu-designer-result`. They are recognised by
+  the fields `format` and `version`, not by the file name. The Launcher will **read** them only: show a preview, register them,
+  show the program and its version. It will never write one.
+- A result names its input by `input_fingerprint`, a SHA-256 of a canonical text and not of the file. The Launcher must not
+  compare it with the SHA-256 of a version.
+- Both documents may carry `sources`: the name (without a folder) and the SHA-256 of each file they were made from, the same
+  proposal as above. The Launcher finds those sources by itself, as it does for a `.coypub`. Where the list is missing, the
+  person ticks them under **Made from**.
+- Today such a file is registered as JSON. The two types come when Designer's draft is merged.
 
 ## Transmittals (later slice)
 
@@ -245,6 +263,11 @@ A transmittal is a record of what was handed over, to whom and why.
   written into the project, and everyone who can read the folder can read it. The name of the Windows user, the computer and
   the path of the original file are not written. `PRIVACY.md` says this. A history that is only added to cannot forget a name,
   so the manual suggests initials or a role where that matters.
+- **Limits against hostile files.** Sources, forks of a history and the tables of a `.coypub` are read with limits and in loops,
+  so a file made to exhaust the memory gives a message and not a crash. An event that names a type the Launcher does not know,
+  a file ending that does not fit the type, or a very long text is not used, whoever wrote it.
+- **A project has room for 5000 files, and a file for 20 000 events.** The Launcher refuses a new one shortly before, so that a
+  project it filled can always be opened.
 - **No new dependency.** The random ids come from the standard library, SHA-256 is already used, and the reader for
   `.coypub` is about 250 lines. A SQLite library would bring a large C code base for one row and one table.
 
@@ -269,5 +292,21 @@ steps, recent projects and the state of a running Builder, Designer's exchange f
 | Check and approval | One step with a typed name | Useful for one person and for a team; two steps come later |
 | The same person writes and approves | Allowed with a warning that stays in the history | A one-person office must be able to work |
 | Conflict | Shown, solved by a person, nothing discarded | A program cannot know whose work counts |
-| Rename a container | Not possible | The name is what others refer to |
+| Rename a container | Until it is shared, or when two have the same name | After that the name is what others refer to |
+| Use an existing open-source CDE? | No, see below | None under the MIT licence works without a server |
 | Delete a container | Not possible | The history is only added to |
+
+### Existing open-source software
+
+Looked at on 26 December 2026, for something under the MIT licence that could be built in or used beside the Launcher:
+
+| Software | Licence | Why it is not used |
+|---|---|---|
+| [Dangl.OpenCDE](https://github.com/Dangl-IT/Dangl.OpenCDE) | MIT | A sample server for buildingSMART's Documents API in C#, with accounts and cloud storage |
+| [Massing](https://github.com/ibuilder/massing) | MIT | A whole construction platform with a Python server; far more than project files, and not made to be built in |
+| [IIB.ICDD](https://github.com/philhag/IIB.ICDD) | MIT | A C# library for ISO 21597 containers, not a CDE; would need the .NET runtime |
+| [SiteKeep](https://github.com/sitekeephq/sitekeep), [EchoCDE](https://github.com/sncnick/EchoCDE), [Dataregium](https://github.com/marwiss/Dataregium) | AGPL-3.0 | Servers with accounts, and the licence does not fit the Launcher's MIT |
+
+A server, accounts and a second runtime are what the Launcher promises not to need. What is worth taking over are open formats:
+the list of a transmittal can later also be written as an ISO 21597 container, and a connection to a CDE that an organisation
+already has could use buildingSMART's Documents API. That connection would send data out, so it needs a decision first.

@@ -23,9 +23,8 @@ pub const MARKER: &str = "coypu-project.json";
 const MARKER_FORMAT: &str = "coypu-project";
 const MARKER_VERSION: u32 = 1;
 const MAX_CONTAINERS: usize = 5000;
-
-/// File types that can become a container: documents and data, never programs or archives.
-const TYPES: &[&str] = &["landxml", "coypu", "coypuf", "coypub", "ifc", "csv", "tdu-project", "json", "pdf", "image", "html", "dxf", "gpkg", "xlsx", "docx"];
+/// Room for people who add files at the same moment, so that a full project can still be read.
+const MARGIN: usize = 100;
 
 #[derive(Debug, Serialize, Deserialize)]
 struct Marker {
@@ -159,6 +158,58 @@ struct Loaded {
     project: Chain,
     containers: BTreeMap<String, (Chain, ContainerState)>,
     issues: Vec<Issue>,
+    marks: Marks,
+}
+
+/// What is out of date, worked out once for all versions.
+#[derive(Default)]
+struct Marks {
+    /// The container of each version
+    place: HashMap<String, String>,
+    /// Versions whose container has a newer one with another content, and its revision
+    newer: HashMap<String, String>,
+    /// Versions made from something out of date, directly or further back
+    stale: HashSet<String>,
+}
+
+impl Marks {
+    /// Goes along the sources in a loop and looks at each version once. The sources come from files that others
+    /// can write, so a long chain or a circle of them must end well.
+    fn new(containers: &BTreeMap<String, (Chain, ContainerState)>) -> Self {
+        let mut marks = Self::default();
+        for (cid, (_, state)) in containers {
+            // The last version that counts at least as much as work in progress, shared, published
+            let mut last: [Option<&Version>; 3] = [None; 3];
+            for v in state.versions.iter().rev() {
+                marks.place.insert(v.id.clone(), cid.clone());
+                // What counts less than the version that was used (a draft after a shared revision) does not matter
+                if let Some(n) = last[v.stage as usize].filter(|n| n.content.sha256 != v.content.sha256) {
+                    marks.newer.insert(v.id.clone(), n.content.revision.clone());
+                }
+                if !v.set_aside {
+                    for l in &mut last[..=v.stage as usize] {
+                        l.get_or_insert(v);
+                    }
+                }
+            }
+        }
+        let mut made_from: HashMap<&str, Vec<&str>> = HashMap::new();
+        let mut reached: Vec<&str> = Vec::new();
+        for v in containers.values().flat_map(|(_, s)| &s.versions) {
+            for s in v.content.sources.iter().filter(|s| marks.place.get(&s.version) == Some(&s.container)) {
+                made_from.entry(&s.version).or_default().push(&v.id);
+                if marks.newer.contains_key(&s.version) {
+                    reached.push(&v.id);
+                }
+            }
+        }
+        while let Some(id) = reached.pop() {
+            if marks.stale.insert(id.to_string()) {
+                reached.extend(made_from.get(id).into_iter().flatten());
+            }
+        }
+        marks
+    }
 }
 
 fn event_view(id: &str, e: &history::Event) -> EventView {
@@ -181,6 +232,10 @@ fn event_view(id: &str, e: &history::Event) -> EventView {
         Body::Describe { title, .. } => {
             v.kind = "describe";
             v.note.clone_from(title);
+        }
+        Body::Rename { name, .. } => {
+            v.kind = "rename";
+            v.note.clone_from(name);
         }
         Body::Move { to, person, accepted, content: c, .. } => {
             v.kind = "move";
@@ -244,11 +299,21 @@ fn read(root: &Path) -> AppResult<Loaded> {
         if containers.len() >= MAX_CONTAINERS {
             return Err(AppError::new("too_large", root.display().to_string()));
         }
-        let chain = read_chain(root, &name)?;
+        let chain = match read_chain(root, &name) {
+            Ok(chain) => chain,
+            // One history that cannot be read must not hide the others
+            Err(e) if e.code == "too_large" => {
+                issues.push(Issue { code: "damaged", container: Some(name), detail: e.detail });
+                continue;
+            }
+            Err(e) => return Err(e),
+        };
         chain_issues(&chain, Some(&name), &mut issues);
         // A folder without any event is an attempt that did not finish
         if let Some(state) = fold(&chain) {
             containers.insert(name, (chain, state));
+        } else if !chain.events.is_empty() {
+            issues.push(Issue { code: "damaged", container: Some(name), detail: String::new() });
         }
     }
     let mut names: HashMap<String, Vec<&String>> = HashMap::new();
@@ -260,7 +325,8 @@ fn read(root: &Path) -> AppResult<Loaded> {
             issues.push(Issue { code: "duplicateName", container: Some((*cid).clone()), detail: containers[*cid].1.name.clone() });
         }
     }
-    Ok(Loaded { id, info, project, containers, issues })
+    let marks = Marks::new(&containers);
+    Ok(Loaded { id, info, project, containers, issues, marks })
 }
 
 impl Loaded {
@@ -268,28 +334,36 @@ impl Loaded {
         self.containers.get(id).ok_or_else(|| AppError::new("unknown_container", ""))
     }
 
+    /// Another container has the same name
+    fn name_doubled(&self, id: &str) -> bool {
+        self.issues.iter().any(|i| i.code == "duplicateName" && i.container.as_deref() == Some(id))
+    }
+
+    /// The name that the project's pattern makes of these values, and the values it used
+    fn name_for(&self, values: &BTreeMap<String, String>) -> AppResult<(String, BTreeMap<String, String>)> {
+        let pattern = Pattern::parse(&self.info.pattern)?;
+        let mut fields = BTreeMap::new();
+        for f in pattern.fields() {
+            let v = if f.name == "project" { self.info.code.clone() } else { values.get(&f.name).map(|v| v.trim().to_string()).unwrap_or_default() };
+            fields.insert(f.name, v);
+        }
+        Ok((pattern.render(&fields)?, fields))
+    }
+
     fn name_taken(&self, name: &str) -> bool {
         self.containers.values().any(|(_, s)| s.name.eq_ignore_ascii_case(name))
     }
 
-    fn source_status(&self, s: &SourceRef, seen: &mut HashSet<String>) -> (Freshness, Option<String>) {
-        let Some((_, state)) = self.containers.get(&s.container) else { return (Freshness::Missing, None) };
-        let Some(at) = state.versions.iter().position(|v| v.id == s.version) else { return (Freshness::Missing, None) };
-        let used = &state.versions[at];
-        // What counts less than the version that was used (a draft after a shared revision) does not matter
-        let newer = state.versions[at + 1..].iter().rev().find(|v| !v.set_aside && v.stage >= used.stage);
-        if let Some(n) = newer.filter(|n| n.content.sha256 != used.content.sha256) {
-            return (Freshness::Newer, Some(n.content.revision.clone()));
+    fn source_status(&self, s: &SourceRef) -> (Freshness, Option<String>) {
+        if self.marks.place.get(&s.version) != Some(&s.container) {
+            (Freshness::Missing, None)
+        } else if let Some(n) = self.marks.newer.get(&s.version) {
+            (Freshness::Newer, Some(n.clone()))
+        } else if self.marks.stale.contains(&s.version) {
+            (Freshness::Upstream, None)
+        } else {
+            (Freshness::Current, None)
         }
-        if self.stale(used, seen) {
-            return (Freshness::Upstream, None);
-        }
-        (Freshness::Current, None)
-    }
-
-    fn stale(&self, v: &Version, seen: &mut HashSet<String>) -> bool {
-        // Every version is looked at once, so files made from each other in a circle end here
-        seen.insert(v.id.clone()) && v.content.sources.iter().any(|s| matches!(self.source_status(s, seen).0, Freshness::Newer | Freshness::Upstream))
     }
 
     fn sources(&self, v: &Version) -> Vec<SourceView> {
@@ -297,7 +371,7 @@ impl Loaded {
             .sources
             .iter()
             .map(|s| {
-                let (status, newer) = self.source_status(s, &mut HashSet::new());
+                let (status, newer) = self.source_status(s);
                 let name = self.containers.get(&s.container).map(|(_, c)| c.name.clone()).unwrap_or_default();
                 SourceView { container: s.container.clone(), version: s.version.clone(), name, revision: s.revision.clone(), status, newer }
             })
@@ -421,16 +495,27 @@ pub fn create(parent: &Path, info: &ProjectInfo, author: &str) -> AppResult<Path
     }
     let root = parent.join(names::folder_name(&info.name)?);
     fs::create_dir_all(parent)?;
-    fs::create_dir(&root).map_err(|e| if e.kind() == std::io::ErrorKind::AlreadyExists { AppError::new("folder_exists", root.display().to_string()) } else { e.into() })?;
+    make(&root, info, &author)?;
+    Ok(root)
+}
+
+fn make(root: &Path, info: ProjectInfo, author: &str) -> AppResult<()> {
+    fs::create_dir(root).map_err(|e| if e.kind() == std::io::ErrorKind::AlreadyExists { AppError::new("folder_exists", root.display().to_string()) } else { e.into() })?;
+    fill(root, info, author).inspect_err(|_| {
+        // Only what was made a moment ago; without this a second attempt would find the name taken
+        let _ = fs::remove_dir_all(root);
+    })
+}
+
+fn fill(root: &Path, info: ProjectInfo, author: &str) -> AppResult<()> {
     for dir in ["history/project", "wip", "shared", "published"] {
-        names::ensure_dir(&root, dir)?;
+        names::ensure_dir(root, dir)?;
     }
     fs::write(root.join("README.txt"), README)?;
-    write_event(&root, PROJECT, vec![], &author, Body::Create { info })?;
+    write_event(root, PROJECT, vec![], author, Body::Create { info })?;
     // Last, so that a folder with a marker is always a whole project
     let marker = Marker { format: MARKER_FORMAT.into(), version: MARKER_VERSION, id: unique_id(), created: iso_time(std::time::SystemTime::now()) };
-    crate::settings::write_json_atomic(&root.join(MARKER), &marker)?;
-    Ok(root)
+    crate::settings::write_json_atomic(&root.join(MARKER), &marker)
 }
 
 /// Change the project's name, code, description or pattern. Also settles two changes made at the same time.
@@ -487,7 +572,7 @@ fn known_type(file: &Path) -> AppResult<String> {
         return Err(AppError::new("not_a_file", file.display().to_string()));
     }
     let key = type_key(file);
-    if TYPES.contains(&key.as_str()) { Ok(key) } else { Err(AppError::new("type_not_known", file.file_name().unwrap_or_default().to_string_lossy())) }
+    if names::known_type(&file.to_string_lossy(), Some(&key)) { Ok(key) } else { Err(AppError::new("type_not_known", file.file_name().unwrap_or_default().to_string_lossy())) }
 }
 
 /// The ending a copy gets: the file's own, in small letters.
@@ -503,14 +588,11 @@ pub fn register(root: &Path, author: &str, r: &Registration) -> AppResult<String
     let author = author_ok(author)?;
     let p = read(root)?;
     p.project.writable()?;
-    let key = known_type(&r.file)?;
-    let mut fields: BTreeMap<String, String> = BTreeMap::new();
-    let pattern = Pattern::parse(&p.info.pattern)?;
-    for f in pattern.fields() {
-        let v = if f.name == "project" { p.info.code.clone() } else { r.fields.get(&f.name).map(|v| v.trim().to_string()).unwrap_or_default() };
-        fields.insert(f.name, v);
+    if p.containers.len() + MARGIN > MAX_CONTAINERS {
+        return Err(AppError::new("project_full", ""));
     }
-    let name = pattern.render(&fields)?;
+    let key = known_type(&r.file)?;
+    let (name, fields) = p.name_for(&r.fields)?;
     if p.name_taken(&name) {
         return Err(AppError::new("name_taken", name));
     }
@@ -524,15 +606,16 @@ pub fn register(root: &Path, author: &str, r: &Registration) -> AppResult<String
     let id = unique_id();
     let file_name = format!("{name}.{}", ending(&r.file, &key));
     let claim = Claim::new(root, "wip", &name)?;
-    let dir = format!("{}/versions/P01.01", claim.rel);
-    let recorded = names::ensure_dir(root, &dir)?.join(&file_name);
+    let version = Claim::new(root, &format!("{}/versions", claim.rel), "P01.01")?;
+    let recorded = version.path.join(&file_name);
     let (sha256, bytes) = copy_new(&r.file, &recorded)?;
     copy_new(&recorded, &claim.path.join(&file_name))?;
-    protect(&recorded);
-    let content = Content { revision: "P01.01".into(), suitability: "S0".into(), sha256, bytes, path: format!("{dir}/{file_name}"), note, sources };
+    let content = Content { revision: "P01.01".into(), suitability: "S0".into(), sha256, bytes, path: format!("{}/{file_name}", version.rel), note, sources };
     let folder = claim.folder().to_string();
     write_event(root, &id, vec![], &author, Body::Register { name, fields, folder, file_name, type_key: key, original_name, title, description, author: responsible, content })?;
+    version.keep();
     claim.keep();
+    protect(&recorded);
     Ok(id)
 }
 
@@ -576,13 +659,7 @@ pub fn record(root: &Path, author: &str, id: &str, heads: &[String], r: &Recordi
             if known_type(f)? != state.type_key {
                 return Err(AppError::new("other_type", state.type_key.clone()));
             }
-            // Changes in the working file that nobody recorded would be lost from sight
-            if working.is_file() {
-                let now = sha256_file(&working)?;
-                if !state.versions.iter().any(|v| v.content.sha256 == now) {
-                    return Err(AppError::new("working_changed", state.name.clone()));
-                }
-            }
+            replaceable(state, &working)?;
             f.clone()
         }
         None => working.clone(),
@@ -596,27 +673,82 @@ pub fn record(root: &Path, author: &str, id: &str, heads: &[String], r: &Recordi
             return Err(AppError::new("nothing_changed", state.name.clone()));
         }
     }
-    protect(&target);
     let content = Content { revision, suitability: "S0".into(), sha256, bytes, path: format!("{}/{}", claim.rel, state.file_name), note, sources };
     still(root, id, heads)?;
     write_event(root, id, heads.to_vec(), &author, Body::Record { content })?;
     claim.keep();
+    protect(&target);
     if r.file.is_some() {
         replace_working(root, state, &target).map_err(|e| AppError::new("working_not_replaced", e.detail))?;
     }
     Ok(())
 }
 
-/// Put a copy of `from` in the place of the working file. The earlier one is kept beside it.
-fn replace_working(root: &Path, state: &ContainerState, from: &Path) -> AppResult<()> {
+/// The file of a recorded version, if it still is what was recorded.
+fn recorded(root: &Path, v: &Version) -> AppResult<PathBuf> {
+    let file = inside(root, &v.content.path)?;
+    if file.is_file() && sha256_file(&file)? == v.content.sha256 { Ok(file) } else { Err(AppError::new("recorded_changed", v.content.path.clone())) }
+}
+
+/// Whether the working file can give up its place: nobody has it open in Builder, which would save over the new
+/// one without a warning, and it holds no change that nobody recorded, which would be lost from sight.
+fn replaceable(state: &ContainerState, working: &Path) -> AppResult<()> {
+    if !working.is_file() {
+        return Ok(());
+    }
+    if builder_lock(working).is_some() {
+        return Err(AppError::new("open_in_builder", state.name.clone()));
+    }
+    let now = sha256_file(working)?;
+    if state.versions.iter().any(|v| v.content.sha256 == now) { Ok(()) } else { Err(AppError::new("working_changed", state.name.clone())) }
+}
+
+/// Move the working file out of the way, into a folder with today's date.
+fn put_aside(root: &Path, state: &ContainerState) -> AppResult<()> {
     let working = inside(root, &state.working_path())?;
-    if working.exists() {
-        let earlier = Claim::new(root, &format!("wip/{}/earlier", state.folder), "1")?;
+    if working.is_file() {
+        let today = &iso_time(std::time::SystemTime::now())[..10];
+        let earlier = Claim::new(root, &format!("wip/{}/earlier", state.folder), today)?;
         fs::rename(&working, earlier.path.join(&state.file_name))?;
         earlier.keep();
     }
-    copy_new(from, &working)?;
     Ok(())
+}
+
+/// Put a copy of `from` in the place of the working file. The earlier one is kept beside it.
+fn replace_working(root: &Path, state: &ContainerState, from: &Path) -> AppResult<()> {
+    put_aside(root, state)?;
+    copy_new(from, &inside(root, &state.working_path())?)?;
+    Ok(())
+}
+
+/// Give a container another name. Only while nobody relies on it: before it is shared, or when another container
+/// has the same name, which happens when two people add files without seeing each other.
+pub fn rename(root: &Path, author: &str, id: &str, heads: &[String], values: &BTreeMap<String, String>) -> AppResult<()> {
+    let author = author_ok(author)?;
+    let p = read(root)?;
+    let (_, state) = editable(&p, id, heads)?;
+    if state.versions.iter().any(|v| v.stage != Stage::Wip) && !p.name_doubled(id) {
+        return Err(AppError::new("already_shared", state.name.clone()));
+    }
+    let (name, fields) = p.name_for(values)?;
+    if p.name_taken(&name) {
+        return Err(AppError::new("name_taken", name));
+    }
+    let working = inside(root, &state.working_path())?;
+    replaceable(state, &working)?;
+    let last = state.latest(Stage::Wip).ok_or_else(|| AppError::new("not_a_file", state.name.clone()))?;
+    let from = if working.is_file() { working } else { recorded(root, last)? };
+    let ending = state.file_name.strip_prefix(&state.name).filter(|e| e.starts_with('.')).unwrap_or_default();
+    let file_name = format!("{name}{ending}");
+    let claim = Claim::new(root, "wip", &name)?;
+    copy_new(&from, &claim.path.join(&file_name))?;
+    still(root, id, heads)?;
+    let folder = claim.folder().to_string();
+    write_event(root, id, heads.to_vec(), &author, Body::Rename { name, fields, folder, file_name })?;
+    claim.keep();
+    // From now on the file under the new name counts, so the other must not be taken for it
+    put_aside(root, state).map_err(|e| AppError::new("working_not_replaced", e.detail))
 }
 
 pub fn describe(root: &Path, author: &str, id: &str, heads: &[String], title: &str, description: &str, responsible: &str) -> AppResult<()> {
@@ -645,7 +777,7 @@ fn findings(root: &Path, p: &Loaded, id: &str, to: Stage, person: &str) -> AppRe
     if chain.heads.len() > 1 {
         add("conflict", true, String::new());
     }
-    if p.issues.iter().any(|i| i.code == "duplicateName" && i.container.as_deref() == Some(id)) {
+    if p.name_doubled(id) {
         add("duplicateName", true, state.name.clone());
     }
     let from = match to {
@@ -671,7 +803,10 @@ fn findings(root: &Path, p: &Loaded, id: &str, to: Stage, person: &str) -> AppRe
     }
     if to == Stage::Shared {
         let working = inside(root, &state.working_path())?;
-        if working.is_file() && sha256_file(&working)? != from.content.sha256 {
+        if builder_lock(&working).is_some() {
+            // Whether it differs says little then: the newest work is not in the file yet
+            add("builderOpen", false, String::new());
+        } else if working.is_file() && sha256_file(&working)? != from.content.sha256 {
             add("workingChanged", false, String::new());
         }
     }
@@ -736,19 +871,19 @@ pub fn advance(root: &Path, author: &str, id: &str, heads: &[String], m: &MoveRe
     let source_stage = if m.to == Stage::Shared { Stage::Wip } else { Stage::Shared };
     let from = state.latest(source_stage).ok_or_else(|| AppError::new("check_failed", "nothingToMove"))?;
     let revision = state.next_revision(m.to);
-    let claim = Claim::new(root, &format!("{}/{}", m.to.folder(), state.folder), &revision)?;
+    let claim = Claim::new(root, &format!("{}/{}", m.to.folder(), state.name), &revision)?;
     let target = claim.path.join(&state.file_name);
     let (sha256, bytes) = copy_new(&inside(root, &from.content.path)?, &target)?;
     // The check hashed the source; the copy, read back from the disk, must be the same
     if sha256 != from.content.sha256 || sha256_file(&target)? != sha256 {
         return Err(AppError::new("check_failed", "fileChanged"));
     }
-    protect(&target);
     let content = Content { revision, suitability, sha256, bytes, path: format!("{}/{}", claim.rel, state.file_name), note, sources: from.content.sources.clone() };
     let accepted = found.iter().map(|f| f.code.to_string()).collect();
     still(root, id, heads)?;
     write_event(root, id, heads.to_vec(), &author, Body::Move { to: m.to, from: from.id.clone(), person, accepted, content })?;
     claim.keep();
+    protect(&target);
     Ok(())
 }
 
@@ -870,8 +1005,8 @@ pub fn inspect(root: &Path, file: &Path, own: Option<&str>) -> AppResult<FileFac
 pub struct WorkingView {
     pub path: String,
     pub exists: bool,
-    /// The file differs from the newest recorded version in work
-    pub changed: bool,
+    /// The file differs from the newest recorded version in work. Not known while Builder has it open.
+    pub changed: Option<bool>,
     pub lock: Option<BuilderLock>,
     pub coypub: Option<CoypubInfo>,
     pub sources: Vec<SourceRef>,
@@ -885,11 +1020,14 @@ pub fn working(root: &Path, id: &str) -> AppResult<WorkingView> {
     let exists = path.is_file();
     let is_coypub = exists && state.type_key == "coypub";
     let coypub = if is_coypub { coypub_info(&path).ok() } else { None };
+    let lock = if is_coypub { builder_lock(&path) } else { None };
+    // Reading a large file takes a while, and on Windows Builder cannot save while somebody reads it
+    let changed = if !exists || lock.is_some() { None } else { Some(state.latest(Stage::Wip).map(|v| &v.content.sha256) != Some(&sha256_file(&path)?)) };
     Ok(WorkingView {
         path: path.display().to_string(),
         exists,
-        changed: exists && state.latest(Stage::Wip).map(|v| v.content.sha256.clone()) != Some(sha256_file(&path)?),
-        lock: if is_coypub { builder_lock(&path) } else { None },
+        changed,
+        lock,
         sources: known_sources(&p, coypub.as_ref(), Some(id)),
         coypub,
     })
@@ -902,7 +1040,7 @@ pub fn working_file(root: &Path, id: &str) -> AppResult<(PathBuf, String)> {
     let path = inside(root, &state.working_path())?;
     if !path.is_file() {
         let last = state.latest(Stage::Wip).ok_or_else(|| AppError::new("not_a_file", state.name.clone()))?;
-        copy_new(&inside(root, &last.content.path)?, &path)?;
+        copy_new(&recorded(root, last)?, &path)?;
     }
     Ok((path, state.type_key.clone()))
 }
