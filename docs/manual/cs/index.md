@@ -51,7 +51,7 @@ Ukazují cesty ke složkám testovacího počítače; ve Windows vypadají vaše
 4. [Návody a Akademie](04-guides-and-academy.md) — návody krok za krokem, články, slovník, příručky a zdroje
 5. [Data a složky](05-data-and-folders.md) — pracovní složka a její podsložky, nainstalované nástroje, data
    nástrojů, mezipaměť stahování
-6. [Nastavení a soukromí](06-settings-and-privacy.md) — jazyk, aktualizace, animace, odstranění dat
+6. [Nastavení a soukromí](06-settings-and-privacy.md) — jazyk, aktualizace, motiv, animace, odstranění dat
    launcheru, ochrana soukromí a soulad s předpisy
 7. [Řešení potíží](07-troubleshooting.md) — hlášení a co s nimi, jak nahlásit problém
 8. [Projekty](08-projects.md) — projekt jako složka: stavy, revize, kontrola a schválení, historie, spolupráce,

@@ -74,5 +74,5 @@ konfigurace a data COYPU Karto uvnitř jeho instalace.
 
 **Odinstalace COYPU smaže jeho složky `config` a `vehicles`**, protože leží v instalaci. Totéž platí pro to, co má
 v instalaci COYPU Karto. Chcete-li tyto soubory zachovat, nejprve si je zkopírujte: místo otevře **Instalační
-složka** na kartě nástroje. Data nástrojů, která leží jinde, launcher nikdy nemaže. Chcete-li nástroj úplně
+složka** u nástroje na obrazovce **Nástroje**. Data nástrojů, která leží jinde, launcher nikdy nemaže. Chcete-li nástroj úplně
 vynulovat, ukončete ho a jeho datovou složku smažte sami.

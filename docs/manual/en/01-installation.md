@@ -43,7 +43,7 @@ At the first start the launcher shows a welcome dialog. Nothing is sent anywhere
 ![The welcome dialog at the first start](../img/en/00-first-start.png)
 
 1. **Choose your language** — Czech, English or German. The launcher suggests the language of Windows.
-   You can switch at any time with the **CS / EN / DE** switch at the bottom of the sidebar.
+   You can switch at any time with the **CS / EN / DE** switch at the bottom right.
 2. **Your data stays with you** — a short privacy summary. **Privacy notice** opens the full text.
 3. **Check for new releases automatically when the launcher starts** — off by default. Leave it off and
    the launcher contacts GitHub only when you click **Check for updates**; turn it on to check at every

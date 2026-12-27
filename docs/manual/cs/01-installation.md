@@ -44,7 +44,7 @@ Při prvním spuštění launcher zobrazí uvítací okno. Dokud jej nepotvrdít
 ![Uvítací okno při prvním spuštění](../img/cs/00-first-start.png)
 
 1. **Zvolte jazyk** — čeština, angličtina nebo němčina. Launcher navrhne jazyk Windows. Jazyk kdykoli
-   přepnete přepínačem **CS / EN / DE** dole v postranním panelu.
+   přepnete přepínačem **CS / EN / DE** vpravo dole.
 2. **Vaše data zůstávají u vás** — krátké shrnutí ochrany soukromí. **Informace o ochraně soukromí** otevře
    celý text.
 3. **Při spuštění launcheru automaticky kontrolovat nová vydání** — ve výchozím stavu vypnuto. Necháte-li

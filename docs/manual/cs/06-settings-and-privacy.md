@@ -8,7 +8,7 @@
 
 Každá změna se uloží okamžitě.
 
-**Jazyk** — Čeština, English nebo Deutsch. Totéž jako přepínač **CS / EN / DE** v postranním panelu. Příručky
+**Jazyk** — Čeština, English nebo Deutsch. Totéž jako přepínač **CS / EN / DE** ve stavovém řádku. Příručky
 nástrojů existují česky a anglicky; při němčině launcher otevírá anglické příručky.
 
 **Aktualizace**
@@ -17,11 +17,16 @@ nástrojů existují česky a anglicky; při němčině launcher otevírá angli
   při každém spuštění zeptá GitHubu na nejnovější vydání. Je-li vypnuto, ptá se jen po kliknutí na
   **Zkontrolovat aktualizace**.
 - **Ponechat předchozí verzi každého nástroje pro návrat** — ve výchozím stavu zapnuto. Po aktualizaci zůstane
-  verze, ze které jste aktualizovali, nainstalovaná a na kartě nástroje se k ní můžete vrátit (**Používat tuto
+  verze, ze které jste aktualizovali, nainstalovaná a na obrazovce **Nástroje** se k ní můžete vrátit (**Používat tuto
   verzi**).
 
-**Animace** — **Podle nastavení systému** (výchozí), **Omezené** nebo **Vypnuté**. Týká se mapy sítě, vlaků
-a přechodů mezi obrazovkami.
+**Motiv** — **Systémový (auto)**, **Vždy světlý** nebo **Vždy tmavý**, stejně jako v COYPU. Výchozí volba se řídí
+režimem aplikací ve Windows (**Nastavení → Přizpůsobení → Barvy**).
+
+![Úvodní obrazovka v tmavém motivu](../img/cs/01-home-dark.png)
+
+**Animace** — **Podle nastavení systému** (výchozí), **Omezené** nebo **Vypnuté**. Týká se vlaků
+a vykreslování mapy sítě.
 
 **Zdrojový kód COYPU Builder** — složka git repozitáře COYPU Builder, ze které ho launcher spouští (viz
 [Úvod a nástroje](02-home-and-tools.md#coypu-builder-ze-zdrojového-kódu)). **Změnit…** ji vybere, **Zapomenout
@@ -58,7 +63,8 @@ Obrazovka **O aplikaci** obsahuje úplné informace o ochraně soukromí. Struč
 - Kontrola aktualizací je vypnutá, dokud ji nezapnete.
 - Nastavení, seznam nainstalovaných nástrojů a mezipaměti se ukládají jen v tomto počítači, ve vašem
   uživatelském profilu. **Odstranit data launcheru** je smaže.
-- Rozhraní launcheru nic nenačítá z internetu: písma, obrázky i texty jsou součástí aplikace. Vynucuje to
+- Rozhraní launcheru nic nenačítá z internetu: obrázky i texty jsou součástí aplikace a písma jsou ta,
+  která mají Windows. Vynucuje to
   přísná Content Security Policy.
 - Odkazy se otevírají ve vašem webovém prohlížeči, a to jen na adresy ze seznamu povolených stránek launcheru.
 - Okno launcheru vykresluje součást Windows Microsoft Edge WebView2. Ta může sama posílat Microsoftu diagnostická
@@ -97,7 +103,7 @@ musí zkontrolovat kvalifikovaná osoba.
 ## Ovládání klávesnicí
 
 - **Tab** a **Shift+Tab** přecházejí mezi ovládacími prvky; prvek se zaměřením je orámován.
-- První **Tab** na obrazovce nabídne **Přeskočit na obsah**, které přeskočí postranní panel.
+- První **Tab** na obrazovce nabídne **Přeskočit na obsah**, které přeskočí záložky.
 - **Enter** nebo **mezerník** aktivuje tlačítka a zaškrtávací políčka; **Enter** otevírá odkazy a z řádku
-  tabule odjezdů obrazovku **Nástroje**.
+  tabulky na úvodní obrazovce obrazovku **Nástroje**.
 - **Esc** zavře dialog.
