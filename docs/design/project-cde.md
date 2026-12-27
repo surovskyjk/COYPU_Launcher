@@ -181,7 +181,7 @@ The clocks of two computers differ, so the order comes from the parents and neve
 | COYPU Feeder | OpenStreetMap | LandXML, `.coypuf`, stations CSV | – |
 | COYPU | LandXML, stations CSV | `.coypu` | – |
 | COYPU Builder | LandXML, `.coypu` | `.coypub`, IFC, drawings | the SHA-256 of each file that was imported as a source |
-| COYPU Designer | LandXML, `.coypub` | results (see below) | to be agreed |
+| COYPU Designer | LandXML, `.coypub` | results (see below) | the SHA-256 of each source file |
 | COYPU Karto | `.coypu` | PDF, PNG, HTML | – |
 
 Each version names its sources by container, revision and SHA-256. When a file is registered or recorded, the person ticks
@@ -231,12 +231,12 @@ From [project-file.md](https://github.com/surovskyjk/COYPU_Builder/blob/master/d
 
 ## Designer
 
-The repository [COYPU_Designer](https://github.com/surovskyjk/COYPU_Designer) exists. Its main branch holds no program yet; the
-first one, for the command line, is in a draft pull request there. So:
+The repository [COYPU_Designer](https://github.com/surovskyjk/COYPU_Designer) holds the calculation core and a
+[page with its formats](https://github.com/surovskyjk/COYPU_Designer/blob/main/docs/data-contracts/exchange.md). It has no release yet. So:
 
 - The catalogue names the repository and keeps the tool as **planned**: a link to the source, no installation, no check for
   releases.
-- Designer's draft defines two JSON documents, version 1: `coypu-designer-input` and `coypu-designer-result`. They are recognised by
+- Designer defines two JSON documents, version 1: `coypu-designer-input` and `coypu-designer-result`. They are recognised by
   the fields `format` and `version`, not by the file name. The Launcher will **read** them only: show a preview, register them,
   show the program and its version. It will never write one.
 - A result names its input by `input_fingerprint`, a SHA-256 of a canonical text and not of the file. The Launcher must not
@@ -244,7 +244,10 @@ first one, for the command line, is in a draft pull request there. So:
 - Both documents may carry `sources`: the name (without a folder) and the SHA-256 of each file they were made from. The Launcher
   finds those files in the project by itself, as it does for a `.coypub`. Where the list is missing, the person ticks them
   under **Made from**.
-- Today such a file is registered as JSON. The two types come when Designer's draft is merged.
+- Members that the Launcher does not know are ignored, because version 1 can still gain some before Designer's first release.
+- Today such a file is registered as JSON. The two types come with the preview, in a later slice.
+- Designer is preparing a file of its own, `.coypud`, which a result can name by its SHA-256 (`calculation.file_sha256`). When that
+  is part of Designer's main branch, the Launcher takes up the type and finds the calculation of a result as one more source.
 
 ## Transmittals
 

@@ -468,7 +468,9 @@ fn a_designer_document_finds_its_sources() {
     let a = shared(&s, "a.xml", "AL", XML);
     let sha = s.get(&a).versions[0].sha256.clone();
     let doc = |format: &str, version: u32| {
-        let text = serde_json::json!({ "format": format, "version": version, "application": { "name": "x" }, "sources": [{ "name": "a.xml", "sha256": sha }, { "name": "b.xml", "sha256": "0".repeat(64) }], "elements": [] });
+        let text = serde_json::json!({ "format": format, "version": version, "application": { "name": "x" }, "sources": [{ "name": "a.xml", "sha256": sha }, { "name": "b.xml", "sha256": "0".repeat(64) }], "elements": [],
+            // Members that came later, such as this one, must not matter
+            "calculation": { "id": "5b1f0c1e-0000-4000-8000-000000000000", "name": "x", "file_name": "x.coypud", "file_sha256": "1".repeat(64) } });
         inspect(&s.root, &s.file("r.json", &text.to_string()), None).unwrap().sources
     };
     for format in ["coypu-designer-input", "coypu-designer-result"] {
