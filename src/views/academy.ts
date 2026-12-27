@@ -29,35 +29,31 @@ export function academyView(params: string[]): View {
 function articlesTab(): HTMLElement {
   const d = t();
   return h('div', null,
-    h('div', { class: 'article-grid' }, ...articles.map((a, i) => h('a', { class: 'article-card', href: `#/academy/article/${a.id}`, style: `--accent:${a.accent}` },
-      h('span', { class: 'article-no' }, String(i + 1).padStart(2, '0')),
-      h('h3', null, loc(a.title)),
-      h('p', null, loc(a.summary)),
-      h('small', null, icon('clock', 13), ' ', fmt(d.academy.readTime, { n: a.minutes }))))),
+    ...articles.map((a) => h('a', { class: 'entry article', href: `#/academy/article/${a.id}` },
+      h('div', null, h('h3', null, loc(a.title)), h('p', null, loc(a.summary))),
+      h('small', null, fmt(d.academy.readTime, { n: a.minutes })))),
     h('p', { class: 'disclaimer' }, icon('info', 15), h('span', null, d.academy.disclaimer)));
 }
 
 function sourceButton(s: Source): HTMLElement {
   const host = s.url.replace(/^https:\/\//, '').split('/')[0];
   return h('button', { type: 'button', class: 'source', onclick: () => openUrl(s.url, (m) => toast(m, 'error')) },
-    icon('external', 15), h('span', null, h('strong', null, loc(s.label)), h('small', null, host)));
+    icon('external', 15), h('span', null, loc(s.label)), h('small', null, host));
 }
 
 function articleView(a: Article): View {
   const d = t();
-  const i = articles.indexOf(a);
-  const next = articles[i + 1];
+  const next = articles[articles.indexOf(a) + 1];
   return {
-    el: h('div', { class: 'view article', style: `--accent:${a.accent}` },
+    el: h('div', { class: 'view article' },
       h('a', { class: 'back', href: '#/academy/articles' }, '← ', d.academy.title),
       h('article', null,
         h('header', null,
-          h('span', { class: 'eyebrow' }, `${d.academy.articles} · ${String(i + 1).padStart(2, '0')}`),
           h('h1', null, loc(a.title)),
           h('p', { class: 'lead' }, loc(a.summary)),
-          h('small', { class: 'muted' }, icon('clock', 13), ' ', fmt(d.academy.readTime, { n: a.minutes }))),
+          h('small', { class: 'muted' }, fmt(d.academy.readTime, { n: a.minutes }))),
         md(loc(a.body)),
-        a.sources.length ? h('section', { class: 'article-sources' }, h('h2', null, d.academy.sources), h('div', { class: 'source-list' }, ...a.sources.map(sourceButton))) : null,
+        a.sources.length ? h('section', { class: 'article-sources' }, h('h2', null, d.academy.sources), ...a.sources.map(sourceButton)) : null,
         h('p', { class: 'disclaimer' }, icon('info', 15), h('span', null, d.academy.disclaimer)),
         next ? h('a', { class: 'next-article', href: `#/academy/article/${next.id}` }, h('small', null, d.common.next), h('strong', null, loc(next.title)), icon('arrow', 18)) : null)),
   };
@@ -92,25 +88,25 @@ function manualsTab(): HTMLElement {
   const d = t();
   const tools = store.info.catalog.tools.filter((x) => x.manual);
   return h('div', null,
-    h('p', { class: 'muted' }, d.academy.manualsLead, ' ', d.common.manualLangNote),
-    h('div', { class: 'manual-grid' }, ...tools.map((tl) => {
+    h('p', { class: 'pad muted' }, d.academy.manualsLead),
+    ...tools.map((tl) => {
       const notPublic = store.releases[tl.id]?.status?.state === 'notPublic';
       const roles = d.tool as Record<string, { role: string }>;
-      return h('article', { class: 'manual-card', style: `--accent:${tl.accent}` },
-        h('div', { class: 'tool-top' }, h('span', { class: 'cat big' }, tl.trainCategory), h('div', { class: 'tool-title' }, h('h3', null, tl.name), h('span', { class: 'role' }, roles[tl.id].role))),
-        notPublic ? h('span', { class: 'pill small warn' }, icon('lock', 12), d.academy.privateRepo) : null,
+      return h('article', { class: 'manual' },
+        icon(tl.id, 20),
+        h('div', null, h('h3', null, tl.name), h('small', null, notPublic ? `${roles[tl.id].role}. ${d.academy.privateRepo}.` : roles[tl.id].role)),
         h('div', { class: 'actions' },
           ...(['en', 'cs'] as const).map((l) => {
             const url = manualUrl(tl.id, l);
-            return url ? h('button', { class: `btn small${(lang() === 'cs') === (l === 'cs') ? ' primary' : ' ghost'}`, type: 'button', onclick: () => openUrl(url, (m) => toast(m, 'error')) },
+            return url ? h('button', { class: 'btn small', type: 'button', onclick: () => openUrl(url, (m) => toast(m, 'error')) },
               icon('book', 14), l === 'cs' ? d.common.czech : d.common.english) : null;
           })));
-    })));
+    }));
 }
 
 function sourcesTab(): HTMLElement {
   const d = t();
   return h('div', null,
-    h('p', { class: 'muted' }, d.academy.sourcesLead),
-    ...sourceGroups.map((g) => h('section', { class: 'source-group' }, h('h2', { class: 'section-title' }, loc(g.title)), h('div', { class: 'source-list' }, ...g.items.map(sourceButton)))));
+    h('p', { class: 'pad muted' }, d.academy.sourcesLead),
+    ...sourceGroups.map((g) => h('section', null, h('h2', { class: 'section-title' }, loc(g.title)), ...g.items.map(sourceButton))));
 }

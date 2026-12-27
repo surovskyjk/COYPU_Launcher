@@ -28,7 +28,7 @@ function listView(): View {
   const renderYou = () => {
     clear(you);
     you.append(
-      h('h2', null, icon('user', 18), d.you.title),
+      h('h2', null, d.you.title),
       h('p', { class: 'muted' }, d.you.help),
       h('div', { class: 'path-row' },
         h('strong', null, store.info.settings.authorName || d.you.notSet),
@@ -49,7 +49,7 @@ function listView(): View {
     try {
       const list = await api.projects();
       clear(body);
-      if (!list.length) body.append(h('div', { class: 'empty big' }, icon('projects', 40), h('p', null, d.empty)));
+      if (!list.length) body.append(h('div', { class: 'empty big' }, h('p', null, d.empty)));
       body.append(...list.map(card));
     } catch (e) {
       err(e);
@@ -88,10 +88,10 @@ function listView(): View {
   return {
     el: h('div', { class: 'view projects' },
       h('header', { class: 'view-head' },
-        h('div', null, h('span', { class: 'eyebrow' }, d.standard), h('h1', null, d.title), h('p', { class: 'lead' }, d.lead)),
-        h('div', { class: 'head-actions row' },
-          h('button', { class: 'btn', type: 'button', onclick: openFolder }, icon('folder', 16), d.open),
-          h('button', { class: 'btn primary', type: 'button', onclick: create }, icon('plus', 16), d.create))),
+        h('div', null, h('h1', null, d.title), h('p', { class: 'lead' }, `${d.lead} ${d.standard}`)),
+        h('div', { class: 'head-actions' },
+          h('button', { class: 'btn', type: 'button', onclick: create }, icon('plus', 16), d.create),
+          h('button', { class: 'btn', type: 'button', onclick: openFolder }, icon('folder', 16), d.open))),
       body, you),
   };
 }
@@ -125,7 +125,7 @@ function projectView(path: string, selectedId: string | null): View {
         p?.description ? h('p', { class: 'lead' }, p.description) : null,
         h('code', { class: 'path' }, path)),
       h('div', { class: 'head-actions' },
-        h('button', { class: 'btn primary', type: 'button', disabled: !p, onclick: () => act(add) }, icon('plus', 16), d.add),
+        h('button', { class: 'btn', type: 'button', disabled: !p, onclick: () => act(add) }, icon('plus', 16), d.add),
         h('div', { class: 'head-links' },
           h('button', { class: 'link', type: 'button', disabled: !p, onclick: () => act(() => editProject(project!)) }, icon('edit', 15), d.details),
           h('button', { class: 'link', type: 'button', disabled: !p, onclick: verify }, icon('shield', 15), d.verify),
@@ -159,7 +159,7 @@ function projectView(path: string, selectedId: string | null): View {
       list.append(h('button', { type: 'button', role: 'option', class: `file-row container-row${active ? ' active' : ''}`, 'aria-selected': active ? 'true' : 'false', 'data-type': c.typeKey, onclick: () => select(c.id) },
         h('span', { class: 'fname' },
           h('strong', { class: 'mono' }, c.name),
-          h('small', null, `${c.title} · ${typeLabel(c.typeKey)}`),
+          h('small', null, `${c.title}, ${typeLabel(c.typeKey)}`),
           h('span', { class: 'revs' },
             ...STAGES.map((s) => { const v = latest(c, s); return v ? h('span', { class: `rev rev-${s}`, title: d.state[s] }, v.revision) : null; }),
             flag(c)))));
@@ -171,7 +171,7 @@ function projectView(path: string, selectedId: string | null): View {
     return h('div', { class: `stage stage-${s}${v ? '' : ' none'}` },
       h('span', { class: 'stage-name' }, d.state[s]),
       h('strong', { class: 'mono' }, v?.revision ?? '–'),
-      h('small', null, v ? `${v.suitability} · ${fmtDate(v.time)}` : d.noRevision),
+      h('small', null, v ? `${v.suitability}, ${fmtDate(v.time)}` : d.noRevision),
       h('small', { class: 'muted' }, d.stateHelp[s]));
   };
 
@@ -215,7 +215,7 @@ function projectView(path: string, selectedId: string | null): View {
     clear(panel);
     const c = container();
     if (!c || !project) {
-      panel.append(h('div', { class: 'empty big' }, icon('projects', 40), h('p', null, project?.containers.length === 0 ? d.none : d.nothing)));
+      panel.append(h('div', { class: 'empty big' }, h('p', null, project?.containers.length === 0 ? d.none : d.nothing)));
       return;
     }
     const p = project;
@@ -224,7 +224,7 @@ function projectView(path: string, selectedId: string | null): View {
     const used = usedIn(p, c.id);
     const actions: (HTMLElement | null)[] = [
       BUILDER_TYPES.includes(c.typeKey)
-        ? h('button', { class: 'btn', style: '--accent:#ff8a3d', type: 'button', disabled: !builderReady(), title: builderReady() ? null : t().errors.no_checkout, onclick: () => openInBuilder(c) }, icon('cube', 16), fmt(t().tools.openWith, { name: 'COYPU Builder' }))
+        ? h('button', { class: 'btn', type: 'button', disabled: !builderReady(), title: builderReady() ? null : t().errors.no_checkout, onclick: () => openInBuilder(c) }, icon('cube', 16), fmt(t().tools.openWith, { name: 'COYPU Builder' }))
         : null,
       h('button', { class: 'btn', type: 'button', disabled: stuck, onclick: () => act(() => recordVersion(p, c, working?.id === c.id ? working.file : null)) }, icon('plus', 16), d.actions.record),
       h('button', { class: 'btn', type: 'button', disabled: stuck, onclick: () => act(() => moveOn(p, c, 'shared')) }, icon('upload', 16), d.actions.share),
@@ -261,7 +261,7 @@ function projectView(path: string, selectedId: string | null): View {
         h('details', { class: 'history', open: keepOpen }, h('summary', null, `${d.history} (${c.history.length})`),
           h('ol', { class: 'events' }, ...c.history.map((e) => h('li', null,
             h('span', { class: 'event-text' }, eventText(e)),
-            h('small', { class: 'muted' }, `${e.author} · ${fmtDate(e.time, true)}`, ' · ', h('span', { class: 'mono', title: e.id }, e.id.slice(0, 8))),
+            h('small', { class: 'muted' }, `${e.author}, ${fmtDate(e.time, true)}`, ', ', h('span', { class: 'mono', title: e.id }, e.id.slice(0, 8))),
             !['describe', 'rename'].includes(e.kind) && e.note ? h('span', null, e.note) : null,
             e.accepted.length ? h('small', { class: 'meta warn' }, fmt(d.event.accepted, { w: e.accepted.map((a) => findingText(a, '…')).join(' ') })) : null))))));
   };
@@ -270,7 +270,7 @@ function projectView(path: string, selectedId: string | null): View {
     h('h3', null, icon('warn', 18), d.conflictBox.title),
     h('p', null, d.conflictBox.help),
     h('ul', { class: 'plain' }, ...c.conflict.map((e) => h('li', { class: 'end' },
-      h('div', null, h('strong', null, eventText(e)), h('br'), h('small', { class: 'muted' }, `${e.author} · ${fmtDate(e.time, true)}`), e.note && !['describe', 'rename'].includes(e.kind) ? h('div', null, e.note) : null),
+      h('div', null, h('strong', null, eventText(e)), h('br'), h('small', { class: 'muted' }, `${e.author}, ${fmtDate(e.time, true)}`), e.note && !['describe', 'rename'].includes(e.kind) ? h('div', null, e.note) : null),
       h('button', { class: 'btn small', type: 'button', disabled: c.locked, onclick: () => act(async () => {
         if (!store.info.settings.authorName && !(await askName())) return null;
         const p = await api.containerResolve(path, c.id, c.heads, e.id);

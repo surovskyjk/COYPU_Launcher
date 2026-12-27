@@ -4,7 +4,6 @@ import { epsg4326, epsg5514, landXml } from './sources';
 export const coordinatesAndLandXml: Article = {
   id: 'coordinates-and-landxml',
   minutes: 4,
-  accent: '#ff8a3d',
   title: {
     cs: 'Souřadnice, staničení a LandXML',
     en: 'Coordinates, chainage and LandXML',

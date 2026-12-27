@@ -10,7 +10,7 @@ import type { View } from './view';
 
 const OPENABLE = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'svg', 'csv', 'txt', 'md', 'html', 'htm', 'json', 'geojson', 'xml', 'landxml', 'xlsx', 'docx', 'dxf'];
 const BUILDER_TYPES = ['landxml', 'coypu', 'coypub'];
-const SHORT: Record<string, string> = { landxml: 'XML', coypu: 'COYPU', coypuf: 'FEEDER', coypub: 'BUILD', 'tdu-project': 'TDU', image: 'IMG', other: 'FILE' };
+const SHORT: Record<string, string> = { landxml: 'LandXML', coypu: 'COYPU', coypuf: 'Feeder', coypub: 'Builder', 'tdu-project': 'TDU', image: 'Image', other: 'File' };
 
 let lastPath: string | null = null;
 let filter = 'all';
@@ -27,7 +27,7 @@ export function filesView(params: string[]): View {
   const list = h('div', { class: 'file-list', role: 'listbox', 'aria-label': d.files.workspace });
   const chips = h('div', { class: 'chips', role: 'group' });
   const panel = h('section', { class: 'preview-panel', 'aria-live': 'polite' });
-  const drop = h('div', { class: 'dropzone' }, icon('upload', 22), h('span', null, d.files.drop));
+  const drop = h('div', { class: 'dropzone' }, icon('upload', 16), h('span', null, d.files.drop));
 
   const renderList = () => {
     clear(list);
@@ -48,11 +48,10 @@ export function filesView(params: string[]): View {
         role: 'option',
         class: `file-row${f.path === lastPath ? ' active' : ''}`,
         'aria-selected': f.path === lastPath ? 'true' : 'false',
-        'data-type': f.typeKey,
         onclick: () => show(f.path),
       },
-        h('span', { class: 'ftype' }, SHORT[f.typeKey] ?? f.typeKey.slice(0, 5).toUpperCase()),
-        h('span', { class: 'fname' }, h('strong', null, f.name), h('small', null, `${f.folder} · ${fmtBytes(f.bytes)} · ${fmtDate(f.modified)}`))));
+        h('span', { class: 'ftype' }, SHORT[f.typeKey] ?? f.typeKey.toUpperCase()),
+        h('span', { class: 'fname' }, h('strong', null, f.name), h('small', null, `${f.folder}, ${fmtBytes(f.bytes)}, ${fmtDate(f.modified)}`))));
     }
   };
 
@@ -67,7 +66,7 @@ export function filesView(params: string[]): View {
       return;
     }
     if (!current) {
-      panel.append(h('div', { class: 'empty big' }, icon('files', 40), h('p', null, d.files.nothing)));
+      panel.append(h('div', { class: 'empty big' }, h('p', null, d.files.nothing)));
       return;
     }
     const p = current;
@@ -75,7 +74,7 @@ export function filesView(params: string[]): View {
     const ext = p.info.name.split('.').pop()?.toLowerCase() ?? '';
     const actions: HTMLElement[] = [];
     if (key === 'coypu') {
-      actions.push(h('button', { class: 'btn primary', type: 'button', style: '--accent:#3cc8e6', onclick: () => sendToKarto(p.info.path) }, icon('map', 16), d.files.sendToKarto));
+      actions.push(h('button', { class: 'btn primary', type: 'button', onclick: () => sendToKarto(p.info.path) }, icon('map', 16), d.files.sendToKarto));
     }
     const builder = tool('builder');
     if (builder && BUILDER_TYPES.includes(key)) {
@@ -170,12 +169,12 @@ export function filesView(params: string[]): View {
   const el = h('div', { class: 'view files' },
     h('header', { class: 'view-head' },
       h('div', null, h('h1', null, d.files.title), h('p', { class: 'lead' }, d.files.lead)),
-      h('div', { class: 'head-actions' }, h('button', { class: 'btn primary', type: 'button', onclick: pick }, icon('files', 16), d.files.open))),
+      h('div', { class: 'head-actions' }, h('button', { class: 'btn', type: 'button', onclick: pick }, icon('files'), d.files.open))),
     h('div', { class: 'files-grid' },
       h('section', { class: 'files-side' },
-        drop,
         h('div', { class: 'side-head' }, h('h2', { class: 'section-title' }, d.files.workspace),
-          h('button', { class: 'btn small ghost', type: 'button', onclick: rescan }, icon('refresh', 14), d.files.rescan)),
+          h('button', { class: 'icon-btn', type: 'button', title: d.files.rescan, 'aria-label': d.files.rescan, onclick: rescan }, icon('refresh', 16))),
+        drop,
         chips,
         list),
       panel),

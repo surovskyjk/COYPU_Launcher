@@ -4,7 +4,6 @@ import { cuzkGeoportal, landXml } from './sources';
 export const verticalAlignment: Article = {
   id: 'vertical-alignment',
   minutes: 4,
-  accent: '#3fd28b',
   title: {
     cs: 'Výškové řešení a terén',
     en: 'Vertical alignment and terrain',

@@ -90,7 +90,7 @@ function sourcePicker(p: ProjectView, own: string | null, chosen: SourcePick[], 
     list.length ? h('div', { class: 'source-picks' }, ...list.map(({ container: c, version: v, older }) =>
       h('label', { class: 'check small' },
         h('input', { type: 'checkbox', checked: picked.has(v.id), onchange: (e: Event) => { if ((e.target as HTMLInputElement).checked) picked.add(v.id); else picked.delete(v.id); } }),
-        h('span', { class: 'pick' }, h('code', null, `${c.name} ${v.revision}`), h('small', null, `${d.state[v.state]}${older ? ` · ${d.register.older}` : ''} · ${c.title}`))))) : null);
+        h('span', { class: 'pick' }, h('code', null, `${c.name} ${v.revision}`), h('small', null, `${d.state[v.state]}${older ? `, ${d.register.older}` : ''}, ${c.title}`))))) : null);
   return { el, value: (): SourcePick[] => list.filter((x) => picked.has(x.version.id)).map((x) => ({ container: x.container.id, version: x.version.id })) };
 }
 

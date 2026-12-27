@@ -25,6 +25,8 @@ pub struct Settings {
     pub keep_previous_version: bool,
     /// `auto` follows the operating system, `reduced` or `off` override it
     pub motion: String,
+    /// `auto` follows the operating system, `light` or `dark` override it
+    pub theme: String,
     /// The name written into the history of projects. Empty until the user gives one.
     pub author_name: String,
     /// The first-start notice version the user acknowledged (0 = never)
@@ -44,6 +46,7 @@ impl Default for Settings {
             auto_check_updates: false,
             keep_previous_version: true,
             motion: "auto".into(),
+            theme: "auto".into(),
             author_name: String::new(),
             consent_version: 0,
             guide_progress: BTreeMap::new(),
@@ -59,6 +62,9 @@ impl Settings {
         }
         if !matches!(self.motion.as_str(), "auto" | "reduced" | "off") {
             self.motion = "auto".into();
+        }
+        if !matches!(self.theme.as_str(), "auto" | "light" | "dark") {
+            self.theme = "auto".into();
         }
         self.author_name = self.author_name.chars().filter(|c| !c.is_control()).take(100).collect::<String>().trim().to_string();
         for p in [&mut self.workspace_dir, &mut self.tools_dir] {
@@ -249,6 +255,7 @@ mod tests {
         let s = Settings {
             language: "xx".into(),
             motion: "fast".into(),
+            theme: "blue".into(),
             author_name: " A.\nN. ".into(),
             workspace_dir: Some(PathBuf::from("relative/folder")),
             ..Settings::default()
@@ -256,6 +263,7 @@ mod tests {
         .sanitize();
         assert_eq!(s.language, "");
         assert_eq!(s.motion, "auto");
+        assert_eq!(s.theme, "auto");
         assert_eq!(s.author_name, "A.N.");
         assert!(s.workspace_dir.is_none());
     }

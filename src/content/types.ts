@@ -12,8 +12,6 @@ export interface Source {
 export interface Article {
   id: string;
   minutes: number;
-  /** CSS colour used for the card accent */
-  accent: string;
   title: L10n;
   summary: L10n;
   /** Markdown */
