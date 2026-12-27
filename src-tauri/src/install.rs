@@ -617,10 +617,11 @@ mod tests {
         assert!(!root.exists());
     }
 
-    /// Any program that waits: the command processor does until its input ends.
+    /// Any program that waits: the command processor does until its input ends. It takes `/c` in its own path
+    /// for a switch, so the path must have no `/`.
     #[cfg(windows)]
     fn command_processor() -> PathBuf {
-        PathBuf::from(std::env::var_os("SystemRoot").unwrap()).join("System32/cmd.exe")
+        PathBuf::from(std::env::var_os("SystemRoot").unwrap()).join("System32").join("cmd.exe")
     }
 
     #[cfg(windows)]
