@@ -201,8 +201,8 @@ From [project-file.md](https://github.com/surovskyjk/COYPU_Builder/blob/master/d
 [attach.md](https://github.com/surovskyjk/COYPU_Builder/blob/master/docs/protocol/attach.md):
 
 - **Start with a project.** `--project <file>`, as the Launcher does today from the **Files** screen. From a project it passes
-  the **working file**. A shared or published file is not opened in Builder yet: Builder has no way to start read-only, and
-  saving into a recorded revision must not be possible. It opens a file read-only when somebody else holds the lock.
+  the **working file**. A shared or published file is not opened in Builder yet, because saving into a recorded revision must not
+  be possible. The plan is [below](#planned-with-builder).
 - **Version and state.** A `.coypub` is a SQLite database. The Launcher reads the row of `project` (name, version of Builder,
   time of saving, revision, coordinate system) and the table `source_file`, read-only, with a small reader of its own
   (`sqlite.rs`). It never writes to the file. The lock beside the file says who has it open.
@@ -220,14 +220,32 @@ From [project-file.md](https://github.com/surovskyjk/COYPU_Builder/blob/master/d
   takes the number `revision` of the file as information, never as a revision of the container.
 - **Linked files.** A `.coypub` can link files relative to its own folder (`references.md`). A copy in another folder loses
   them. The Launcher warns and points to **Embed** and **Pack project…** in Builder. It does not follow the links.
-- **Recent projects** (later slice). Builder keeps them in its own `settings.cfg`, which is not a contract. The better way
-  is a small published file, such as `recent.json` beside Builder's configuration. This is a request to Builder. Until then the
-  Launcher shows the `.coypub` containers of its own recent projects.
+- **Recent projects** (later slice, [below](#planned-with-builder)). Until then the Launcher shows the `.coypub` containers of its own
+  recent projects.
 - **A running Builder** (later slice). Attaching over the local port gives the open project and whether it is saved. It needs
   Builder's session token, so it must be asked for in the settings, use the `read` scope and connect to `127.0.0.1` only.
 - **Details of a linked file.** Builder's references have the fields code, revision, status, suitability, discipline, author
   and note. They are the container's name, revision, state, suitability, the pattern's discipline, author and note. Builder's
   status words `wip`, `shared`, `published` and `archived` are the ones used here, so a later slice can hand them over.
+
+### Planned with Builder
+
+Builder prepares a read-only start, a list of recent projects and a version for each build, in a page of its own
+(`docs/data-contracts/launcher.md`). It is a draft there and can still change, so nothing here uses it yet. The slice begins when
+Builder has merged it:
+
+- **Look at a recorded revision.** The Launcher compares the file with its SHA-256, sets its read-only attribute again if it is
+  missing, and starts Builder with `--project <file> --read-only`. Both together matter: the switch holds for this one open, and the
+  attribute also when the user opens the file again from Builder's menu.
+- **An older Builder** ignores the switch and would open the file for editing. So the Launcher first looks into the source checkout
+  whether Builder knows the switch. If not, it does not start and says that Builder needs an update.
+- **The version.** Asking for it runs `uv` in the checkout, which can download packages. The Launcher contacts nobody unasked, so it
+  asks only when the user clicks, and without the network.
+- **Recent projects.** `recent-projects.json` (format `coypu-recent-projects`, version 1) is only read, with a limit on its size. A
+  file that is missing means no list. Paths are shown on this computer only and never written into a project; `PRIVACY.md` will
+  say so. A path inside a project of the Launcher leads to its container. Whether a file is still there is looked up in the
+  background, because a drive that is not connected answers slowly.
+- **The id of a Builder project** is the same in every copy, so it can show that two files belong together, never which is newer.
 
 ## Designer
 
@@ -307,8 +325,9 @@ open a Builder project from it. In the catalogue: Designer's repository, and IFC
 The second slice: transmittals, their confirmations, and the check of a received folder. The sources that a document of Designer
 names are found.
 
-Next, in this order: archiving by hand and the reservation of a working file, request and approval as two
-steps, recent projects and the state of a running Builder, Designer's exchange files.
+Next, in this order: a recorded revision, the recent projects and the version of Builder (as soon as Builder has merged its side),
+archiving by hand and the reservation of a working file, request and approval as two steps, Designer's exchange files, and the
+state of a running Builder.
 
 ## Decisions
 
