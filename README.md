@@ -3,7 +3,8 @@
 *[Česká verze níže](#cesky)*
 
 One desktop app for the whole COYPU railway toolchain: it **installs and updates** the tools, **starts** them,
-**passes files between them** with built-in previews, walks you through the chain from OpenStreetMap to
+**passes files between them** with built-in previews, keeps the files of a **project** with states, revisions and
+a history, walks you through the chain from OpenStreetMap to
 a travel-time map and a 3D model with **step-by-step guides**, and teaches the railway engineering behind it
 in the **Academy**. Czech, English and German.
 
@@ -15,8 +16,13 @@ in the **Academy**. Czech, English and German.
 | **COYPU** | Cant, permissible speeds and running-time simulation; `.coypu` projects | install, update, start |
 | **COYPU Karto** | Travel-time maps of the Czech network (PDF, PNG, HTML) | install, update, start; “Add to COYPU Karto” |
 | **COYPU Builder** | 3D model and open BIM (IFC 4.3) — early development | start from a source checkout; “Open in COYPU Builder” |
-| **COYPU Designer** | Substructure design and analysis | announced, not available yet |
+| **COYPU Designer** | Substructure design and analysis | announced: the repository exists, a program does not yet |
 | **TrackDesignUtility** | Companion tool: affected land parcels from the Czech cadastre | install, update, start |
+
+**Projects** supports work by ISO 19650 on your own computer or a shared folder, without a server or an account: files
+are work in progress, shared, published or archived, each with a revision, a check, an approval and a SHA-256, and the
+launcher shows what is out of date. See the [manual](docs/manual/en/08-projects.md) and the
+[design](docs/design/project-cde.md).
 
 Repositories that are not public yet are shown as such; a package you received can be installed with
 **Install from a downloaded file…**.
@@ -58,12 +64,13 @@ npm run tauri build      # Windows installer in src-tauri/target/release/bundle/
 
 | Path | Contents |
 |---|---|
-| `src-tauri/src/` | Rust back end: GitHub releases (`github.rs`), verified install and rollback (`install.rs`), file previews (`preview.rs`), workspace and folders (`workspace.rs`), starting tools (`launch.rs`) |
+| `src-tauri/src/` | Rust back end: GitHub releases (`github.rs`), verified install and rollback (`install.rs`), file previews (`preview.rs`), workspace and folders (`workspace.rs`), starting tools (`launch.rs`), whether another program still runs (`process.rs`), projects (`project/`), a small read-only SQLite reader for `.coypub` (`sqlite.rs`) |
 | `src-tauri/catalog.json` | The tool catalogue: repositories, release asset names, how each tool starts |
 | `src/` | TypeScript interface; `src/views/` one file per screen, `src/hero/` the animated network |
 | `src/i18n/` | Czech, English and German texts (`en.ts` is the reference; a test keeps the three in step) |
 | `src/content/` | Academy articles, glossary and guides |
 | `docs/manual/` | User manual, English and Czech |
+| `docs/design/` | Design of the projects |
 
 Releases are built by GitHub Actions from a `v*.*.*` tag and published with a `SHA256SUMS` file.
 
@@ -79,7 +86,7 @@ The engineering results of the COYPU tools must be checked by a qualified person
 # COYPU Launcher (česky)
 
 Jedna aplikace pro celý železniční řetězec COYPU: nástroje **instaluje a aktualizuje**, **spouští** je,
-**předává mezi nimi soubory** s vestavěným náhledem, **návody krok za krokem** provede cestou od
+**předává mezi nimi soubory** s vestavěným náhledem, vede soubory **projektu** se stavy, revizemi a historií, **návody krok za krokem** provede cestou od
 OpenStreetMap k mapě cestovních dob a 3D modelu a v **Akademii** vysvětluje železniční inženýrství,
 na kterém nástroje stojí. Česky, anglicky a německy.
 
@@ -91,8 +98,12 @@ na kterém nástroje stojí. Česky, anglicky a německy.
 | **COYPU** | převýšení, dovolené rychlosti a simulace jízdních dob; projekty `.coypu` | instalace, aktualizace, spuštění |
 | **COYPU Karto** | mapy cestovních dob po české síti (PDF, PNG, HTML) | instalace, aktualizace, spuštění; „Přidat do COYPU Karto“ |
 | **COYPU Builder** | 3D model a otevřený BIM (IFC 4.3) — v rané fázi vývoje | spuštění ze zdrojového kódu; „Otevřít v COYPU Builder“ |
-| **COYPU Designer** | návrh a posouzení železničního spodku | ohlášen, zatím není k dispozici |
+| **COYPU Designer** | návrh a posouzení železničního spodku | ohlášen: repozitář existuje, program zatím ne |
 | **TrackDesignUtility** | doprovodný nástroj: dotčené pozemky z katastru nemovitostí | instalace, aktualizace, spuštění |
+
+**Projekty** podporují práci podle ISO 19650 ve vašem počítači nebo ve sdílené složce, bez serveru a bez účtu: soubory
+jsou rozpracované, sdílené, publikované nebo archivované, každý s revizí, kontrolou, schválením a SHA-256, a launcher
+ukáže, co není aktuální. Viz [příručka](docs/manual/cs/08-projects.md) a [návrh](docs/design/project-cde.md) (anglicky).
 
 Repozitáře, které zatím nejsou veřejné, launcher takto označí; balíček, který jste dostali, nainstalujete
 přes **Nainstalovat ze staženého souboru…**.

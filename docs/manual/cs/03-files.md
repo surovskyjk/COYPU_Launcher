@@ -20,6 +20,8 @@ Soubor otevřete třemi způsoby:
 atd.); každý štítek ukazuje počet souborů daného typu. **Znovu načíst** projde pracovní složku znovu,
 například když nástroj uložil nový soubor.
 
+Složky projektů tu nejsou; viz [Projekty](08-projects.md).
+
 Launcher soubory jen čte. Nikdy je nemění.
 
 ## Co náhled ukazuje
@@ -32,7 +34,7 @@ Launcher soubory jen čte. Nikdy je nemění.
 | Tabulka CSV (například zastávky z COYPU Feeder) | První řádky jako tabulka a počet řádků |
 | JSON, text | Shrnutí a začátek textu |
 | Obrázek (PNG, JPEG, WebP) | Obrázek; soubory SVG se zobrazí jako text |
-| Jiné typy (PDF, DXF, Excel, Word…) | Název, velikost, datum; otevřete je v jejich vlastním programu |
+| Jiné typy (IFC, PDF, DXF, Excel, Word…) | Název, velikost, datum; otevřete je v jejich vlastním programu |
 
 Dole pod každým náhledem rozbalíte název souboru na velikost, datum a úplnou cestu.
 

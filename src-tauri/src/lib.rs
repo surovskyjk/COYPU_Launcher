@@ -6,14 +6,17 @@ mod github;
 mod install;
 mod launch;
 mod preview;
+mod process;
+mod project;
 mod settings;
+mod sqlite;
 mod workspace;
 
 use catalog::{catalog, Catalog, Tool, ToolStatus};
 use error::{AppError, AppResult};
 use github::{CacheEntry, ReleaseCache, ReleaseStatus};
 use serde::Serialize;
-use settings::{InstalledVersion, Manifest, Paths, Settings, ToolInstall};
+use settings::{InstalledVersion, Manifest, Paths, RecentProject, Settings, ToolInstall};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::process::Child;
@@ -26,6 +29,9 @@ pub struct AppState {
     releases: Mutex<ReleaseCache>,
     running: Mutex<HashMap<String, Child>>,
     busy: Mutex<HashSet<String>>,
+    projects: Mutex<Vec<RecentProject>>,
+    /// One change of a project at a time in this window
+    project_change: Mutex<()>,
     http: reqwest::Client,
 }
 
@@ -380,6 +386,10 @@ fn activate_version(state: State<'_, AppState>, id: String, version: String) -> 
 
 #[tauri::command]
 fn launch_tool(state: State<'_, AppState>, id: String, file: Option<String>) -> AppResult<()> {
+    start_tool(&state, id, file.as_deref().map(Path::new))
+}
+
+fn start_tool(state: &AppState, id: String, file: Option<&Path>) -> AppResult<()> {
     let tool = catalog::tool(&id).ok_or_else(|| AppError::new("unknown_tool", id.clone()))?;
     let installed = state.manifest.lock().unwrap().tools.get(&id).and_then(|i| i.active_version().map(|v| v.path.clone()));
     let paths = state.paths()?;
@@ -389,7 +399,7 @@ fn launch_tool(state: State<'_, AppState>, id: String, file: Option<String>) -> 
         None => {
             let checkout = state.settings.lock().unwrap().dev_checkouts.get(&id).cloned();
             match (checkout, &tool.dev_launch) {
-                (Some(dir), Some(_)) => launch::start_dev(tool, &dir, file.as_deref().map(Path::new))?,
+                (Some(dir), Some(_)) => launch::start_dev(tool, &dir, file)?,
                 (None, Some(_)) => return Err(AppError::new("no_checkout", id)),
                 _ => return Err(AppError::new("not_installed", id)),
             }
@@ -476,6 +486,161 @@ fn open_url(url: String) -> AppResult<()> {
     open::that_detached(&url).map_err(AppError::from)
 }
 
+// ------------------------------------------------------------------ projects
+
+/// The folder of a project that was opened before. The interface cannot name any other folder.
+fn known_project(state: &AppState, path: &str) -> AppResult<PathBuf> {
+    let wanted = Path::new(path);
+    let projects = state.projects.lock().unwrap();
+    projects.iter().find(|p| p.path == wanted).map(|p| p.path.clone()).ok_or_else(|| AppError::new("path_not_allowed", path.to_string()))
+}
+
+fn save_projects(state: &AppState) -> AppResult<()> {
+    let list = state.projects.lock().unwrap().clone();
+    settings::write_json_atomic(&state.paths()?.projects_file(), &list)
+}
+
+fn author(state: &AppState) -> String {
+    state.settings.lock().unwrap().author_name.clone()
+}
+
+/// Read a project, off the UI thread: it can lie on a slow network drive.
+async fn reading<T: Send + 'static>(state: &AppState, path: &str, f: impl FnOnce(&Path) -> AppResult<T> + Send + 'static) -> AppResult<T> {
+    let root = known_project(state, path)?;
+    tokio::task::spawn_blocking(move || f(&root)).await?
+}
+
+/// Change a project, then return its new state.
+fn changing(state: &AppState, path: &str, f: impl FnOnce(&Path, &str) -> AppResult<()>) -> AppResult<project::ProjectView> {
+    let root = known_project(state, path)?;
+    let author = author(state);
+    tokio::task::block_in_place(|| {
+        let _one = state.project_change.lock().unwrap_or_else(|e| e.into_inner());
+        f(&root, &author)?;
+        project::load(&root)
+    })
+}
+
+/// The list as it was saved. Whether a folder can be reached shows when it is opened: a network drive that
+/// does not answer must not hold up the list.
+#[tauri::command]
+fn projects(state: State<'_, AppState>) -> Vec<RecentProject> {
+    state.projects.lock().unwrap().clone()
+}
+
+/// Open a project folder the user chose, and remember it.
+fn remember(state: &AppState, root: &Path) -> AppResult<project::ProjectView> {
+    project::open(root)?;
+    let view = project::load(root)?;
+    settings::remember_project(&mut state.projects.lock().unwrap(), RecentProject { path: root.to_path_buf(), name: view.info.name.clone(), opened_at: now_iso() });
+    save_projects(state)?;
+    Ok(view)
+}
+
+#[tauri::command]
+async fn project_open(state: State<'_, AppState>, path: String) -> AppResult<project::ProjectView> {
+    let root = PathBuf::from(&path);
+    if !root.is_absolute() {
+        return Err(AppError::new("path_not_allowed", path));
+    }
+    tokio::task::block_in_place(|| remember(&state, &root))
+}
+
+#[tauri::command]
+async fn project_create(state: State<'_, AppState>, parent: String, info: project::Info) -> AppResult<project::ProjectView> {
+    let author = author(&state);
+    tokio::task::block_in_place(|| remember(&state, &project::create(Path::new(&parent), &info, &author)?))
+}
+
+/// Take a project off the list. Its folder stays as it is.
+#[tauri::command]
+fn project_forget(state: State<'_, AppState>, path: String) -> AppResult<()> {
+    state.projects.lock().unwrap().retain(|p| p.path != Path::new(&path));
+    save_projects(&state)
+}
+
+#[tauri::command]
+async fn project_load(state: State<'_, AppState>, path: String) -> AppResult<project::ProjectView> {
+    reading(&state, &path, project::load).await
+}
+
+#[tauri::command]
+async fn project_verify(state: State<'_, AppState>, path: String) -> AppResult<project::Verification> {
+    reading(&state, &path, project::verify).await
+}
+
+#[tauri::command]
+async fn project_configure(state: State<'_, AppState>, path: String, heads: Vec<String>, info: project::Info) -> AppResult<project::ProjectView> {
+    changing(&state, &path, |root, author| project::configure(root, author, &heads, &info))
+}
+
+#[tauri::command]
+async fn project_inspect_file(state: State<'_, AppState>, path: String, file: String, container: Option<String>) -> AppResult<project::FileFacts> {
+    reading(&state, &path, move |root| project::inspect(root, Path::new(&file), container.as_deref())).await
+}
+
+#[tauri::command]
+async fn container_register(state: State<'_, AppState>, path: String, registration: project::Registration) -> AppResult<project::ProjectView> {
+    changing(&state, &path, |root, author| project::register(root, author, &registration).map(|_| ()))
+}
+
+#[tauri::command]
+async fn container_record(state: State<'_, AppState>, path: String, id: String, heads: Vec<String>, recording: project::Recording) -> AppResult<project::ProjectView> {
+    changing(&state, &path, |root, author| project::record(root, author, &id, &heads, &recording))
+}
+
+#[tauri::command]
+async fn container_describe(state: State<'_, AppState>, path: String, id: String, heads: Vec<String>, title: String, description: String, author: String) -> AppResult<project::ProjectView> {
+    changing(&state, &path, |root, me| project::describe(root, me, &id, &heads, &title, &description, &author))
+}
+
+#[tauri::command]
+async fn container_rename(state: State<'_, AppState>, path: String, id: String, heads: Vec<String>, fields: BTreeMap<String, String>) -> AppResult<project::ProjectView> {
+    changing(&state, &path, |root, author| project::rename(root, author, &id, &heads, &fields))
+}
+
+#[tauri::command]
+async fn container_check(state: State<'_, AppState>, path: String, id: String, to: project::MoveTarget, person: String) -> AppResult<Vec<project::Finding>> {
+    reading(&state, &path, move |root| project::check(root, &id, to, &person)).await
+}
+
+#[tauri::command]
+async fn container_move(state: State<'_, AppState>, path: String, id: String, heads: Vec<String>, request: project::MoveRequest) -> AppResult<project::ProjectView> {
+    changing(&state, &path, |root, author| project::advance(root, author, &id, &heads, &request))
+}
+
+#[tauri::command]
+async fn container_resolve(state: State<'_, AppState>, path: String, id: String, heads: Vec<String>, chosen: String) -> AppResult<project::ProjectView> {
+    changing(&state, &path, |root, author| project::resolve(root, author, &id, &heads, &chosen))
+}
+
+#[tauri::command]
+async fn container_working(state: State<'_, AppState>, path: String, id: String) -> AppResult<project::WorkingView> {
+    reading(&state, &path, move |root| project::working(root, &id)).await
+}
+
+/// Start COYPU Builder with the working file of a container.
+#[tauri::command]
+async fn container_open_in_builder(state: State<'_, AppState>, path: String, id: String) -> AppResult<()> {
+    let (file, type_key) = reading(&state, &path, move |root| project::working_file(root, &id)).await?;
+    let opens = catalog::tool("builder").and_then(|t| t.dev_launch.as_ref()).is_some_and(|d| d.file_types.contains(&type_key));
+    if !opens {
+        return Err(AppError::new("not_openable", type_key));
+    }
+    start_tool(&state, "builder".into(), Some(&file))
+}
+
+/// Show a recorded version, or the working file, in the file manager.
+#[tauri::command]
+async fn container_reveal(state: State<'_, AppState>, path: String, id: String, version: Option<String>) -> AppResult<()> {
+    let file = reading(&state, &path, move |root| match version {
+        Some(v) => project::version_file(root, &id, &v),
+        None => project::working_file(root, &id).map(|(p, _)| p),
+    })
+    .await?;
+    launch::reveal(&file)
+}
+
 #[tauri::command]
 async fn clear_downloads(state: State<'_, AppState>) -> AppResult<u64> {
     let paths = state.paths()?;
@@ -515,7 +680,7 @@ fn reset_launcher(state: State<'_, AppState>, remove_tools: bool) -> AppResult<(
         }
         state.manifest.lock().unwrap().tools.clear();
     }
-    for f in [paths.settings_file(), paths.release_cache_file()] {
+    for f in [paths.settings_file(), paths.release_cache_file(), paths.projects_file()] {
         let _ = std::fs::remove_file(f);
     }
     if remove_tools {
@@ -530,6 +695,7 @@ fn reset_launcher(state: State<'_, AppState>, remove_tools: bool) -> AppResult<(
     }
     *state.settings.lock().unwrap() = settings;
     state.releases.lock().unwrap().clear();
+    state.projects.lock().unwrap().clear();
     Ok(())
 }
 
@@ -539,6 +705,8 @@ pub fn run() {
     let manifest = paths.as_ref().and_then(|p| settings::read_json::<Manifest>(&p.manifest_file())).unwrap_or_default();
     let releases = paths.as_ref().and_then(|p| settings::read_json::<ReleaseCache>(&p.release_cache_file())).unwrap_or_default();
 
+    let recent_projects = paths.as_ref().and_then(|p| settings::read_json::<Vec<RecentProject>>(&p.projects_file())).unwrap_or_default();
+
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState {
@@ -547,6 +715,8 @@ pub fn run() {
             releases: Mutex::new(releases),
             running: Mutex::new(HashMap::new()),
             busy: Mutex::new(HashSet::new()),
+            projects: Mutex::new(recent_projects),
+            project_change: Mutex::new(()),
             http: github::client(),
         })
         .invoke_handler(tauri::generate_handler![
@@ -566,6 +736,24 @@ pub fn run() {
             scan_workspace,
             preview_file,
             send_to_karto,
+            projects,
+            project_open,
+            project_create,
+            project_forget,
+            project_load,
+            project_verify,
+            project_configure,
+            project_inspect_file,
+            container_register,
+            container_record,
+            container_describe,
+            container_rename,
+            container_check,
+            container_move,
+            container_resolve,
+            container_working,
+            container_open_in_builder,
+            container_reveal,
             open_folder,
             reveal_file,
             open_file,
@@ -588,8 +776,20 @@ mod tests {
             releases: Mutex::new(ReleaseCache::default()),
             running: Mutex::new(HashMap::new()),
             busy: Mutex::new(HashSet::new()),
+            projects: Mutex::new(Vec::new()),
+            project_change: Mutex::new(()),
             http: github::client(),
         }
+    }
+
+    #[test]
+    fn only_opened_projects_can_be_used() {
+        let s = state();
+        assert_eq!(known_project(&s, "/").unwrap_err().code, "path_not_allowed");
+        let p = RecentProject { path: PathBuf::from("/data/demo"), name: "Demo".into(), opened_at: String::new() };
+        settings::remember_project(&mut s.projects.lock().unwrap(), p);
+        assert!(known_project(&s, "/data/demo").is_ok());
+        assert!(known_project(&s, "/data/demo/../other").is_err());
     }
 
     #[test]

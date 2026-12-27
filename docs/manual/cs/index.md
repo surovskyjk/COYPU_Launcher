@@ -12,6 +12,8 @@ COYPU Launcher je jedna desktopová aplikace pro celý řetězec nástrojů COYP
 - zobrazuje **náhledy** souborů, které si nástroje předávají (osy v LandXML, projekty COYPU, projekty
   COYPU Feeder, tabulky, obrázky), a **posílá je dál**: projekt COYPU do COYPU Karto, osu do COYPU Builder;
 - spravuje jednu **pracovní složku**, kde se potkávají vstupy a výstupy všech nástrojů;
+- uchovává soubory **projektu** v jedné složce se stavy, revizemi a historií; podporuje práci podle ISO 19650,
+  bez serveru a bez účtu;
 - provází řetězcem **návody krok za krokem**;
 - v **Akademii** vysvětluje železniční inženýrství, na kterém nástroje stojí: články, česko-anglicko-německý
   slovník, příručky všech nástrojů a přehled zdrojů.
@@ -26,7 +28,7 @@ Rozhraní je **česky, anglicky a německy**.
 | **COYPU** | Převýšení, dovolené rychlosti a simulace jízdních dob; ukládá projekty `.coypu`. | instalace, aktualizace, spuštění |
 | **COYPU Karto** | Z projektů `.coypu` kreslí mapy jízdních dob po české síti. | instalace, aktualizace, spuštění |
 | **COYPU Builder** | 3D model a otevřený BIM (IFC 4.3). V rané fázi vývoje. | spuštění ze zdrojového kódu |
-| **COYPU Designer** | Návrh a posouzení železničního spodku. | ohlášen, zatím není k dispozici |
+| **COYPU Designer** | Návrh a posouzení železničního spodku. | ohlášen: repozitář existuje, program zatím ne |
 | **TrackDesignUtility** | Doprovodný nástroj: pozemky katastru nemovitostí dotčené stavbou. | instalace, aktualizace, spuštění |
 
 Nástroj, jehož repozitář zatím není veřejný, je označen **Zatím neveřejné**. Pokud jste jeho balíček
@@ -52,6 +54,8 @@ Ukazují cesty ke složkám testovacího počítače; ve Windows vypadají vaše
 6. [Nastavení a soukromí](06-settings-and-privacy.md) — jazyk, aktualizace, animace, odstranění dat
    launcheru, ochrana soukromí a soulad s předpisy
 7. [Řešení potíží](07-troubleshooting.md) — hlášení a co s nimi, jak nahlásit problém
+8. [Projekty](08-projects.md) — projekt jako složka: stavy, revize, kontrola a schválení, historie, spolupráce,
+   co není aktuální
 
 ## Důležité
 

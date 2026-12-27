@@ -1,6 +1,6 @@
 # 7 Řešení potíží
 
-[Obsah](index.md) · Předchozí: [Nastavení a soukromí](06-settings-and-privacy.md)
+[Obsah](index.md) · Předchozí: [Nastavení a soukromí](06-settings-and-privacy.md) · Další: [Projekty](08-projects.md)
 
 ## Instalace a spuštění launcheru
 
@@ -65,6 +65,17 @@ soubory uvnitř pracovní složky; ukládejte a exportujte do jejích podsložek
 **COYPU Karto nezobrazí přidanou trať.** Projekt musí obsahovat data pro COYPU Karto: náhled musí uvádět
 **Obsahuje data pro COYPU Karto**. Pokud ne, otevřete projekt v COYPU, proveďte výpočet a znovu ho uložte. Pak
 v COYPU Karto data znovu načtěte.
+
+## Projekty
+
+| Hlášení | Co dělat |
+|---|---|
+| **Tato složka není projekt COYPU (…).** | Vyberte složku, ve které je `coypu-project.json`, ne složku nad ní nebo pod ní. |
+| **Mezitím to někdo změnil. Teď vidíte nejnovější stav; zkuste to prosím znovu.** | Podívejte se na nový stav a změnu zopakujte. |
+| **Dva lidé změnili tento soubor ve stejnou chvíli** | Vyberte změnu, která platí (viz [Projekty](08-projects.md#spolupráce-v-jedné-složce)). |
+| **Historie není úplná (…).** | Složka se nejspíš ještě synchronizuje. Počkejte a klikněte na **Obnovit**. Pokud hlášení zůstane, vraťte složku `history` ze zálohy. |
+| **Historie je poškozená (…)** | Soubor ve složce `history` byl změněn. Vraťte ho ze zálohy. Do té doby launcher změny odmítá. |
+| **Soubory, které neodpovídají historii** | Zaznamenaný soubor někdo změnil nebo smazal mimo launcher. Vraťte ho ze zálohy. |
 
 ## Nahlášení problému
 

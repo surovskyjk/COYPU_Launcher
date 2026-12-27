@@ -25,6 +25,8 @@ pub struct Settings {
     pub keep_previous_version: bool,
     /// `auto` follows the operating system, `reduced` or `off` override it
     pub motion: String,
+    /// The name written into the history of projects. Empty until the user gives one.
+    pub author_name: String,
     /// The first-start notice version the user acknowledged (0 = never)
     pub consent_version: u32,
     /// Completed guide steps: guide id → step ids
@@ -42,6 +44,7 @@ impl Default for Settings {
             auto_check_updates: false,
             keep_previous_version: true,
             motion: "auto".into(),
+            author_name: String::new(),
             consent_version: 0,
             guide_progress: BTreeMap::new(),
             dev_checkouts: BTreeMap::new(),
@@ -57,6 +60,7 @@ impl Settings {
         if !matches!(self.motion.as_str(), "auto" | "reduced" | "off") {
             self.motion = "auto".into();
         }
+        self.author_name = self.author_name.chars().filter(|c| !c.is_control()).take(100).collect::<String>().trim().to_string();
         for p in [&mut self.workspace_dir, &mut self.tools_dir] {
             if p.as_ref().is_some_and(|d| !d.is_absolute()) {
                 *p = None;
@@ -154,6 +158,11 @@ impl Paths {
         self.config_dir.join("settings.json")
     }
 
+    /// Projects that were opened, newest first
+    pub fn projects_file(&self) -> PathBuf {
+        self.config_dir.join("projects.json")
+    }
+
     pub fn manifest_file(&self) -> PathBuf {
         self.data_dir.join("installed.json")
     }
@@ -161,6 +170,24 @@ impl Paths {
     pub fn release_cache_file(&self) -> PathBuf {
         self.data_dir.join("releases.json")
     }
+}
+
+/// A project that was opened on this computer. Only these can be used by the interface.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RecentProject {
+    pub path: PathBuf,
+    pub name: String,
+    pub opened_at: String,
+}
+
+pub const MAX_RECENT_PROJECTS: usize = 30;
+
+/// Put a project at the top of the list.
+pub fn remember_project(list: &mut Vec<RecentProject>, project: RecentProject) {
+    list.retain(|p| p.path != project.path);
+    list.insert(0, project);
+    list.truncate(MAX_RECENT_PROJECTS);
 }
 
 pub fn default_workspace() -> PathBuf {
@@ -222,13 +249,26 @@ mod tests {
         let s = Settings {
             language: "xx".into(),
             motion: "fast".into(),
+            author_name: " A.\nN. ".into(),
             workspace_dir: Some(PathBuf::from("relative/folder")),
             ..Settings::default()
         }
         .sanitize();
         assert_eq!(s.language, "");
         assert_eq!(s.motion, "auto");
+        assert_eq!(s.author_name, "A.N.");
         assert!(s.workspace_dir.is_none());
+    }
+
+    #[test]
+    fn a_project_is_listed_once_and_newest_first() {
+        let p = |n: usize| RecentProject { path: PathBuf::from(format!("/p/{n}")), name: n.to_string(), opened_at: String::new() };
+        let mut list = Vec::new();
+        for n in 0..40 {
+            remember_project(&mut list, p(n));
+        }
+        remember_project(&mut list, p(20));
+        assert_eq!((list.len(), list[0].name.as_str(), list[1].name.as_str()), (MAX_RECENT_PROJECTS, "20", "39"));
     }
 
     #[test]

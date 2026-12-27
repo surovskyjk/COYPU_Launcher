@@ -31,8 +31,9 @@ Nástroje nemusejí ukládat do pracovní složky, launcher však na obrazovce *
 z ní a návody se na tyto složky odkazují. V každém nástroji proto při ukládání a exportu volte odpovídající
 podsložku pracovní složky.
 
-Launcher pracovní složku jen čte. Zapisuje do ní pouze na váš pokyn: když vytváří výše uvedené složky a když
-přidáváte projekt do COYPU Karto. Vaše soubory v ní zůstanou při aktualizaci i odinstalaci nástroje, a dokonce
+Launcher pracovní složku jen čte. Zapisuje do ní pouze na váš pokyn: když vytváří výše uvedené složky, když
+přidáváte projekt do COYPU Karto a když pracujete s [projektem](08-projects.md), který v ní leží (ve výchozím stavu
+v `Projects\`). Vaše soubory v ní zůstanou při aktualizaci i odinstalaci nástroje, a dokonce
 i po odstranění dat launcheru.
 
 - **Vytvořit pracovní složky** vytvoří ty z výše uvedených složek, které chybějí.
