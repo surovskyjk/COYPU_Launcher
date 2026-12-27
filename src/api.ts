@@ -220,13 +220,13 @@ export interface ReceivedFile {
   revision: string;
   state: string;
   suitability: string;
-  status: 'ok' | 'changed' | 'missing' | 'refused';
+  status: 'ok' | 'changed' | 'missing' | 'unreadable' | 'refused';
   /** Only when it can be added to a project */
   path: string | null;
   knownAs: string | null;
 }
 
-export interface Received { number: string; project: string; code: string; issued: string; by: string; to: string; purpose: string; note: string; files: ReceivedFile[]; extra: string[] }
+export interface Received { number: string; project: string; code: string; issued: string; by: string; to: string; purpose: string; note: string; files: ReceivedFile[]; extra: string[]; extraMore: number }
 
 export interface CoypubInfo { name: string; toolVersion: string; savedAt: string; revision: number; crs: string | null; linkedFiles: number }
 export interface FileFacts { name: string; typeKey: string; bytes: number; sha256: string; knownAs: string | null; sources: SourceRef[]; coypub: CoypubInfo | null }
@@ -235,7 +235,7 @@ export interface Registration { file: string; fields: Record<string, string>; ti
 export interface Recording { file: string | null; note: string; sources: SourcePick[] }
 export interface Finding { code: string; error: boolean; detail: string }
 export interface MoveRequest { to: Stage; suitability: string; person: string; note: string; accepted: string[] }
-export interface Verification { files: number; problems: { container: string; name: string; revision: string; code: 'missing' | 'changed' }[] }
+export interface Verification { files: number; problems: { container: string; name: string; revision: string; code: 'missing' | 'changed' | 'unreadable' }[] }
 
 export interface AppError { code: string; detail: string }
 

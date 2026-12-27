@@ -261,8 +261,8 @@ A transmittal is a record of what was handed over, to whom and why.
 - **Check files** compares the folders of transmittals too.
 - The Launcher sends nothing. The person hands over the folder or the ZIP by their own means.
 - On the other side, **Check received files…** compares a received folder with its list and adds single files to a project. It
-  only reads the folder. The names in the list are untrusted: one that leads elsewhere is refused, and a program can be
-  listed but not added. The list shows that files arrived whole, and proves nothing about who sent them.
+  only reads the folder. The names in the list are untrusted: one that leads elsewhere, hides characters or comes twice is
+  refused, and a program can be listed but not added. The list shows that files arrived whole, and proves nothing about who sent them.
 - Two people without a connection can both make `T-0005`. Both stay, and the project shows it. The number is not changed,
   because the other side may already have it.
 - When a newer revision is shared later, the transmittal shows it, so it is clear whom to inform.
@@ -276,6 +276,12 @@ A transmittal is a record of what was handed over, to whom and why.
   found and checked) and a container by its id. It gets no general access to files. The content policy and the permissions
   of the window stay as they are.
 - **Programs are never opened from a project.** Only known file types can be registered, and only Builder is started with one.
+- **The mark of files from outside.** Windows marks files from the internet and from mails, and Office opens them with care.
+  Every copy the Launcher makes keeps the mark, also the ZIP of a transmittal. Only the zone is written: the full mark can
+  hold the address of the download, and that does not belong into a shared folder. Where a drive cannot hold a mark, it is
+  lost, as with Explorer.
+- **Names that deceive.** Characters that nobody sees or that turn the direction of the text are refused in file names from
+  a received list, removed from typed text, and made visible wherever the interface shows text.
 - **Names of people.** The Launcher asks for the name that the history should show and keeps it in the settings. It is
   written into the project, and everyone who can read the folder can read it. The name of the Windows user, the computer and
   the path of the original file are not written. `PRIVACY.md` says this. A history that is only added to cannot forget a name,

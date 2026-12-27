@@ -224,7 +224,15 @@ pub fn parse_number(number: &str) -> Option<u32> {
 pub fn is_date(date: &str) -> bool {
     let parts: Vec<&str> = date.split('-').collect();
     let number = |i: usize, len: usize| parts.get(i).filter(|p| p.len() == len && p.bytes().all(|b| b.is_ascii_digit())).and_then(|p| p.parse::<u32>().ok());
-    parts.len() == 3 && number(0, 4).is_some() && number(1, 2).is_some_and(|m| (1..=12).contains(&m)) && number(2, 2).is_some_and(|d| (1..=31).contains(&d))
+    let (Some(y), Some(m), Some(d), 3) = (number(0, 4), number(1, 2), number(2, 2), parts.len()) else { return false };
+    let days = match m {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if y % 4 == 0 && (y % 100 != 0 || y % 400 == 0) => 29,
+        2 => 28,
+        _ => 0,
+    };
+    (1..=days).contains(&d)
 }
 
 fn item_ok(i: &Item) -> bool {

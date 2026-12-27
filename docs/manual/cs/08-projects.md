@@ -55,7 +55,8 @@ Vzor později změníte v **Údaje o projektu…**. Platí pak pro nové soubory
 4. Klikněte na **Přidat do projektu**.
 
 **Původní soubor zůstane na svém místě a nikdy se nezmění.** Projekt dostane kopii, **pracovní soubor**, a druhou
-kopii jako záznam verze `P01.01`.
+kopii jako záznam verze `P01.01`. Pokud Windows označily soubor jako stažený z internetu, mají toto označení i kopie,
+takže je Word nebo Excel může otevřít v chráněném zobrazení.
 
 ![Soubor projektu](../img/cs/20-project-file.png)
 
@@ -107,7 +108,7 @@ kontrolní součet zkopírujete. Ikona složky ukáže soubor. **Historie** vypi
 nic změnit ani smazat.
 
 **Zkontrolovat soubory** porovná každý zaznamenaný soubor s jeho SHA-256 v historii. Když soubor chybí nebo je
-změněný, vraťte ho ze zálohy.
+změněný, vraťte ho ze zálohy. Když ho nelze přečíst, zavřete program, který ho má otevřený, a zkontrolujte znovu.
 
 ## Spolupráce v jedné složce
 
@@ -155,6 +156,8 @@ Bude-li později sdílena novější revize některého souboru, předání ji u
 1. ZIP nejprve rozbalte.
 2. Otevřete svůj projekt, klikněte na **Zkontrolovat přijaté soubory…** a vyberte složku se souborem `transmittal.json`.
 3. Launcher porovná každý soubor s kontrolním součtem v seznamu. Změněný nebo chybějící soubor si vyžádejte znovu.
+   Když soubor nelze přečíst, zavřete program, který ho má otevřený, a zkontrolujte znovu. Odmítnutý název vede do jiné
+   složky, skrývá znaky nebo je v seznamu dvakrát; takový soubor nepoužívejte, dokud se nezeptáte odesílatele.
 4. **Přidat…** zkopíruje soubor do vašeho projektu podle vašeho vzoru názvů. Odkud pochází, se zapíše do poznámky.
    Má-li váš projekt starší revizi téhož souboru, použijte raději u ní **Zaznamenat verzi…** a **Jiný soubor…**.
 

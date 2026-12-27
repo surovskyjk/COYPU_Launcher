@@ -56,7 +56,8 @@ The default is `{project}-{discipline}-{type}-{number:4}`, which gives names suc
 4. Click **Add to the project**.
 
 **Your original file stays where it is and is never changed.** The project gets a copy, the **working file**, and
-a second copy that records the version `P01.01`.
+a second copy that records the version `P01.01`. If Windows marked the file as one from the internet, the copies have the
+mark too, so Word or Excel may open them in Protected View.
 
 ![A file of the project](../img/en/20-project-file.png)
 
@@ -109,7 +110,7 @@ checksum to copy it. The folder icon shows the file. **History** lists every cha
 changed or deleted in the launcher.
 
 **Check files** compares every recorded file with its SHA-256 in the history. If a file is missing or changed, put it
-back from a backup.
+back from a backup. If a file cannot be read, close the program that has it open and check again.
 
 ## Working together in one folder
 
@@ -156,7 +157,9 @@ If a newer revision of a file is shared later, the transmittal shows it next to 
 
 1. Unpack a ZIP first.
 2. Open your project, click **Check received files…** and choose the folder with `transmittal.json`.
-3. The launcher compares every file with the checksum in the list. Ask again for a file that is changed or missing.
+3. The launcher compares every file with the checksum in the list. Ask again for a file that is changed or missing. If a
+   file cannot be read, close the program that has it open and check again. A refused name leads to another folder,
+   hides characters or appears twice in the list; do not use such a file before you have asked the sender.
 4. **Add…** copies a file into your project under your own naming pattern. Where it came from is written into the note.
    If your project already has an earlier revision of the same file, use **Record a version…** and **Another file…** there
    instead.

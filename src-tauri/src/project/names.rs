@@ -144,12 +144,18 @@ pub fn safe_name(name: &str) -> bool {
     !name.is_empty() && name.len() <= MAX_NAME && name.chars().all(|c| c.is_ascii_alphanumeric() || is_separator(c)) && safe_component(name)
 }
 
+/// A character that nobody sees and that can make a name look like another one: control characters, marks that turn
+/// the direction of the text (`b[U+202E]xslx.html` looks like `blmth.xlsx`), and some without a width.
+pub fn deceptive(c: char) -> bool {
+    c.is_control() || matches!(c, '\u{61c}' | '\u{200b}' | '\u{200e}' | '\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2069}' | '\u{feff}')
+}
+
 /// One component of a path that means the same on Windows, Linux and macOS.
 pub fn safe_component(c: &str) -> bool {
     if c.is_empty() || c.len() > 200 || c.ends_with(['.', ' ']) || c.starts_with(' ') || c == ".." {
         return false;
     }
-    if c.chars().any(|c| c.is_control() || matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|')) {
+    if c.chars().any(|c| deceptive(c) || matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|')) {
         return false;
     }
     let stem = c.split('.').next().unwrap_or(c).trim_end().to_ascii_uppercase();
@@ -209,7 +215,7 @@ pub fn ensure_dir(root: &Path, rel: &str) -> AppResult<PathBuf> {
 
 /// A folder name for a project's name: keeps letters with diacritics, replaces what a file system refuses.
 pub fn folder_name(name: &str) -> AppResult<String> {
-    let s: String = name.trim().chars().map(|c| if c.is_control() || matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|') { '-' } else { c }).take(60).collect();
+    let s: String = name.trim().chars().map(|c| if deceptive(c) || matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|') { '-' } else { c }).take(60).collect();
     let s = s.trim_matches([' ', '.']).to_string();
     if safe_component(&s) { Ok(s) } else { Err(AppError::new("bad_name", name.to_string())) }
 }

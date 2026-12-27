@@ -1,6 +1,7 @@
 //! Transmittals: what was handed over, to whom and why. The files are copied into a folder of their own, with one
 //! list for people and one for programs. Nothing is sent: the person hands over the folder or the ZIP.
 
+use super::files::{outside_zone, set_zone};
 use super::history::{is_date, parse_number, Item, MAX_ITEMS, TRANSMITTALS};
 use super::*;
 use sha2::{Digest, Sha256};
@@ -13,6 +14,8 @@ const LIST_VERSION: u32 = 1;
 const MAX_TRANSMITTALS: usize = 5000;
 /// The list of a folder that somebody else made
 const MAX_LIST_BYTES: u64 = 4 * 1024 * 1024;
+/// Names of further files that are shown; of the rest only the number
+const MAX_EXTRA: usize = 50;
 
 // ------------------------------------------------------------------ the list for programs
 
@@ -52,7 +55,7 @@ struct Entry {
     suitability: String,
     date: String,
     sha256: String,
-    bytes: u64,
+    bytes: Option<u64>,
     sources: Vec<Source>,
 }
 
@@ -249,6 +252,7 @@ fn escape(text: &str) -> String {
             '"' => out.push_str("&quot;"),
             '\'' => out.push_str("&#39;"),
             '\n' => out.push_str("<br>"),
+            c if names::deceptive(c) => out.push(char::REPLACEMENT_CHARACTER),
             c => out.push(c),
         }
     }
@@ -270,7 +274,7 @@ fn sheet(l: &List, w: &Labels) -> String {
             rev = escape(&f.revision),
             state = escape(state),
             suit = escape(&f.suitability),
-            bytes = f.bytes,
+            bytes = f.bytes.unwrap_or_default(),
         );
     }
     let head: String = [&w.file, &w.name, &w.revision, &w.state, &w.suitability, &w.bytes].map(|h| format!("<th scope=\"col\">{}</th>", escape(h))).concat();
@@ -333,15 +337,28 @@ fn write_new(path: &Path, bytes: &[u8]) -> AppResult<()> {
     Ok(())
 }
 
-fn pack(zip: &Path, folder: &Path, files: &[&str]) -> AppResult<()> {
+/// The ZIP format knows no time zone. This is UTC, like every time in a transmittal.
+fn zip_time(iso: &str) -> zip::DateTime {
+    let part = |at: usize, len: usize| iso.get(at..at + len).and_then(|t| t.parse::<u16>().ok()).unwrap_or(0);
+    let small = |at: usize| part(at, 2) as u8;
+    zip::DateTime::from_date_and_time(part(0, 4), small(5), small(8), small(11), small(14), small(17)).unwrap_or_default()
+}
+
+fn pack(zip: &Path, folder: &Path, files: &[&str], issued: &str) -> AppResult<()> {
     let mut z = zip::ZipWriter::new(fs::OpenOptions::new().write(true).create_new(true).open(zip)?);
-    let options = zip::write::SimpleFileOptions::default();
+    let options = zip::write::SimpleFileOptions::default().last_modified_time(zip_time(issued));
+    let mut zone = None;
     for name in files {
+        zone = zone.max(outside_zone(&folder.join(name)));
         let mut from = fs::File::open(folder.join(name))?;
         z.start_file(*name, options.large_file(from.metadata()?.len() >= u64::from(u32::MAX)))?;
         std::io::copy(&mut from, &mut z)?;
     }
     z.finish()?.sync_all()?;
+    // A ZIP cannot hold the marks of single files; Windows gives its own mark to all files that come out of it
+    if let Some(zone) = zone {
+        set_zone(zip, zone);
+    }
     Ok(())
 }
 
@@ -410,7 +427,7 @@ pub fn issue(root: &Path, author: &str, r: &TransmittalRequest) -> AppResult<Str
             suitability: v.content.suitability.clone(),
             date: v.time.clone(),
             sha256: sha256.clone(),
-            bytes,
+            bytes: Some(bytes),
             sources,
         });
         items.push(Item { container: pick.container.clone(), version: v.id.clone(), name: state.name.clone(), revision: v.content.revision.clone(), sha256, file });
@@ -439,7 +456,7 @@ pub fn issue(root: &Path, author: &str, r: &TransmittalRequest) -> AppResult<Str
     made.extend(items.iter().map(|i| i.file.as_str()));
     let zip = claim.path.join(format!("{name}.zip"));
     if r.zip {
-        pack(&zip, &folder, &made)?;
+        pack(&zip, &folder, &made, &list.issued)?;
     }
     let made: Vec<PathBuf> = made.into_iter().map(|f| folder.join(f)).collect();
     write_event(root, &format!("{TRANSMITTALS}/{id}"), vec![], &author, Body::Issue { number, to, purpose, note, path, list_sha256, items })?;
@@ -484,7 +501,7 @@ pub struct ReceivedFile {
     pub revision: String,
     pub state: String,
     pub suitability: String,
-    /// `ok`, `changed`, `missing` or `refused` (a name that leads somewhere else)
+    /// `ok`, `changed`, `missing`, `unreadable` or `refused` (a name that leads somewhere else, deceives or repeats)
     pub status: &'static str,
     /// Where the file is, when it is as the list says and can be added to a project
     pub path: Option<String>,
@@ -504,13 +521,14 @@ pub struct Received {
     pub purpose: String,
     pub note: String,
     pub files: Vec<ReceivedFile>,
-    /// Files in the folder that the list does not name
+    /// Files in the folder that the list does not name: the first ones, and how many more there are
     pub extra: Vec<String>,
+    pub extra_more: usize,
 }
 
-/// Text from somebody else's file: one line, not too long.
+/// Text from somebody else's file: one line, not too long, and what would deceive the reader is made visible.
 fn short(text: &str) -> String {
-    text.chars().map(|c| if c.is_control() { ' ' } else { c }).take(200).collect()
+    text.chars().map(|c| if c.is_control() { ' ' } else if names::deceptive(c) { char::REPLACEMENT_CHARACTER } else { c }).take(200).collect()
 }
 
 /// Compare a received folder with its list. Only reads.
@@ -526,7 +544,7 @@ pub fn inspect_received(root: &Path, folder: &Path) -> AppResult<Received> {
         return Err(not_one());
     }
     if list.version > LIST_VERSION {
-        return Err(AppError::new("project_newer", ""));
+        return Err(AppError::new("list_newer", ""));
     }
     if list.files.len() > MAX_ITEMS {
         return Err(AppError::new("too_many_files", MAX_ITEMS.to_string()));
@@ -538,14 +556,19 @@ pub fn inspect_received(root: &Path, folder: &Path) -> AppResult<Received> {
             known.insert(&v.content.sha256, format!("{} {}", s.name, v.content.revision));
         }
     }
+    let mut named: HashSet<String> = [LIST, SHEET].map(String::from).into();
     let files = list
         .files
         .iter()
         .map(|f| {
-            // The name must be a plain one: no folder, no link to another place
-            let path = if names::safe_component(&f.file) { inside(folder, &f.file).ok() } else { None };
+            // The name must be a plain one: no folder, no link to another place. A name that comes again would only
+            // make the launcher read the same file again
+            let new = named.insert(f.file.to_lowercase());
+            let path = if new && names::safe_component(&f.file) { inside(folder, &f.file).ok() } else { None };
             let status = match &path {
                 None => "refused",
+                // Another size says it without reading the file
+                Some(p) if f.bytes.is_some_and(|b| fs::metadata(p).is_ok_and(|m| m.is_file() && m.len() != b)) => "changed",
                 Some(_) => compare(folder, &f.file, &f.sha256).unwrap_or("ok"),
             };
             ReceivedFile {
@@ -557,20 +580,21 @@ pub fn inspect_received(root: &Path, folder: &Path) -> AppResult<Received> {
                 state: short(&f.state),
                 suitability: short(&f.suitability),
                 path: path.filter(|p| status == "ok" && known_type(p).is_ok()).map(|p| p.display().to_string()),
-                known_as: if status == "ok" { known.get(f.sha256.as_str()).cloned() } else { None },
+                known_as: if status == "ok" { known.get(f.sha256.to_ascii_lowercase().as_str()).cloned() } else { None },
                 status,
             }
         })
         .collect();
-    let named: HashSet<String> = list.files.iter().map(|f| f.file.to_lowercase()).chain([LIST.to_string(), SHEET.to_string()]).collect();
     let mut extra = Vec::new();
     for entry in fs::read_dir(folder)?.take(10_000) {
         let name = entry?.file_name().to_string_lossy().into_owned();
-        if !named.contains(&name.to_lowercase()) && extra.len() < 50 {
+        if !named.contains(&name.to_lowercase()) {
             extra.push(short(&name));
         }
     }
     extra.sort();
+    let extra_more = extra.len().saturating_sub(MAX_EXTRA);
+    extra.truncate(MAX_EXTRA);
     Ok(Received {
         number: short(&list.number),
         project: short(&list.project.name),
@@ -579,8 +603,9 @@ pub fn inspect_received(root: &Path, folder: &Path) -> AppResult<Received> {
         by: short(&list.by),
         to: short(&list.to),
         purpose: short(&list.purpose),
-        note: list.note.chars().filter(|c| !c.is_control() || *c == '\n').take(2000).collect(),
+        note: list.note.chars().filter(|c| !names::deceptive(*c) || *c == '\n').take(2000).collect(),
         files,
         extra,
+        extra_more,
     })
 }

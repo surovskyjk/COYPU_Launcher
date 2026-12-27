@@ -485,7 +485,7 @@ pub fn load(root: &Path) -> AppResult<ProjectView> {
 
 /// One line of text from the interface: no control characters, not longer than `max`.
 fn line(field: &'static str, text: &str, max: usize, required: bool) -> AppResult<String> {
-    let t: String = text.trim().chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
+    let t: String = text.trim().chars().map(|c| if names::deceptive(c) { ' ' } else { c }).collect();
     if t.chars().count() > max {
         return Err(AppError::new("text_too_long", field));
     }
@@ -496,7 +496,7 @@ fn line(field: &'static str, text: &str, max: usize, required: bool) -> AppResul
 }
 
 fn text(field: &'static str, value: &str, max: usize) -> AppResult<String> {
-    let t: String = value.trim().chars().filter(|c| !c.is_control() || *c == '\n').collect();
+    let t: String = value.trim().chars().filter(|c| !names::deceptive(*c) || *c == '\n').collect();
     if t.chars().count() > max {
         return Err(AppError::new("text_too_long", field));
     }
@@ -632,7 +632,7 @@ pub fn register(root: &Path, author: &str, r: &Registration) -> AppResult<String
     let responsible = line("author", &r.author, 100, true)?;
     let note = text("note", &r.note, 2000)?;
     let sources = source_refs(&p, None, &r.sources)?;
-    let original_name: String = r.file.file_name().unwrap_or_default().to_string_lossy().chars().filter(|c| !c.is_control()).take(200).collect();
+    let original_name: String = r.file.file_name().unwrap_or_default().to_string_lossy().chars().filter(|c| !names::deceptive(*c)).take(200).collect();
 
     let id = unique_id();
     let file_name = format!("{name}.{}", ending(&r.file, &key));
@@ -1048,7 +1048,7 @@ fn designer_sources(file: &Path) -> HashSet<String> {
     let small = fs::metadata(file).is_ok_and(|m| m.len() <= 64 * 1024 * 1024);
     let doc = small.then(|| crate::settings::read_json::<DesignerDocument>(file)).flatten();
     doc.filter(|d| matches!(d.format.as_str(), "coypu-designer-input" | "coypu-designer-result") && d.version == 1)
-        .map(|d| d.sources.into_iter().map(|s| s.sha256).collect())
+        .map(|d| d.sources.into_iter().map(|s| s.sha256.to_ascii_lowercase()).collect())
         .unwrap_or_default()
 }
 
@@ -1159,7 +1159,7 @@ pub struct Problem {
     pub name: String,
     /// Of the container, or the file of the transmittal
     pub revision: String,
-    /// `missing` or `changed`
+    /// `missing`, `changed` or `unreadable`
     pub code: &'static str,
 }
 
@@ -1181,12 +1181,15 @@ pub fn verify(root: &Path) -> AppResult<Verification> {
     Ok(out)
 }
 
-/// `missing` or `changed`, when a file is not what it should be.
+/// `missing`, `changed` or `unreadable`, when a file is not what it should be.
 fn compare(root: &Path, rel: &str, sha256: &str) -> Option<&'static str> {
-    match inside(root, rel).and_then(|f| sha256_file(&f)) {
-        Ok(sha) if sha == sha256 => None,
+    let Ok(file) = inside(root, rel) else { return Some("missing") };
+    match sha256_file(&file) {
+        Ok(sha) if sha.eq_ignore_ascii_case(sha256) => None,
         Ok(_) => Some("changed"),
-        Err(_) => Some("missing"),
+        Err(_) if matches!(file.try_exists(), Ok(false)) => Some("missing"),
+        // Another program holds it, or the person may not read it
+        Err(_) => Some("unreadable"),
     }
 }
 

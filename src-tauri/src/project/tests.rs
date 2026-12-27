@@ -23,8 +23,13 @@ impl Site {
     }
 
     fn add(&self, name: &str, kind: &str, body: &str, sources: Vec<SourcePick>) -> String {
+        self.add_file(self.file(name, body), kind, sources)
+    }
+
+    fn add_file(&self, file: PathBuf, kind: &str, sources: Vec<SourcePick>) -> String {
+        let name = file.file_name().unwrap().to_string_lossy().into_owned();
         let r = Registration {
-            file: self.file(name, body),
+            file,
             fields: [("type".to_string(), kind.to_string()), ("number".to_string(), "1".to_string())].into(),
             title: format!("Title of {name}"),
             description: String::new(),
@@ -719,6 +724,8 @@ fn a_transmittal_holds_copies_lists_and_receipts() {
     let mut z = zip::ZipArchive::new(fs::File::open(&zip).unwrap()).unwrap();
     let names: Vec<String> = (0..z.len()).map(|i| z.by_index(i).unwrap().name().unwrap().into_owned()).collect();
     assert_eq!(names, ["transmittal.json", "transmittal.html", "T092-AL-0001_P01.xml", "T092-ST-0001_C01.csv"]);
+    let made = z.by_index(0).unwrap().last_modified().unwrap();
+    assert_eq!(format!("{:04}-{:02}-{:02}T{:02}:{:02}", made.year(), made.month(), made.day(), made.hour(), made.minute()), t.time[..16]);
     let out = s.dir.path().join("received");
     crate::install::extract_zip(&zip, &out).unwrap();
     let r = inspect_received(&s.root, &out).unwrap();
@@ -822,8 +829,24 @@ fn a_received_folder_is_only_read_and_never_trusted() {
     assert_eq!((r.files[0].name.as_str(), r.files[0].title.len()), ("N ", 200));
     assert_eq!(r.extra, ["extra.txt"]);
 
+    // One file is read once, however often the list names it, and not at all when its size says enough
+    let sized = |file: &str, sha: String, bytes: u64| serde_json::json!({ "file": file, "sha256": sha, "bytes": bytes });
+    write(serde_json::json!({ "format": "coypu-transmittal", "version": 1, "files": [
+        sized("good.csv", sha("good").to_uppercase(), 4), sized("good.csv", sha("good"), 4), sized("GOOD.csv", sha("good"), 4), sized("changed.csv", sha("other"), 6), sized("transmittal.json", sha("x"), 1),
+    ] }));
+    let statuses = |r: &Received| r.files.iter().map(|f| f.status).collect::<Vec<_>>();
+    assert_eq!(statuses(&inspect_received(&s.root, &folder).unwrap()), ["ok", "refused", "refused", "changed", "refused"]);
+
+    // A name that looks like another one is refused, and what is wrong with it is shown
+    fs::write(folder.join("b\u{202e}xslx.html"), "x").unwrap();
+    (0..120).for_each(|i| fs::write(folder.join(format!("more{i:03}.txt")), "x").unwrap());
+    write(serde_json::json!({ "format": "coypu-transmittal", "version": 1, "files": [entry("b\u{202e}xslx.html", "x")] }));
+    let r = inspect_received(&s.root, &folder).unwrap();
+    assert_eq!((r.files[0].status, r.files[0].file.as_str()), ("refused", "b\u{fffd}xslx.html"));
+    assert_eq!((r.extra.len(), r.extra_more, r.extra[0].as_str()), (50, 74, "changed.csv"));
+
     write(serde_json::json!({ "format": "coypu-transmittal", "version": 2, "files": [] }));
-    assert_eq!(inspect_received(&s.root, &folder).unwrap_err().code, "project_newer");
+    assert_eq!(inspect_received(&s.root, &folder).unwrap_err().code, "list_newer");
     write(serde_json::json!({ "format": "something", "version": 1 }));
     assert_eq!(inspect_received(&s.root, &folder).unwrap_err().code, "not_a_transmittal");
     #[cfg(unix)]
@@ -832,6 +855,46 @@ fn a_received_folder_is_only_read_and_never_trusted() {
         std::os::unix::fs::symlink(s.dir.path().join("secret.xml"), folder.join("link.xml")).unwrap();
         assert_eq!(inspect_received(&s.root, &folder).unwrap().files[0].status, "refused");
     }
+    write(serde_json::json!({ "format": "coypu-transmittal", "version": 1, "files": [entry("folder.csv", "x")] }));
+    fs::create_dir(folder.join("folder.csv")).unwrap();
+    assert_eq!(statuses(&inspect_received(&s.root, &folder).unwrap()), ["unreadable"]);
+    // Another program has the file open for itself alone
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        write(serde_json::json!({ "format": "coypu-transmittal", "version": 1, "files": [entry("good.csv", "good")] }));
+        let held = fs::OpenOptions::new().read(true).share_mode(0).open(folder.join("good.csv")).unwrap();
+        assert_eq!(statuses(&inspect_received(&s.root, &folder).unwrap()), ["unreadable"]);
+        drop(held);
+        assert_eq!(statuses(&inspect_received(&s.root, &folder).unwrap()), ["ok"]);
+    }
+}
+
+/// Windows and Office must stay careful with a file from outside, wherever its copies go.
+#[cfg(windows)]
+#[test]
+fn copies_keep_the_mark_of_a_file_from_outside() {
+    let s = site();
+    let from = s.file("a.xml", XML);
+    files::set_zone(&from, 3);
+    let id = s.add_file(from, "AL", vec![]);
+    s.go(&id, Stage::Shared).unwrap();
+    let c = s.get(&id);
+    assert_eq!(files::outside_zone(&working_file(&s.root, &id).unwrap().0), Some(3));
+    for v in &c.versions {
+        assert_eq!(files::outside_zone(&s.root.join(&v.content.path)), Some(3), "{}", v.content.revision);
+    }
+    issue(&s.root, "Ann", &request(vec![s.pick(&id, "P01")], true)).unwrap();
+    let v = load(&s.root).unwrap();
+    let folder = s.root.join(&v.transmittals[0].path);
+    assert_eq!(files::outside_zone(&folder.join("T092-AL-0001_P01.xml")), Some(3));
+    assert_eq!(files::outside_zone(&place(&s.root, &v.transmittals[0].id).unwrap()), Some(3));
+}
+
+#[test]
+fn dates_are_days_of_the_calendar() {
+    assert!(["2026-12-31", "2028-02-29", "2000-02-29"].iter().all(|d| history::is_date(d)));
+    assert!(!["2026-02-31", "2026-02-29", "1900-02-29", "2026-04-31", "2026-13-01", "2026-00-10", "2026-01-00", "26-01-01", "2026-1-1", "2026-01-01-01", ""].iter().any(|d| history::is_date(d)));
 }
 
 /// Events of a transmittal and of a container cannot take each other's place, and the largest one can be read.

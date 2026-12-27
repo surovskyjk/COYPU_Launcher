@@ -1,7 +1,7 @@
 // The dialogs of a project: create, add a file, record a version, share and publish.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, isAppError, type Container, type FileFacts, type Finding, type ProjectInfo, type ProjectView, type SourcePick, type Stage, type WorkingFile } from '../api';
-import { clear, h, icon, toast } from '../dom';
+import { clear, h, icon, toast, visible } from '../dom';
 import { fmt, fmtBytes, fmtDate, t } from '../i18n';
 import { DEFAULT_PATTERN, exampleName, latest, nextNumber, nextRevision, previewName, sourceCandidates, usedValues } from '../projects';
 import { saveSettings, store, workspacePath } from '../state';
@@ -228,7 +228,7 @@ export async function recordVersion(p: ProjectView, c: Container, working: Worki
             try {
               const facts = await api.projectInspectFile(p.path, f, c.id);
               file = f;
-              chosen.textContent = facts.name;
+              chosen.textContent = visible(facts.name);
               sources = sourcePicker(p, c.id, merge(facts.sources), facts.sources.length > 0);
               clear(place);
               place.append(sources.el);

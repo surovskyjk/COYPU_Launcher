@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Container, ProjectView, Stage, Version } from './api';
+import { visible } from './dom';
 import { exampleName, nextNumber, nextRevision, previewName, sendable, sourceCandidates, usedIn } from './projects';
 
 const version = (id: string, stage: Stage, revision: string, extra: Partial<Version> = {}): Version => ({
@@ -14,6 +15,11 @@ const project = (containers: Container[]): ProjectView => ({
 });
 
 describe('names', () => {
+  it('shows characters that would turn a name around', () => {
+    expect(visible('b\u202Exslx.html')).toBe('b\uFFFDxslx.html');
+    expect(visible('Trať Köln – 1:500 “A”')).toBe('Trať Köln – 1:500 “A”');
+  });
+
   it('shows the name while it is being typed', () => {
     expect(previewName('{project}-{type}-{number:4}', { project: 'T092', number: '7' })).toBe('T092-…-0007');
     expect(exampleName('{project}_{type:3}.{number:3}', '')).toBe('ABC_M3X.001');

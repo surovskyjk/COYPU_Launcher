@@ -112,7 +112,7 @@ export async function checkReceived(p: ProjectView): Promise<ProjectView | null>
   const r: Received = await api.transmittalInspect(p.path, folder);
   let project = p;
   const body = h('tbody');
-  const mark = { ok: 'good', changed: 'bad', missing: 'bad', refused: 'bad' } as const;
+  const mark = { ok: 'good', changed: 'bad', missing: 'bad', unreadable: 'warn', refused: 'bad' } as const;
 
   const add = async (f: ReceivedFile) => {
     try {
@@ -136,7 +136,9 @@ export async function checkReceived(p: ProjectView): Promise<ProjectView | null>
         : f.path ? h('button', { class: 'btn small', type: 'button', onclick: () => add(f) }, icon('plus', 14), x.add) : null))));
   };
   render();
-  const bad = r.files.filter((f) => f.status !== 'ok').length;
+  const unreadable = r.files.filter((f) => f.status === 'unreadable').length;
+  const bad = r.files.filter((f) => f.status !== 'ok').length - unreadable;
+  const extra = r.extra.join(', ');
   const col = t().projects.col;
   await modal({
     title: fmt(x.title, { n: `${r.code} ${r.number}`.trim() }),
@@ -146,10 +148,11 @@ export async function checkReceived(p: ProjectView): Promise<ProjectView | null>
       r.note ? h('p', { class: 'pre' }, r.note) : '',
       bad || !r.files.length
         ? h('p', { class: 'verdict mismatch' }, icon('x', 18), h('span', null, r.files.length ? plural(x.bad, bad) : x.empty))
-        : h('p', { class: 'verdict verified' }, icon('shield', 18), h('span', null, plural(x.good, r.files.length))),
+        : unreadable ? '' : h('p', { class: 'verdict verified' }, icon('shield', 18), h('span', null, plural(x.good, r.files.length))),
+      unreadable ? h('p', { class: 'verdict unknown' }, icon('warn', 18), h('span', null, plural(x.unreadable, unreadable))) : '',
       h('div', { class: 'table-wrap' }, h('table', { class: 'data' },
         h('thead', null, h('tr', null, ...[x.file, col.revision, col.state, ''].map((c) => h('th', { scope: 'col' }, c)))), body)),
-      r.extra.length ? h('p', { class: 'muted' }, fmt(x.extra, { l: r.extra.join(', ') })) : '',
+      r.extra.length ? h('p', { class: 'muted' }, fmt(x.extra, { l: r.extraMore ? fmt(x.more, { l: extra, n: r.extraMore }) : extra })) : '',
       h('p', { class: 'muted' }, x.help),
     ],
     buttons: [{ value: 'ok', label: t().common.close, kind: 'primary' }],

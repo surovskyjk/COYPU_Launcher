@@ -49,10 +49,12 @@ people. `transmittal.html` has no scripts and loads nothing.
 | `files[].type` | `landxml`, `coypu`, `coypuf`, `coypub`, `ifc`, `csv`, `tdu-project`, `json`, `pdf`, `image`, `html`, `dxf`, `gpkg`, `xlsx` or `docx` |
 | `files[].state` | `shared` or `published` |
 | `files[].sha256` | of the file's bytes, 64 lowercase hexadecimal digits |
+| `files[].bytes` | the size. A reader can tell a changed file from it without reading the file. May be missing |
 | `files[].sources` | what the file was made from, as far as the project knows. These files need not be part of the transmittal |
 
 At most 400 files.
 
-**For a reader:** treat the file as untrusted. Refuse a `file` that holds a folder, a drive or a link. Unknown fields are to be
+**For a reader:** treat the file as untrusted. Refuse a `file` that holds a folder, a drive or a link, that has invisible
+characters or turns the direction of the text, or that the list named before (in any letter case). Unknown fields are to be
 ignored. The checksums show that the files arrived whole; whoever can change a file can also change the list, so they do
 not prove who sent it.
