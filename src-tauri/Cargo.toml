@@ -30,6 +30,10 @@ dirs = "7"
 open = "5"
 thiserror = "2"
 
+# Already part of the build through Tauri; used to see whether the process that holds a Builder project still runs
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_SystemInformation", "Win32_System_Threading"] }
+
 [dev-dependencies]
 tempfile = "3"
 

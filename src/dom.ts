@@ -52,7 +52,11 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const ICONS: Record<string, string> = {
   home: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5',
   tools: 'M4 7h16M4 12h16M4 17h10M17 15l2 2 3-4',
+  projects: 'M4 4h16v5H4zM4 15h16v5H4zM8 9v6M16 9v6M8 6.5h.01M8 17.5h.01',
   files: 'M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6',
+  plus: 'M12 5v14M5 12h14',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-5 15-5 16 0',
   guides: 'M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h12M8 7h6',
   academy: 'M2 9l10-5 10 5-10 5zM6 11v5c2 2 10 2 12 0v-5M22 9v6',
   folders: 'M3 6h6l2 2h10v11H3zM3 10h18',

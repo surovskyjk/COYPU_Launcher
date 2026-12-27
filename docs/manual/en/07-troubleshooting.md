@@ -1,6 +1,6 @@
 # 7 Troubleshooting
 
-[Contents](index.md) · Previous: [Settings and privacy](06-settings-and-privacy.md)
+[Contents](index.md) · Previous: [Settings and privacy](06-settings-and-privacy.md) · Next: [Projects](08-projects.md)
 
 ## Installing and starting the launcher
 
@@ -63,6 +63,17 @@ the workspace; save or export into the workspace folders, or open the file with 
 **COYPU Karto does not show a line I added.** The project needs the COYPU Karto dataset: the preview must say
 **Contains the COYPU Karto dataset**. If it does not, open the project in COYPU, run the calculation and save
 it again. Then reload the data in COYPU Karto.
+
+## Projects
+
+| Message | What to do |
+|---|---|
+| **This folder is not a COYPU project (…).** | Choose the folder that holds `coypu-project.json`, not one above or below it. |
+| **Somebody changed this in the meantime. The newest state is shown now; please try again.** | Look at the new state, then repeat your change. |
+| **Two people changed this file at the same time** | Choose the change that counts (see [Projects](08-projects.md#working-together-in-one-folder)). |
+| **The history of … is incomplete.** | The folder is probably still being synchronised. Wait, then click **Refresh**. If it stays, put the folder `history` back from a backup. |
+| **The history of … is damaged** | A file in `history` was changed. Put it back from a backup. Until then the launcher refuses changes. |
+| **Files that do not match the history** | A recorded file was changed or deleted outside the launcher. Put it back from a backup. |
 
 ## Reporting a problem
 

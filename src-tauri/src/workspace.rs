@@ -132,7 +132,7 @@ pub fn folders(paths: &Paths, manifest: &Manifest) -> Vec<FolderInfo> {
     out
 }
 
-const SCAN_KEYS: &[&str] = &["landxml", "coypu", "coypuf", "coypub", "csv", "tdu-project", "json", "pdf", "image", "html", "dxf", "gpkg", "xlsx", "docx"];
+const SCAN_KEYS: &[&str] = &["landxml", "coypu", "coypuf", "coypub", "ifc", "csv", "tdu-project", "json", "pdf", "image", "html", "dxf", "gpkg", "xlsx", "docx"];
 
 /// Files of known types under the workspace, newest first.
 pub fn scan(paths: &Paths, limit: usize) -> Vec<WorkspaceFile> {
@@ -160,6 +160,10 @@ fn walk(root: &Path, dir: &Path, depth: u32, budget: &mut u32, out: &mut Vec<Wor
             continue;
         }
         if meta.is_dir() {
+            // A project has a screen of its own; its copies and history would only fill this list
+            if path.join(crate::project::MARKER).exists() {
+                continue;
+            }
             walk(root, &path, depth + 1, budget, out, limit);
         } else if meta.is_file() {
             let key = type_key(&path);
@@ -235,7 +239,12 @@ mod tests {
         let f = p.workspace.join("COYPU").join("line 092.coypu");
         fs::write(&f, b"PK").unwrap();
         fs::write(p.workspace.join("Feeder").join("notes.exe"), b"MZ").unwrap();
+        let project = p.workspace.join("Projects").join("Demo");
+        fs::create_dir_all(&project).unwrap();
+        fs::write(project.join(crate::project::MARKER), b"{}").unwrap();
+        fs::write(project.join("copy.coypu"), b"PK").unwrap();
         let files = scan(&p, 100);
+        assert!(!files.iter().any(|w| w.name == "copy.coypu"), "files of a project are not listed");
         assert!(files.iter().any(|w| w.type_key == "coypu"));
         assert!(!files.iter().any(|w| w.name == "notes.exe"));
         let copied = send_to_karto(&p, &f).unwrap();

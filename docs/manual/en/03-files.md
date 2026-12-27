@@ -21,6 +21,8 @@ list filter it by type (**All**, **COYPU project**, **CSV table**, **LandXML ali
 chip shows how many files of that type there are. **Rescan** reads the workspace again, for example after a
 tool has saved a new file.
 
+Folders of projects are not listed here; see [Projects](08-projects.md).
+
 The launcher only reads the files. It never changes them.
 
 ## What the preview shows
@@ -33,7 +35,7 @@ The launcher only reads the files. It never changes them.
 | CSV table (for example COYPU Feeder's stations) | The first rows as a table and the number of rows |
 | JSON, text | A summary and the beginning of the text |
 | Image (PNG, JPEG, WebP) | The image; SVG files are shown as text |
-| Other types (PDF, DXF, Excel, Word…) | Name, size, date; open them in their own program |
+| Other types (IFC, PDF, DXF, Excel, Word…) | Name, size, date; open them in their own program |
 
 At the bottom of every preview, the file's name unfolds to its size, date and full path.
 
