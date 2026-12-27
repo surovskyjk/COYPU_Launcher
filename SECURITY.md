@@ -18,7 +18,8 @@ You will get an answer as soon as possible; fixes are released as a new launcher
   only after you explicitly confirm it; the tool card then marks it as installed without a published checksum.
 - **Safe unpacking.** ZIP entries with absolute paths, `..`, drive letters or symbolic links are rejected;
   size and entry-count limits stop archive bombs. Packages are unpacked into a staging folder and moved
-  into place only when complete.
+  into place only when complete. The version they replace is moved aside in one step and deleted last, so a
+  failed installation leaves it as it was.
 - **Projects are untrusted input.** Others can write to a shared project folder. The launcher accepts only relative
   paths inside the project, without `..`, drive, stream or device names, and refuses symbolic links and junctions on the way.
   Every history entry must match the SHA-256 in its file name, and every recorded file is compared with its SHA-256 before
@@ -35,10 +36,12 @@ You will get an answer as soon as possible; fixes are released as a new launcher
   credentials. Tool-specific keys (for example a basemap key) stay in the tools themselves, in the
   operating system's credential store.
 - **Least privilege.** Per-user installation, no administrator rights. The web interface has a strict
-  Content Security Policy, loads nothing remote, and may only call the launcher's own commands plus the
-  system file/folder picker. Web pages open in your browser only for an allowlisted set of sites, and files
-  are handed to their default program only for document types (never executables or scripts).
-- **Reproducible CI.** Release builds run on GitHub-hosted runners with first-party actions pinned to
+  Content Security Policy, loads nothing remote, and may only call the launcher's own commands, listen to its
+  events and open the system file/folder picker. Web pages open in your browser only for an allowlisted set of
+  sites, and files are handed to their default program only for document types (never executables or scripts).
+- **Careful deleting.** Uninstalling removes only the version folders the launcher made itself. Other files in the
+  tools folder stay, and the launcher refuses a tools folder that holds the workspace.
+- **Builds in public.** Release builds run on GitHub-hosted runners with first-party actions pinned to
   commit hashes, and publish a `SHA256SUMS` file with the installer.
 
 ## Supported versions

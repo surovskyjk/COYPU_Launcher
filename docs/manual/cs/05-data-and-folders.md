@@ -48,15 +48,18 @@ i po odstranění dat launcheru.
 | **Mezipaměť stahování** | Právě stahované balíčky. Ikona koše (**Vyprázdnit mezipaměť stahování**) ji vyprázdní. |
 | řádek pro každý nástroj | Složka aktivní verze každého nainstalovaného nástroje. |
 
-Jde o programové soubory: lze je smazat, launcher je umí nainstalovat znovu. Raději ale použijte
-**Odinstalovat** na obrazovce **Nástroje** než ruční mazání, aby seznam launcheru zůstal správný.
+Jde o programové soubory, které launcher umí nainstalovat znovu. Místo ručního mazání použijte
+**Odinstalovat** na obrazovce **Nástroje**, aby seznam launcheru zůstal správný. COYPU a COYPU Karto tu mají
+i vlastní soubory, viz [Data nástrojů](#data-nástrojů).
 
 **Změnit složku nástrojů…** přesměruje budoucí instalace do jiné složky, například na jiný disk. Je dostupné
-jen tehdy, když není nainstalován žádný nástroj; nejprve všechny nástroje odinstalujte.
+jen tehdy, když není nainstalován žádný nástroj; nejprve všechny nástroje odinstalujte. Zvolte prázdnou
+složku. Složku, ve které leží pracovní složka, launcher odmítne, protože v ní při odinstalaci nástroje maže
+soubory.
 
 ## Data nástrojů
 
-Nastavení a mezipaměti, které si nástroje zapisují samy, mimo pracovní složku i mimo instalaci:
+Nastavení a mezipaměti, které si nástroje zapisují samy, mimo pracovní složku:
 
 | Složka | Obsah |
 |---|---|
@@ -69,5 +72,7 @@ COYPU uchovává konfiguraci a vozidla ve své instalační složce; launcher ob
 zkopíruje do každé nové verze, takže vaše předvolby a vozidla aktualizaci přežijí. Stejně se přenáší místní
 konfigurace a data COYPU Karto uvnitř jeho instalace.
 
-Launcher data nástrojů nikdy nemaže. Chcete-li nástroj úplně vynulovat, ukončete ho a jeho datovou složku
-smažte sami.
+**Odinstalace COYPU smaže jeho složky `config` a `vehicles`**, protože leží v instalaci. Totéž platí pro to, co má
+v instalaci COYPU Karto. Chcete-li tyto soubory zachovat, nejprve si je zkopírujte: místo otevře **Instalační
+složka** na kartě nástroje. Data nástrojů, která leží jinde, launcher nikdy nemaže. Chcete-li nástroj úplně
+vynulovat, ukončete ho a jeho datovou složku smažte sami.

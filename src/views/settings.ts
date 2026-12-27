@@ -30,7 +30,7 @@ export function settingsView(): View {
       title: d.settings.resetTitle,
       body: [
         h('p', null, d.settings.resetConfirm),
-        check(d.settings.resetAlsoTools, null, false, (v) => { removeTools = v; }),
+        check(d.settings.resetAlsoTools, d.settings.resetAlsoToolsHelp, false, (v) => { removeTools = v; }),
       ],
       buttons: [{ value: 'no', label: d.common.cancel, kind: 'primary' }, { value: 'yes', label: d.settings.resetButton.replace('…', ''), kind: 'danger' }],
     });

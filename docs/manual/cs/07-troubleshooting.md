@@ -36,7 +36,8 @@ příčinou není: launcher ho pak ignoruje a spustí se jako poprvé.)
 | **Balíček obsahuje nebezpečné cesty a byl odmítnut.** | Archiv se pokusil zapisovat mimo svou složku. Nepoužívejte ho a nahlaste to. |
 | **Tento soubor není balíčkem tohoto nástroje (…).** | Vybrali jste balíček jiného nástroje nebo jiný druh souboru. |
 | **Vydání neobsahuje balíček pro Windows.** | Nejnovější vydání nemá soubor, který launcher rozpozná. Počkejte na další vydání nebo balíček nainstalujte ručně. |
-| **Nejprve nástroj ukončete.** | Nástroj běží. Ukončete ho (u COYPU Karto a TrackDesignUtility zavřete jejich okno konzole) a zkuste to znovu. |
+| **Nejprve nástroj ukončete.** | Nástroj nebo jeho starší verze běží, nebo je v jeho složce otevřené okno konzole. Nástroj zůstal beze změny. Ukončete ho (u COYPU Karto a TrackDesignUtility zavřete jejich okno konzole) a zkuste to znovu. |
+| **Zvolte jinou složku. Ve složce nástrojů a v mezipaměti stahování launcher maže soubory, …** | Pracovní složka by ležela ve složce nástrojů, nebo jedna z nich v mezipaměti stahování. Zvolte pro nástroje samostatnou prázdnou složku. Stejná zpráva se objeví, když projekt zakládáte v mezipaměti stahování nebo ve složce nainstalované verze. |
 | **Pro tento nástroj ještě běží jiná operace.** | Počkejte, až se dokončí probíhající instalace. |
 | **Program nebyl v instalační složce nalezen. Nainstalujte nástroj znovu.** | Instalace není úplná, například když antivirový program odstranil soubor. Nástroj odinstalujte a nainstalujte znovu. |
 

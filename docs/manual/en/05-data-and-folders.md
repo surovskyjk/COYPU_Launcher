@@ -48,15 +48,17 @@ even when you remove the launcher's data.
 | **Download cache** | Packages being downloaded. The bin icon (**Clear download cache**) empties it. |
 | one line per tool | The folder of the active version of each installed tool. |
 
-These are program files: safe to delete, because the launcher can install them again. Use **Uninstall** on
-the **Tools** screen rather than deleting them by hand, so that the launcher's list stays correct.
+These are program files, and the launcher can install them again. Use **Uninstall** on the **Tools** screen
+rather than deleting them by hand, so that the launcher's list stays correct. COYPU and COYPU Karto also keep
+files of their own here, see [Tool data](#tool-data).
 
 **Change tools folder…** moves future installations to another folder, for example to another drive. It is
-available only when no tool is installed; uninstall all tools first.
+available only when no tool is installed; uninstall all tools first. Choose an empty folder. The launcher
+refuses a folder that holds the workspace, because it deletes files there when it uninstalls a tool.
 
 ## Tool data
 
-Settings and caches the tools write themselves, outside the workspace and outside the installation:
+Settings and caches the tools write themselves, outside the workspace:
 
 | Folder | Contents |
 |---|---|
@@ -69,5 +71,7 @@ COYPU keeps its configuration and vehicles inside its installation folder; the l
 every new version when it updates COYPU, so your presets and vehicles survive an update. The same happens
 with COYPU Karto's local configuration and data inside its installation.
 
-The launcher never deletes tool data. To reset a tool completely, close it and delete its data folder
-yourself.
+**Uninstalling COYPU deletes its `config` and `vehicles` folders**, because they lie in its installation. The
+same holds for what COYPU Karto keeps in its installation. If you want to keep these files, copy them first:
+**Installation folder** on the tool's card opens the place. The launcher never deletes tool data that lies
+elsewhere. To reset a tool completely, close it and delete its data folder yourself.

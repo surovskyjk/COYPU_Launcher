@@ -68,7 +68,7 @@ Při prvním spuštění launcher zobrazí uvítací okno. Dokud jej nepotvrdít
 | Data okna vestavěného webového zobrazení | `%LOCALAPPDATA%\io.github.surovskyjk.coypu-launcher` |
 | Vaše práce | pracovní složka, výchozí `Dokumenty\COYPU` |
 
-Všechny tyto složky i s velikostí najdete na obrazovce **Data a složky**.
+Pracovní složku, nainstalované nástroje a mezipaměť stahování najdete i s velikostí na obrazovce **Data a složky**.
 
 ## Aktualizace launcheru
 

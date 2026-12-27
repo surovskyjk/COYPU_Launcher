@@ -67,7 +67,7 @@ At the first start the launcher shows a welcome dialog. Nothing is sent anywhere
 | Window data of the built-in web view | `%LOCALAPPDATA%\io.github.surovskyjk.coypu-launcher` |
 | Your work | the workspace, by default `Documents\COYPU` |
 
-All of these folders are listed, with their sizes, on the **Data & folders** screen.
+The workspace, the installed tools and the download cache are listed, with their sizes, on the **Data & folders** screen.
 
 ## Updating the launcher
 
