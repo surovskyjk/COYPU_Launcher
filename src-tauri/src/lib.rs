@@ -343,17 +343,12 @@ fn unknown_version(sha256: &str) -> String {
     format!("file-{}", &sha256[..8])
 }
 
-/// Remove a tool from the disk and from the list. Versions in use stay in both, so that it can be tried again.
+/// Remove a tool from the disk and from the list. If a version is in use, everything stays in both.
 fn uninstall(state: &AppState, paths: &Paths, tool: &Tool) -> AppResult<()> {
-    let Some(installed) = state.manifest.lock().unwrap().tools.remove(&tool.id) else { return Ok(()) };
-    let versions = install::remove_versions(&paths.tools, &tool.id, &installed.versions);
-    let in_use = !versions.is_empty();
-    if in_use {
-        let active = versions.last().map(|v| v.version.clone());
-        state.manifest.lock().unwrap().tools.insert(tool.id.clone(), ToolInstall { active, versions });
-    }
-    state.save_manifest()?;
-    if in_use { Err(AppError::new("running", tool.id.clone())) } else { Ok(()) }
+    let Some(installed) = state.manifest.lock().unwrap().tools.get(&tool.id).cloned() else { return Ok(()) };
+    install::remove_tool(&paths.tools, &tool.id, &installed)?;
+    state.manifest.lock().unwrap().tools.remove(&tool.id);
+    state.save_manifest()
 }
 
 #[tauri::command]
@@ -508,8 +503,12 @@ fn reset_launcher(state: State<'_, AppState>, remove_tools: bool) -> AppResult<(
     }
     let paths = state.paths()?;
     if remove_tools {
+        // Asked for every tool first, so that nothing is removed when one of them is in use
         for tool in &catalog().tools {
             not_running(&state, &tool.id)?;
+            if state.manifest.lock().unwrap().tools.get(&tool.id).is_some_and(|i| install::tool_runs(&paths.tools, &tool.id, i)) {
+                return Err(AppError::new("running", tool.id.clone()));
+            }
         }
         for tool in &catalog().tools {
             uninstall(&state, &paths, tool)?;

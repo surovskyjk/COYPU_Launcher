@@ -333,26 +333,72 @@ fn remove_inside(root: &Path, dir: &Path) -> AppResult<()> {
     Ok(())
 }
 
-/// Remove versions of a tool, and the folder of the tool if nothing else is in it. The folder can hold
+/// The listed versions that are on the disk. A path outside the folder of the tool can come only from a damaged list.
+fn on_disk<'a>(tool_root: &Path, versions: &'a [InstalledVersion]) -> Vec<&'a InstalledVersion> {
+    versions.iter().filter(|v| v.path.parent() == Some(tool_root) && v.path.is_dir()).collect()
+}
+
+/// Where a version waits to be deleted. It is moved first, because a folder moves in one step or not at all.
+fn aside(tool_root: &Path, v: &InstalledVersion) -> PathBuf {
+    tool_root.join(format!(".removed-{}", v.version))
+}
+
+/// Delete what was moved aside, and the folder of the tool if nothing else is in it. The folder can hold
 /// files of the user: `coypu` in a tools folder such as `Documents` is the workspace `COYPU` on Windows.
-/// Returns the versions that are in use; nothing in them is deleted.
-pub fn remove_versions(tools_root: &Path, id: &str, versions: &[InstalledVersion]) -> Vec<InstalledVersion> {
-    let tool_root = tools_root.join(id);
-    let mut in_use = Vec::new();
-    for v in versions.iter().filter(|v| v.path.parent() == Some(&tool_root) && v.path.is_dir()) {
-        // The move is refused too when a program holds a file open or works in the folder
-        if runs_from(&v.path) || fs::rename(&v.path, tool_root.join(format!(".removed-{}", v.version))).is_err() {
-            in_use.push(v.clone());
-        }
-    }
-    for e in fs::read_dir(&tool_root).into_iter().flatten().flatten() {
+fn sweep(tools_root: &Path, tool_root: &Path) {
+    for e in fs::read_dir(tool_root).into_iter().flatten().flatten() {
         let name = e.file_name().to_string_lossy().into_owned();
         if [".staging-", ".replaced-", ".removed-"].iter().any(|p| name.starts_with(p)) {
             let _ = remove_inside(tools_root, &e.path());
         }
     }
-    let _ = fs::remove_dir(&tool_root);
+    let _ = fs::remove_dir(tool_root);
+}
+
+/// Remove old versions after an update, each one for itself. Returns the versions that are in use;
+/// nothing in them is deleted.
+pub fn remove_versions(tools_root: &Path, id: &str, versions: &[InstalledVersion]) -> Vec<InstalledVersion> {
+    let tool_root = tools_root.join(id);
+    let mut in_use = Vec::new();
+    for v in on_disk(&tool_root, versions) {
+        // The move is refused too when a program holds a file open or works in the folder
+        if runs_from(&v.path) || fs::rename(&v.path, aside(&tool_root, v)).is_err() {
+            in_use.push(v.clone());
+        }
+    }
+    sweep(tools_root, &tool_root);
     in_use
+}
+
+/// Whether a version of the tool runs, also one that was not started by the launcher.
+pub fn tool_runs(tools_root: &Path, id: &str, install: &ToolInstall) -> bool {
+    on_disk(&tools_root.join(id), &install.versions).iter().any(|v| runs_from(&v.path))
+}
+
+/// Uninstall a tool: every version goes, or none if one of them is in use. Without that, an old version that
+/// still runs would stay, and the active one would be gone with the settings and catalogues kept in it.
+pub fn remove_tool(tools_root: &Path, id: &str, install: &ToolInstall) -> AppResult<()> {
+    let in_use = || AppError::new("running", id);
+    if tool_runs(tools_root, id, install) {
+        return Err(in_use());
+    }
+    let tool_root = tools_root.join(id);
+    let mut versions = on_disk(&tool_root, &install.versions);
+    // The active version goes last, so it never has to be moved back
+    versions.sort_by_key(|v| Some(&v.version) == install.active.as_ref());
+    for (i, v) in versions.iter().enumerate() {
+        // What an earlier removal could not delete would be in the way
+        let _ = remove_inside(tools_root, &aside(&tool_root, v));
+        // Refused when a program holds a file open or works in the folder
+        if fs::rename(&v.path, aside(&tool_root, v)).is_err() {
+            for moved in &versions[..i] {
+                fs::rename(aside(&tool_root, moved), &moved.path)?;
+            }
+            return Err(in_use());
+        }
+    }
+    sweep(tools_root, &tool_root);
+    Ok(())
 }
 
 pub fn dir_size(path: &Path, budget: &mut u32) -> (u64, u64) {
@@ -479,6 +525,11 @@ mod tests {
         InstalledVersion { version: version.into(), path, installed_at: String::new(), asset: "COYPU.exe".into(), sha256: String::new(), verified: true }
     }
 
+    /// A tool with these versions, the last one active.
+    fn tool_with(versions: &[InstalledVersion]) -> ToolInstall {
+        ToolInstall { active: versions.last().map(|v| v.version.clone()), versions: versions.to_vec() }
+    }
+
     #[test]
     fn a_failed_replacement_keeps_the_installed_version() {
         let t = tempfile::tempdir().unwrap();
@@ -523,13 +574,68 @@ mod tests {
         fs::create_dir_all(docs.join("coypu/.staging-0.5.0")).unwrap();
         // A path outside the folder of the tool can come only from a damaged list
         let elsewhere = installed("0.1.0", workspace.clone());
-        assert!(remove_versions(&docs, "coypu", &[installed("0.4.0", path.clone()), elsewhere]).is_empty());
+        remove_tool(&docs, "coypu", &tool_with(&[elsewhere, installed("0.4.0", path.clone())])).unwrap();
         assert!(!path.exists() && !docs.join("coypu/.staging-0.5.0").exists());
         assert!(workspace.join("Feeder/line.xml").is_file());
         // A folder with nothing else in it goes too
         let path = place_package(tool("feeder").unwrap(), "1", "x", &empty_zip(t.path()), &docs, None).unwrap();
-        remove_versions(&docs, "feeder", &[installed("1", path)]);
+        remove_tool(&docs, "feeder", &tool_with(&[installed("1", path)])).unwrap();
         assert!(!docs.join("feeder").exists());
+    }
+
+    #[test]
+    fn a_tool_is_removed_whole_or_not_at_all() {
+        let t = tempfile::tempdir().unwrap();
+        let root = t.path().join("coypu");
+        let versions = ["0.3.0", "0.4.0", "0.5.0"].map(|v| installed(v, root.join(v)));
+        for v in &versions {
+            fs::create_dir_all(v.path.join("vehicles")).unwrap();
+            fs::write(v.path.join("vehicles/mine.json"), &v.version).unwrap();
+        }
+        // The active version need not be the newest one
+        let tool = ToolInstall { active: Some("0.3.0".into()), versions: versions.to_vec() };
+        for blocked in ["0.5.0", "0.3.0"] {
+            // One version cannot be moved: another program works in its folder, or a file is in the way
+            #[cfg(windows)]
+            let mut program = start_waiting(&command_processor(), &root.join(blocked));
+            #[cfg(not(windows))]
+            let file = root.join(format!(".removed-{blocked}"));
+            #[cfg(not(windows))]
+            fs::write(&file, b"").unwrap();
+            assert_eq!(remove_tool(t.path(), "coypu", &tool).unwrap_err().code, "running");
+            for v in &versions {
+                assert_eq!(fs::read_to_string(v.path.join("vehicles/mine.json")).unwrap(), v.version);
+            }
+            #[cfg(windows)]
+            stop(&mut program);
+            #[cfg(not(windows))]
+            fs::remove_file(file).unwrap();
+        }
+        // The rest of an earlier removal is not in the way
+        fs::create_dir_all(root.join(".removed-0.5.0/vehicles")).unwrap();
+        remove_tool(t.path(), "coypu", &tool).unwrap();
+        assert!(!root.exists());
+    }
+
+    /// Any program that waits: the command processor does until its input ends.
+    #[cfg(windows)]
+    fn command_processor() -> PathBuf {
+        PathBuf::from(std::env::var_os("SystemRoot").unwrap()).join("System32/cmd.exe")
+    }
+
+    #[cfg(windows)]
+    fn start_waiting(program: &Path, folder: &Path) -> std::process::Child {
+        let (null, piped) = (std::process::Stdio::null, std::process::Stdio::piped);
+        let mut child = std::process::Command::new(program).current_dir(folder).stdin(piped()).stdout(null()).stderr(null()).spawn().unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        assert!(child.try_wait().unwrap().is_none());
+        child
+    }
+
+    #[cfg(windows)]
+    fn stop(child: &mut std::process::Child) {
+        child.kill().unwrap();
+        child.wait().unwrap();
     }
 
     /// The tool was started outside the launcher, so the launcher does not know that it runs.
@@ -539,26 +645,29 @@ mod tests {
         let t = tempfile::tempdir().unwrap();
         let tools = t.path().join("Tools");
         let coypu = tool("coypu").unwrap();
-        // Any program that waits: the command processor does until its input ends
-        let exe = PathBuf::from(std::env::var_os("SystemRoot").unwrap()).join("System32/cmd.exe");
-        let v = installed("0.4.0", place_package(coypu, "0.4.0", "COYPU.exe", &exe, &tools, None).unwrap());
+        let v = installed("0.4.0", place_package(coypu, "0.4.0", "COYPU.exe", &command_processor(), &tools, None).unwrap());
         fs::create_dir_all(v.path.join("vehicles")).unwrap();
         fs::write(v.path.join("vehicles/mine.json"), b"{}").unwrap();
-        let (null, piped) = (std::process::Stdio::null, std::process::Stdio::piped);
         let new = t.path().join("COYPU.exe");
         fs::write(&new, b"new").unwrap();
+        // An update came while the old version was running
+        let updated = installed("0.5.0", place_package(coypu, "0.5.0", "COYPU.exe", &new, &tools, Some(&v)).unwrap());
+        let both = tool_with(&[v.clone(), updated.clone()]);
         // Windows itself refuses to move the folder only when the program also works in it
         for folder in [t.path(), v.path.as_path()] {
-            let mut child = std::process::Command::new(v.path.join("COYPU.exe")).current_dir(folder).stdin(piped()).stdout(null()).stderr(null()).spawn().unwrap();
-            std::thread::sleep(std::time::Duration::from_millis(500));
-            assert!(child.try_wait().unwrap().is_none());
+            let mut child = start_waiting(&v.path.join("COYPU.exe"), folder);
             assert_eq!(place_package(coypu, "0.4.0", "COYPU.exe", &new, &tools, Some(&v)).unwrap_err().code, "running");
             assert_eq!(remove_versions(&tools, "coypu", std::slice::from_ref(&v)).len(), 1);
-            assert!(v.path.join("vehicles/mine.json").is_file() && v.path.join("COYPU.exe").is_file());
-            child.kill().unwrap();
-            child.wait().unwrap();
+            assert!(tool_runs(&tools, "coypu", &both));
+            assert_eq!(remove_tool(&tools, "coypu", &both).unwrap_err().code, "running");
+            for v in &both.versions {
+                assert!(v.path.join("vehicles/mine.json").is_file() && v.path.join("COYPU.exe").is_file());
+            }
+            stop(&mut child);
         }
         assert!(remove_versions(&tools, "coypu", &[v]).is_empty());
+        assert!(updated.path.join("vehicles/mine.json").is_file());
+        remove_tool(&tools, "coypu", &both).unwrap();
         assert!(!tools.join("coypu").exists());
     }
 
