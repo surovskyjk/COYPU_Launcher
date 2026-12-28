@@ -1,4 +1,4 @@
-// Settings: language, updates, animations, the Builder checkout, and removing the launcher's data.
+// Settings: language, updates, theme, animations, the Builder checkout, and removing the launcher's data.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, type Settings } from '../api';
 import { h, icon, modal, toast } from '../dom';
@@ -14,7 +14,7 @@ export function settingsView(): View {
 
   const radio = <T extends string>(name: string, value: T, options: [T, string][], onPick: (v: T) => void) =>
     h('div', { class: 'radios', role: 'radiogroup' }, ...options.map(([v, label]) =>
-      h('label', { class: `radio${v === value ? ' active' : ''}` },
+      h('label', { class: 'radio' },
         h('input', { type: 'radio', name, value: v, checked: v === value, onchange: () => onPick(v) }), h('span', null, label))));
 
   const check = (label: string, help: string | null, checked: boolean, onChange: (v: boolean) => void) =>
@@ -57,6 +57,9 @@ export function settingsView(): View {
       check(d.settings.autoCheck, d.settings.autoCheckHelp, s.autoCheckUpdates, (v) => save({ autoCheckUpdates: v })),
       check(d.settings.keepPrevious, null, s.keepPreviousVersion, (v) => save({ keepPreviousVersion: v }))),
     h('section', { class: 'card' },
+      h('h2', null, d.settings.theme),
+      radio('theme', s.theme, [['auto', d.settings.themeAuto], ['light', d.settings.themeLight], ['dark', d.settings.themeDark]], (v) => save({ theme: v }))),
+    h('section', { class: 'card' },
       h('h2', null, d.settings.motion),
       radio('motion', s.motion, [['auto', d.settings.motionAuto], ['reduced', d.settings.motionReduced], ['off', d.settings.motionOff]], (v) => save({ motion: v }))),
     h('section', { class: 'card' },
@@ -64,18 +67,18 @@ export function settingsView(): View {
       h('p', { class: 'muted' }, d.settings.builderHelp),
       h('div', { class: 'path-row' },
         h('code', { class: 'path' }, checkout ?? d.settings.notSet),
-        h('button', { class: 'btn small', type: 'button', onclick: async () => {
+        h('button', { class: 'btn', type: 'button', onclick: async () => {
           const dir = await open({ directory: true, multiple: false });
           if (typeof dir === 'string') save({ devCheckouts: { ...store.info.settings.devCheckouts, builder: dir } });
-        } }, icon('code', 14), d.common.change),
-        checkout ? h('button', { class: 'btn small ghost', type: 'button', onclick: () => {
+        } }, icon('code', 16), d.common.change),
+        checkout ? h('button', { class: 'btn', type: 'button', onclick: () => {
           const rest = { ...store.info.settings.devCheckouts };
           delete rest.builder;
           save({ devCheckouts: rest });
         } }, d.tools.devCheckoutClear) : null)),
     h('section', { class: 'card' },
       h('h2', null, d.settings.privacy),
-      h('a', { class: 'btn small ghost', href: '#/about' }, icon('shield', 14), d.settings.privacyOpen)),
+      h('a', { class: 'btn', href: '#/about' }, icon('shield', 16), d.settings.privacyOpen)),
     h('section', { class: 'card danger-zone' },
       h('h2', null, d.settings.resetTitle),
       h('p', { class: 'muted' }, d.settings.resetHelp),

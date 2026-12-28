@@ -6,7 +6,7 @@
 
 ![Seznam návodů](../img/cs/09-guides.png)
 
-Obrazovka **Návody** vás krok za krokem provede řetězcem COYPU. Každá karta ukazuje, které nástroje návod
+Obrazovka **Návody** vás krok za krokem provede řetězcem COYPU. Každý řádek ukazuje, které nástroje návod
 používá a kolik jeho kroků máte hotových.
 
 | Návod | Co uděláte |
@@ -19,7 +19,7 @@ používá a kolik jeho kroků máte hotových.
 
 ![Návod krok za krokem](../img/cs/10-guide-osm-to-map.png)
 
-Návod otevřete kliknutím na jeho kartu. Každý krok říká, co udělat ve kterém nástroji, s popisky jeho
+Návod otevřete kliknutím. Každý krok říká, co udělat ve kterém nástroji, s popisky jeho
 rozhraní, a nabízí tlačítka pro daný krok:
 
 - **Spustit …** nebo **Nainstalovat …** — spustí nebo nainstaluje nástroj, který krok potřebuje;
@@ -73,7 +73,7 @@ Osm krátkých článků, u každého doba čtení:
 ![Příručky všech nástrojů](../img/cs/15-academy-manuals.png)
 
 Každý nástroj COYPU má ve svém repozitáři podrobnou příručku v češtině a angličtině. Tlačítka **česky**
-a **anglicky** ji otevřou na GitHubu ve vašem prohlížeči. U repozitáře, který zatím není veřejný, karta uvádí
+a **anglicky** ji otevřou na GitHubu ve vašem prohlížeči. U repozitáře, který zatím není veřejný, seznam uvádí
 **Repozitář zatím není veřejný** a příručku nelze otevřít, dokud veřejný nebude.
 
 ### Zdroje

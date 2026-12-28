@@ -16,10 +16,10 @@ There are three ways to open a file:
 - click **Open a file…** and choose it;
 - pick it from **Workspace files**, the list of files in your workspace.
 
-**Workspace files** lists the files in the workspace and its subfolders, newest first. The chips above the
-list filter it by type (**All**, **COYPU project**, **CSV table**, **LandXML alignment** and so on); each
-chip shows how many files of that type there are. **Rescan** reads the workspace again, for example after a
-tool has saved a new file.
+**Workspace files** lists the files in the workspace and its subfolders, newest first. The buttons
+above the list filter it by type (**All**, **COYPU project**, **CSV table**, **LandXML alignment** and so
+on); each shows how many files of that type there are. The arrows in the header of the panel (**Rescan**)
+read the workspace again, for example after a tool has saved a new file.
 
 Folders of projects are not listed here; see [Projects](08-projects.md).
 
@@ -43,10 +43,10 @@ At the bottom of every preview, the file's name unfolds to its size, date and fu
 
 ![Plan view and vertical profile of an alignment](../img/en/06-files-landxml-profile.png)
 
-The **plan view** draws straights in white, transition curves in green and circular curves in yellow; the
-blue dot marks the start of the alignment, the orange dot its end. Transition curves are drawn schematically through their
+The **plan view** draws straights in blue, transition curves in orange and circular curves in purple, the
+colours COYPU uses; the full dot marks the start of the alignment, the open one its end. Transition curves are drawn schematically through their
 PI — the plan view is for orientation, not for measurement. The **vertical profile** shows the PVI polygon of
-the alignment's profile, with the lowest and the highest elevation.
+the alignment's profile, with the elevation and the chainage on the axes.
 
 ### COYPU project
 

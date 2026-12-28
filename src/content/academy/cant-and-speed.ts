@@ -4,7 +4,6 @@ import { era, tsiInfrastructure } from './sources';
 export const cantAndSpeed: Article = {
   id: 'cant-and-speed',
   minutes: 4,
-  accent: '#f5c400',
   title: {
     cs: 'Převýšení a rychlost v obloucích',
     en: 'Cant and speed in curves',

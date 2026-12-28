@@ -9,23 +9,19 @@ import type { View } from './view';
 export function toolsView(): View {
   const d = t();
   const head = h('header', { class: 'view-head' });
-  const lists = h('div', { class: 'tool-groups' });
+  const lists = h('div');
   const err = (e: unknown) => toast(errorText(e), 'error');
 
   const renderHead = () => {
     clear(head);
-    const times = Object.values(store.releases).map((r) => r.checked_at).filter(Boolean) as string[];
-    const last = times.sort().at(-1) ?? null;
     head.append(
       h('div', null, h('h1', null, d.tools.title), h('p', { class: 'lead' }, d.tools.lead)),
       h('div', { class: 'head-actions' },
         h('button', { class: 'btn', type: 'button', disabled: store.checking, onclick: () => checkUpdates().catch(err) },
-          icon('refresh', 16), store.checking ? d.tools.checking : d.tools.checkUpdates),
-        h('small', { class: 'muted' }, fmt(d.tools.lastChecked, { t: fmtDate(last, true) }))),
-    );
+          icon('refresh'), store.checking ? d.tools.checking : d.tools.checkUpdates)));
   };
 
-  const card = (tool: Tool) => {
+  const row = (tool: Tool) => {
     const s = toolState(tool);
     const roles = d.tool as Record<string, { role: string; summary: string }>;
     const progress = store.progress.get(tool.id);
@@ -39,9 +35,6 @@ export function toolsView(): View {
       const label = s.installed ? fmt(d.tools.update, { v: s.latest?.version ?? '' }) : d.tools.install;
       actions.push(h('button', { class: `btn ${s.installed ? '' : 'primary'}`, type: 'button', disabled: busy || s.running, onclick: () => install(tool) }, icon('download', 16), label));
     }
-    if (tool.status === 'released') {
-      actions.push(h('button', { class: 'btn ghost', type: 'button', disabled: busy || s.running, onclick: () => installFromFile(tool) }, icon('upload', 16), d.tools.installFromFile));
-    }
     if (tool.status === 'development') {
       actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => pickCheckout(tool) }, icon('code', 16), d.tools.devCheckoutSet));
       if (store.info.settings.devCheckouts[tool.id]) {
@@ -54,6 +47,9 @@ export function toolsView(): View {
     if (manual) links.push(linkBtn(icon('book', 15), d.common.manual, manual));
     if (tool.owner && tool.repo) links.push(linkBtn(icon('code', 15), d.common.repository, REPO_URL(tool.owner, tool.repo)));
     if (s.latest) links.push(linkBtn(icon('external', 15), d.common.releasePage, s.latest.htmlUrl));
+    if (tool.status === 'released') {
+      links.push(h('button', { class: 'link', type: 'button', disabled: busy || s.running, onclick: () => installFromFile(tool) }, icon('upload', 15), d.tools.installFromFile));
+    }
     if (s.installed) {
       const dir = s.installed.path;
       links.push(h('button', { class: 'link', type: 'button', onclick: () => api.openFolder(dir).catch(err) }, icon('folder', 15), d.tools.folder));
@@ -73,13 +69,13 @@ export function toolsView(): View {
 
     const meta: (HTMLElement | null)[] = [
       s.installed
-        ? h('span', { class: `meta ${s.installed.verified ? 'ok' : 'warn'}` }, icon(s.installed.verified ? 'shield' : 'warn', 14),
-            fmt(d.tools.installed, { v: s.installed.version }), ' · ', s.installed.verified ? d.tools.verified : d.tools.unverifiedBadge)
+        ? h('span', { class: `meta${s.installed.verified ? '' : ' warn'}` },
+            `${fmt(d.tools.installed, { v: s.installed.version })}, ${s.installed.verified ? d.tools.verified : d.tools.unverifiedBadge}`)
         : null,
       s.latest
-        ? h('span', { class: 'meta' }, fmt(d.tools.latest, { v: s.latest.version }), s.latest.publishedAt ? ` · ${fmt(d.tools.published, { d: fmtDate(s.latest.publishedAt) })}` : '')
+        ? h('span', { class: 'meta' }, fmt(d.tools.latest, { v: s.latest.version }), s.latest.publishedAt ? `, ${fmt(d.tools.published, { d: fmtDate(s.latest.publishedAt) })}` : '')
         : null,
-      store.info.settings.devCheckouts[tool.id] ? h('span', { class: 'meta' }, icon('code', 14), h('code', null, store.info.settings.devCheckouts[tool.id])) : null,
+      store.info.settings.devCheckouts[tool.id] ? h('code', { class: 'meta path' }, store.info.settings.devCheckouts[tool.id]) : null,
     ];
 
     const inst = store.info.manifest.tools[tool.id];
@@ -98,21 +94,21 @@ export function toolsView(): View {
 
     const note = tool.launch?.console ? d.tools.consoleNote : tool.id === 'karto' ? d.tools.browserNote : null;
 
-    return h('article', { class: `tool-card s-${s.key}${tool.status === 'planned' ? ' planned' : ''}${s.running ? ' running' : ''}`, style: `--accent:${tool.accent}` },
-      h('div', { class: 'tool-top' },
-        h('span', { class: 'cat big' }, tool.trainCategory),
-        h('div', { class: 'tool-title' }, h('h3', null, tool.name), h('span', { class: 'role' }, roles[tool.id].role)),
-        h('span', { class: 'pill' }, statusLabel(s))),
-      h('p', { class: 'summary' }, roles[tool.id].summary),
-      h('div', { class: 'metas' }, ...meta),
-      progress ? progressBar(progress.phase, progress.received, progress.total) : null,
-      helpText ? h('p', { class: 'help' }, icon('info', 15), h('span', null, helpText)) : null,
-      note && s.canLaunch ? h('p', { class: 'help subtle' }, note) : null,
-      actions.length ? h('div', { class: 'actions' }, ...actions) : null,
-      h('div', { class: 'links' }, ...links),
-      versions,
-      notes,
-    );
+    return h('article', { class: `tool s-${s.key}${s.running ? ' running' : ''}` },
+      icon(tool.id, 20),
+      h('div', { class: 'tool-main' },
+        h('h3', null, tool.name, h('small', null, roles[tool.id].role)),
+        h('p', null, roles[tool.id].summary),
+        helpText ? h('p', { class: 'help' }, icon('info', 15), h('span', null, helpText)) : null,
+        note && s.canLaunch ? h('p', { class: 'help' }, icon('info', 15), h('span', null, note)) : null,
+        links.length ? h('div', { class: 'links' }, ...links) : null,
+        versions,
+        notes),
+      h('div', { class: 'tool-state' },
+        h('span', { class: 'status' }, statusLabel(s)),
+        ...meta,
+        progress ? progressBar(progress.phase, progress.received, progress.total) : null),
+      h('div', { class: 'tool-actions' }, ...actions));
   };
 
   const progressBar = (phase: string, received: number, total: number) => {
@@ -136,8 +132,8 @@ export function toolsView(): View {
     const chain = tools.filter((x) => x.group === 'chain').sort((a, b) => a.stage - b.stage);
     const comp = tools.filter((x) => x.group === 'companion');
     lists.append(
-      h('section', null, h('h2', { class: 'section-title' }, d.tools.chain), h('div', { class: 'tool-grid' }, ...chain.map(card))),
-      h('section', null, h('h2', { class: 'section-title' }, d.tools.companion), h('div', { class: 'tool-grid' }, ...comp.map(card))),
+      h('section', null, h('h2', { class: 'section-title' }, d.tools.chain), ...chain.map(row)),
+      h('section', null, h('h2', { class: 'section-title' }, d.tools.companion), ...comp.map(row)),
     );
   };
 

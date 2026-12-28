@@ -37,7 +37,6 @@ pub struct Tool {
     pub name: String,
     pub group: String,
     pub stage: u32,
-    pub train_category: String,
     pub accent: String,
     pub status: ToolStatus,
     #[serde(default)]

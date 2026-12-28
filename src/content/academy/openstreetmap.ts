@@ -4,7 +4,6 @@ import { odbl, osmCopyright, osmWikiRailways } from './sources';
 export const openStreetMap: Article = {
   id: 'openstreetmap',
   minutes: 3,
-  accent: '#3fd28b',
   title: {
     cs: 'Železniční data z OpenStreetMap',
     en: 'Railway data from OpenStreetMap',

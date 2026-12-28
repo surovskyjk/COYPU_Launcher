@@ -1,7 +1,7 @@
 // Regenerates THIRD_PARTY_NOTICES.md from Cargo.lock (crates compiled into the Windows build) and the
 // npm packages bundled into the web interface. Run: node scripts/third-party-notices.mjs
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
@@ -21,9 +21,8 @@ const crates = [...seen].map((id) => pkgs.get(id)).sort((a, b) => a.name.localeC
 
 const pkgJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const npm = Object.keys(pkgJson.dependencies).map((name) => {
-  const dir = join(root, 'node_modules', name);
-  const p = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
-  return { name, version: p.version, license: p.license ?? 'see package', dir };
+  const p = JSON.parse(readFileSync(join(root, 'node_modules', name, 'package.json'), 'utf8'));
+  return { name, version: p.version, license: p.license ?? 'see package' };
 });
 
 const esc = (s) => String(s ?? '').replace(/\|/g, '\\|');
@@ -55,9 +54,5 @@ ${crates.map((c) => `| ${esc(c.name)} | ${esc(c.version)} | ${esc(c.license ?? c
 Crates under MPL-2.0 are used unmodified; their source code is available from crates.io.
 `;
 
-for (const p of npm.filter((x) => x.name.startsWith('@fontsource'))) {
-  const f = ['LICENSE', 'LICENSE.md', 'LICENSE.txt'].map((n) => join(p.dir, n)).find(existsSync);
-  if (f) out += `\n## ${p.name} — font licence\n\n\`\`\`text\n${readFileSync(f, 'utf8').trim()}\n\`\`\`\n`;
-}
 writeFileSync(join(root, 'THIRD_PARTY_NOTICES.md'), out);
 console.log(`THIRD_PARTY_NOTICES.md: ${npm.length} npm packages, ${crates.length} crates`);

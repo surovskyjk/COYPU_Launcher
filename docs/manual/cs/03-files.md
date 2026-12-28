@@ -16,9 +16,9 @@ Soubor otevřete třemi způsoby:
 - vyberte ho v seznamu **Soubory v pracovní složce**.
 
 **Soubory v pracovní složce** vypisuje soubory v pracovní složce a jejích podsložkách, nejnovější nahoře.
-Štítky nad seznamem ho filtrují podle typu (**Vše**, **Projekt COYPU**, **Tabulka CSV**, **Osa v LandXML**
-atd.); každý štítek ukazuje počet souborů daného typu. **Znovu načíst** projde pracovní složku znovu,
-například když nástroj uložil nový soubor.
+Tlačítka nad seznamem ho filtrují podle typu (**Vše**, **Projekt COYPU**, **Tabulka CSV**,
+**Osa v LandXML** atd.); každé ukazuje počet souborů daného typu. Šipky v záhlaví panelu
+(**Znovu načíst**) projdou pracovní složku znovu, například když nástroj uložil nový soubor.
 
 Složky projektů tu nejsou; viz [Projekty](08-projects.md).
 
@@ -42,9 +42,9 @@ Dole pod každým náhledem rozbalíte název souboru na velikost, datum a úpln
 
 ![Situace a podélný profil osy](../img/cs/06-files-landxml-profile.png)
 
-**Situace** kreslí přímé bíle, přechodnice zeleně a směrové oblouky žlutě; modrá tečka značí začátek osy,
-oranžová její konec. Přechodnice jsou kresleny schematicky přes svůj vrchol — situace slouží k orientaci, ne
-k měření. **Podélný profil** ukazuje polygon lomových bodů nivelety s nejnižší a nejvyšší výškou.
+**Situace** kreslí přímé modře, přechodnice oranžově a směrové oblouky fialově, tedy barvami, které používá
+COYPU; plná tečka značí začátek osy, prázdná její konec. Přechodnice jsou kresleny schematicky přes svůj vrchol — situace slouží k orientaci, ne
+k měření. **Podélný profil** ukazuje polygon lomových bodů nivelety s výškou a staničením na osách.
 
 ### Projekt COYPU
 

@@ -53,18 +53,12 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /** Inline icons (24×24, stroke). Paths are constants of this file. */
 const ICONS: Record<string, string> = {
-  home: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5',
   tools: 'M4 7h16M4 12h16M4 17h10M17 15l2 2 3-4',
-  projects: 'M4 4h16v5H4zM4 15h16v5H4zM8 9v6M16 9v6M8 6.5h.01M8 17.5h.01',
   files: 'M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6',
   plus: 'M12 5v14M5 12h14',
   edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
-  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-5 15-5 16 0',
   guides: 'M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h12M8 7h6',
-  academy: 'M2 9l10-5 10 5-10 5zM6 11v5c2 2 10 2 12 0v-5M22 9v6',
-  folders: 'M3 6h6l2 2h10v11H3zM3 10h18',
   settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7.5 19.7l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.6 14H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.3 7.5l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z',
-  about: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-5M12 8h.01',
   play: 'M7 4v16l13-8z',
   download: 'M12 3v12M7 10l5 5 5-5M4 21h16',
   refresh: 'M20 11a8 8 0 0 0-14.8-4M4 4v4h4M4 13a8 8 0 0 0 14.8 4M20 20v-4h-4',
@@ -85,7 +79,13 @@ const ICONS: Record<string, string> = {
   book: 'M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3',
   link: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
   code: 'M8 7l-5 5 5 5M16 7l5 5-5 5',
-  clock: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2',
+  // the tools, by what they work on: points and an alignment, a speed profile, a map, a model, layers under a track, parcels
+  feeder: 'M5.5 19a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM21.5 5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM5 17.8l4-5.3 6 1 4.2-7.3',
+  coypu: 'M4 4v16h16M7 17l3-8h5l3 8',
+  karto: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',
+  builder: 'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10',
+  designer: 'M3 9h18M3 14h18M3 19h18M8 9V5M16 9V5M6 5h12',
+  tdu: 'M4 4h16v16H4zM4 11h9M13 4v16M13 14h7',
 };
 
 export function icon(name: keyof typeof ICONS | string, size = 18): SVGSVGElement {

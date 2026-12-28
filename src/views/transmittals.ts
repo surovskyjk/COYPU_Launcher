@@ -39,7 +39,7 @@ export async function createTransmittal(p: ProjectView): Promise<{ project: Proj
             h('label', { class: 'check small' },
               h('input', { type: 'checkbox', onchange: (e: Event) => { if ((e.target as HTMLInputElement).checked) picked.add(v.id); else picked.delete(v.id); } }),
               h('span', { class: 'pick' }, h('code', null, `${c.name} ${v.revision}`),
-                h('small', null, `${d.state[v.state]} · ${v.suitability} · ${c.title}${c.freshness === 'current' ? '' : ` · ${c.freshness === 'newer' ? d.outdated : d.upstream}`}`)))))
+                h('small', null, `${d.state[v.state]}, ${v.suitability}, ${c.title}${c.freshness === 'current' ? '' : `, ${c.freshness === 'newer' ? d.outdated : d.upstream}`}`)))))
           : h('small', { class: 'muted' }, x.form.noFiles)),
       h('div', { class: 'field-row' }, to.el, purpose.el),
       note.el,
@@ -91,10 +91,10 @@ export function transmittalPanel(p: ProjectView, s: Transmittal, act: (change: (
       h('p', { class: 'muted' }, x.handOver),
       h('dl', { class: 'facts' },
         h('dt', null, x.purpose), h('dd', null, s.purpose),
-        h('dt', null, x.by), h('dd', null, `${s.by} · ${fmtDate(s.time, true)}`),
+        h('dt', null, x.by), h('dd', null, `${s.by}, ${fmtDate(s.time, true)}`),
         s.note ? [h('dt', null, d.register.note), h('dd', { class: 'pre' }, s.note)] : null,
         h('dt', null, x.receipts), h('dd', null, s.receipts.length
-          ? h('ul', { class: 'plain' }, ...s.receipts.map((r) => h('li', null, h('span', { class: 'meta ok' }, icon('check', 15), `${r.person} · ${day(r.date)}`), r.note ? h('div', null, r.note) : null)))
+          ? h('ul', { class: 'plain' }, ...s.receipts.map((r) => h('li', null, h('span', { class: 'meta ok' }, icon('check', 15), `${r.person}, ${day(r.date)}`), r.note ? h('div', null, r.note) : null)))
           : h('span', { class: 'muted' }, x.noReceipts))),
       h('section', null, h('h3', null, x.form.files),
         h('ul', { class: 'plain' }, ...s.items.map((i) => h('li', null,

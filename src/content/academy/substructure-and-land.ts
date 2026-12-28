@@ -4,7 +4,6 @@ import { cuzk, gdpr, uoou } from './sources';
 export const substructureAndLand: Article = {
   id: 'substructure-and-land',
   minutes: 3,
-  accent: '#a78bfa',
   title: {
     cs: 'Železniční spodek a pozemky',
     en: 'Substructure and land',

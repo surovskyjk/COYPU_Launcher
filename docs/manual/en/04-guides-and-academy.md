@@ -6,7 +6,7 @@
 
 ![The list of guides](../img/en/09-guides.png)
 
-The **Guides** screen leads you step by step through the COYPU chain. Each card shows the tools a guide uses
+The **Guides** screen leads you step by step through the COYPU chain. Each row shows the tools a guide uses
 and how many of its steps you have done.
 
 | Guide | What you do |
@@ -19,7 +19,7 @@ and how many of its steps you have done.
 
 ![A guide, step by step](../img/en/10-guide-osm-to-map.png)
 
-Open a guide by clicking its card. Every step says what to do in which tool, with the labels of that tool's
+Open a guide by clicking it. Every step says what to do in which tool, with the labels of that tool's
 interface, and offers buttons for the step:
 
 - **Start …** or **Install …** — starts or installs the tool the step needs;
@@ -74,7 +74,7 @@ Type into **Search the glossary…** to search all three languages at once; diac
 ![The manuals of all tools](../img/en/15-academy-manuals.png)
 
 Every COYPU tool has a step-by-step manual in English and Czech in its repository. **English** and **Czech**
-open it on GitHub in your browser. For a repository that is not public yet, the card says
+open it on GitHub in your browser. For a repository that is not public yet, the list says
 **Repository not public yet** and the manual cannot be opened until it is.
 
 ### Sources

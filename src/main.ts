@@ -1,11 +1,10 @@
-import '@fontsource-variable/inter';
-import '@fontsource-variable/jetbrains-mono';
 import './styles/main.css';
 
 import { api } from './api';
-import { clear, h, icon, toast } from './dom';
-import { lang, LANGS, onLangChange, setLang, suggestLang, t, dictFor, type Lang } from './i18n';
-import { checkUpdates, errorText, notify, pollRunning, reducedMotion, refreshInfo, store, subscribe } from './state';
+import { clear, h, toast } from './dom';
+import { fmt, fmtDate, lang, LANGS, onLangChange, setLang, suggestLang, t, dictFor, type Lang } from './i18n';
+import { checkUpdates, errorText, lastChecked, notify, pollRunning, reducedMotion, refreshInfo, store, subscribe, tool } from './state';
+import { applyTheme } from './theme';
 import { showConsent } from './views/consent';
 import type { View, ViewFactory } from './views/view';
 import { homeView } from './views/home';
@@ -18,16 +17,16 @@ import { foldersView } from './views/folders';
 import { settingsView } from './views/settings';
 import { aboutView } from './views/about';
 
-const routes: Record<string, { factory: ViewFactory; icon: string }> = {
-  home: { factory: homeView, icon: 'home' },
-  tools: { factory: toolsView, icon: 'tools' },
-  projects: { factory: projectsView, icon: 'projects' },
-  files: { factory: filesView, icon: 'files' },
-  guides: { factory: guidesView, icon: 'guides' },
-  academy: { factory: academyView, icon: 'academy' },
-  folders: { factory: foldersView, icon: 'folders' },
-  settings: { factory: settingsView, icon: 'settings' },
-  about: { factory: aboutView, icon: 'about' },
+const routes: Record<string, ViewFactory> = {
+  home: homeView,
+  tools: toolsView,
+  projects: projectsView,
+  files: filesView,
+  guides: guidesView,
+  academy: academyView,
+  folders: foldersView,
+  settings: settingsView,
+  about: aboutView,
 };
 type RouteId = keyof typeof routes;
 
@@ -35,6 +34,7 @@ const app = document.getElementById('app')!;
 let current: View | null = null;
 let main: HTMLElement;
 let nav: HTMLElement;
+let status: HTMLElement;
 
 function parseHash(): { id: RouteId; params: string[] } {
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
@@ -45,7 +45,7 @@ function parseHash(): { id: RouteId; params: string[] } {
 function renderRoute() {
   const { id, params } = parseHash();
   current?.destroy?.();
-  current = routes[id].factory(params);
+  current = routes[id](params);
   clear(main);
   main.append(current.el);
   main.scrollTop = 0;
@@ -62,10 +62,8 @@ function renderShell() {
   clear(app);
   const d = t();
   nav = h('nav', { class: 'nav', 'aria-label': d.nav.menu },
-    ...Object.entries(routes).map(([id, r]) =>
-      h('a', { href: `#/${id}`, 'data-route': id, class: id === 'settings' ? 'nav-sep' : null },
-        icon(r.icon, 19), h('span', null, (d.nav as Record<string, string>)[id]))),
-  );
+    ...Object.keys(routes).map((id) =>
+      h('a', { href: `#/${id}`, 'data-route': id, class: id === 'settings' ? 'nav-sep' : null }, (d.nav as Record<string, string>)[id])));
   const langSwitch = h('div', { class: 'lang-switch', role: 'group', 'aria-label': d.settings.language },
     ...LANGS.map((l) =>
       h('button', {
@@ -76,39 +74,29 @@ function renderShell() {
         onclick: () => changeLang(l),
       }, l.toUpperCase())),
   );
-  const brand = h('a', { class: 'brand', href: '#/home', 'aria-label': d.app.name },
-    logo(),
-    h('span', { class: 'brand-text' }, h('strong', null, 'COYPU'), h('small', null, 'Launcher')),
-  );
   main = h('main', { id: 'main', class: 'main', tabindex: '-1' });
+  status = h('div', { class: 'statusbar-items' });
   app.append(
     h('a', { class: 'skip', href: '#main', onclick: (e: Event) => { e.preventDefault(); main.focus(); } }, d.nav.skip),
-    h('aside', { class: 'sidebar' }, brand, nav, h('div', { class: 'sidebar-foot' }, langSwitch, h('span', { class: 'version' }, `v${store.info.version}`))),
+    nav,
     main,
+    h('footer', { class: 'statusbar' }, status, langSwitch, h('span', null, fmt(d.about.version, { v: store.info.version }))),
   );
+  renderStatus();
   renderRoute();
 }
 
-function logo(): SVGSVGElement {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 64 64');
-  svg.setAttribute('width', '34');
-  svg.setAttribute('height', '34');
-  svg.setAttribute('aria-hidden', 'true');
-  const parts: [string, Record<string, string>][] = [
-    ['rect', { x: '2', y: '2', width: '60', height: '60', rx: '16', fill: '#0e1a38' }],
-    ['path', { d: 'M46 18a20 20 0 1 0 0 28', fill: 'none', stroke: '#3a5a92', 'stroke-width': '12', 'stroke-dasharray': '2 4' }],
-    ['path', { d: 'M46 13a24 24 0 1 0 0 38', fill: 'none', stroke: '#f5c400', 'stroke-width': '2.6' }],
-    ['path', { d: 'M46 23a14 14 0 1 0 0 18', fill: 'none', stroke: '#f5c400', 'stroke-width': '2.6' }],
-    ['circle', { cx: '49', cy: '32', r: '4.5', fill: '#3fd28b' }],
-  ];
-  for (const [tag, attrs] of parts) {
-    const el = document.createElementNS(ns, tag);
-    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-    svg.append(el);
-  }
-  return svg;
+/** The status bar: the workspace, the last look for updates and the tools that run. */
+function renderStatus() {
+  const d = t();
+  const running = [...store.running].map((id) => tool(id)?.name ?? id).join(', ');
+  const { workspace } = store.info.paths;
+  clear(status);
+  status.append(
+    h('button', { type: 'button', class: 'place', title: d.common.openFolder, onclick: () => api.openFolder(workspace).catch((e) => toast(errorText(e), 'error')) },
+      `${d.folders.workspace}: ${workspace}`),
+    h('span', null, store.checking ? d.tools.checking : fmt(d.statusbar.checked, { t: fmtDate(lastChecked(), true) })));
+  if (running) status.append(h('span', { class: 'on' }, fmt(d.statusbar.running, { list: running })));
 }
 
 async function changeLang(l: Lang) {
@@ -120,8 +108,9 @@ async function changeLang(l: Lang) {
   }
 }
 
-function applyMotion() {
+function applyAppearance() {
   document.documentElement.classList.toggle('reduced-motion', reducedMotion());
+  applyTheme();
 }
 
 function showFatal(e: unknown) {
@@ -137,7 +126,7 @@ async function boot() {
     return;
   }
   setLang((store.info.settings.language || suggestLang()) as Lang);
-  applyMotion();
+  applyAppearance();
   try {
     store.releases = await api.cachedReleases();
   } catch {
@@ -147,7 +136,8 @@ async function boot() {
   renderShell();
   onLangChange(renderShell);
   subscribe(() => {
-    applyMotion();
+    applyAppearance();
+    renderStatus();
     current?.update?.();
   });
   window.addEventListener('hashchange', renderRoute);

@@ -4,7 +4,6 @@ import { era, spravaZeleznic } from './sources';
 export const runningTime: Article = {
   id: 'running-time',
   minutes: 4,
-  accent: '#f5c400',
   title: {
     cs: 'Jak funguje výpočet jízdní doby',
     en: 'How a running-time calculation works',

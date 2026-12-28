@@ -53,7 +53,7 @@ Vltavou – Neratovice). They show the folder paths of the test computer; on Win
    sources
 5. [Data and folders](05-data-and-folders.md) — the workspace and its folders, installed tools, tool data,
    the download cache
-6. [Settings and privacy](06-settings-and-privacy.md) — language, updates, animations, removing the
+6. [Settings and privacy](06-settings-and-privacy.md) — language, updates, theme, animations, removing the
    launcher's data, privacy and compliance
 7. [Troubleshooting](07-troubleshooting.md) — messages and what to do about them, reporting a problem
 8. [Projects](08-projects.md) — a project as a folder: states, revisions, check and approval, history, working
