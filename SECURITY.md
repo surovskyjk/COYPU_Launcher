@@ -26,6 +26,9 @@ You will get an answer as soon as possible; fixes are released as a new launcher
   it moves on. This finds damage and careless edits, not a person who rewrites the whole history on purpose, and names
   in it are statements, not proof of identity. Files are copied to a new place and never over another file; your originals
   are only read. Only known document types can be added, and nothing from a project is started except COYPU Builder with its file.
+- **The Windows mark for files from the internet stays.** Copies in a project keep it, so
+  Windows and Office stay careful with them. Only the zone is kept, not the address of the download. A drive that cannot
+  hold the mark (for example FAT or some network drives) loses it, as with a copy made in Explorer.
 - **No secrets.** The launcher uses no GitHub token or API key and never asks for one. It stores no
   credentials. Tool-specific keys (for example a basemap key) stay in the tools themselves, in the
   operating system's credential store.

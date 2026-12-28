@@ -56,7 +56,8 @@ The default is `{project}-{discipline}-{type}-{number:4}`, which gives names suc
 4. Click **Add to the project**.
 
 **Your original file stays where it is and is never changed.** The project gets a copy, the **working file**, and
-a second copy that records the version `P01.01`.
+a second copy that records the version `P01.01`. If Windows marked the file as one from the internet, the copies have the
+mark too, so Word or Excel may open them in Protected View.
 
 ![A file of the project](../img/en/20-project-file.png)
 

@@ -8,7 +8,8 @@ use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
 /// Copy `from` to `to`, which must not exist. Returns the SHA-256 and size of what was written. The copy
-/// gets its name only when it is whole, and a source that changes meanwhile is refused.
+/// gets its name only when it is whole, and a source that changes meanwhile is refused. The mark of a file from
+/// outside goes along.
 pub fn copy_new(from: &Path, to: &Path) -> AppResult<(String, u64)> {
     let before = fs::metadata(from)?;
     if !before.is_file() {
@@ -40,6 +41,9 @@ pub fn copy_new(from: &Path, to: &Path) -> AppResult<(String, u64)> {
         if fs::symlink_metadata(to).is_ok() {
             return Err(AppError::new("changed_meanwhile", ""));
         }
+        if let Some(zone) = outside_zone(from) {
+            set_zone(&part, zone);
+        }
         fs::rename(&part, to)?;
         Ok((hex::encode(hash.finalize()), bytes))
     })();
@@ -47,6 +51,49 @@ pub fn copy_new(from: &Path, to: &Path) -> AppResult<(String, u64)> {
         let _ = fs::remove_file(&part);
     }
     copied
+}
+
+/// The zone in the mark that Windows puts on a file from the internet or from a mail: 3 (internet) or 4
+/// (restricted). Windows and Office are careful with a file that has it, so a copy must not lose it.
+#[cfg(windows)]
+pub fn outside_zone(file: &Path) -> Option<u8> {
+    let mut mark = Vec::new();
+    fs::File::open(zone_stream(file)).ok()?.take(64 * 1024).read_to_end(&mut mark).ok()?;
+    parse_zone(&mark)
+}
+
+#[cfg(not(windows))]
+pub fn outside_zone(_: &Path) -> Option<u8> {
+    None
+}
+
+/// Mark a new file. Only the zone is written: the mark of a browser also holds the address of the download, which
+/// is nobody's business in a shared folder. Some drives cannot hold a mark; Explorer copies without it then, too.
+#[cfg(windows)]
+pub fn set_zone(file: &Path, zone: u8) {
+    let _ = fs::write(zone_stream(file), format!("[ZoneTransfer]\r\nZoneId={zone}\r\n"));
+}
+
+#[cfg(not(windows))]
+pub fn set_zone(_: &Path, _: u8) {}
+
+#[cfg(windows)]
+fn zone_stream(file: &Path) -> PathBuf {
+    let mut name = file.as_os_str().to_owned();
+    name.push(":Zone.Identifier");
+    PathBuf::from(name)
+}
+
+/// A mark that says nothing readable counts as one from the internet.
+#[cfg(any(windows, test))]
+fn parse_zone(mark: &[u8]) -> Option<u8> {
+    let text = String::from_utf8_lossy(mark);
+    let zone = text.lines().find_map(|l| l.trim().split_once('=').filter(|(k, _)| k.trim().eq_ignore_ascii_case("ZoneId")).map(|(_, v)| v.trim().parse::<u8>()));
+    match zone {
+        Some(Ok(0..=2)) => None,
+        Some(Ok(4)) => Some(4),
+        _ => Some(3),
+    }
 }
 
 /// A recorded copy is marked read-only, so that a tool does not save into it by mistake.
@@ -117,6 +164,32 @@ mod tests {
         let (sha, n) = copy_new(&a, &t.path().join("c")).unwrap();
         assert_eq!((sha, n), (crate::install::sha256_file(&a).unwrap(), 3));
         assert!(copy_new(t.path(), &t.path().join("d")).is_err());
+    }
+
+    #[test]
+    fn zones_are_read_from_marks() {
+        assert_eq!(parse_zone(b"[ZoneTransfer]\r\nZoneId=3\r\nHostUrl=https://example.org/\r\n"), Some(3));
+        assert_eq!(parse_zone(b"[ZoneTransfer]\r\nzoneid = 4"), Some(4));
+        assert_eq!(parse_zone(b"[ZoneTransfer]\r\nZoneId=1\r\n"), None);
+        assert_eq!(parse_zone(b"ZoneId=many"), Some(3));
+        assert_eq!(parse_zone(b"\xff\xfe"), Some(3));
+    }
+
+    /// Without it, Windows and Office would no longer be careful with a file from outside.
+    #[cfg(windows)]
+    #[test]
+    fn a_copy_keeps_the_mark_but_not_the_address() {
+        let t = tempfile::tempdir().unwrap();
+        let (a, b) = (t.path().join("a.csv"), t.path().join("b.csv"));
+        fs::write(&a, "x").unwrap();
+        copy_new(&a, &b).unwrap();
+        assert_eq!(outside_zone(&b), None);
+        assert!(fs::metadata(zone_stream(&b)).is_err());
+        fs::write(zone_stream(&a), "[ZoneTransfer]\r\nZoneId=3\r\nHostUrl=https://example.org/private\r\n").unwrap();
+        let c = t.path().join("c.csv");
+        assert_eq!(copy_new(&a, &c).unwrap(), copy_new(&a, &t.path().join("d.csv")).unwrap());
+        assert_eq!(fs::read_to_string(zone_stream(&c)).unwrap(), "[ZoneTransfer]\r\nZoneId=3\r\n");
+        assert_eq!(fs::read(&c).unwrap(), b"x");
     }
 
     #[test]
