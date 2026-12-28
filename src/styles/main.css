@@ -249,6 +249,7 @@ details[open] > summary { margin-bottom: 6px; }
 .table-wrap { overflow: auto; max-height: 520px; border: 1px solid var(--line); }
 table.data { border-collapse: collapse; width: 100%; font-size: 13px; }
 table.data th, table.data td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+dialog table.data td, .modal-body p { overflow-wrap: anywhere; }
 table.data tbody tr:last-child > * { border-bottom: 0; }
 table.data thead th { position: sticky; top: 0; background: var(--header); font-weight: 600; z-index: 1; }
 table.data tbody th { font-weight: 600; }
@@ -365,6 +366,7 @@ pre.code { margin: 0; max-height: 520px; overflow: auto; padding: 10px 12px; bac
 .project-card h2 a:hover { text-decoration: underline; }
 .project-main { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
 .you { background: var(--window); }
+.side-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px var(--gap); }
 .revs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
 .revs .pill.small, td .pill.small { margin-left: 0; }
 .rev { font-family: var(--mono); }

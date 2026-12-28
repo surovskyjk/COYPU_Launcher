@@ -111,11 +111,17 @@ pub fn open_folder(dir: &Path) -> AppResult<()> {
     }
 }
 
+/// The part of a path that Explorer can still show: it opens some other folder for a path of 260 characters or more.
+#[cfg(any(windows, test))]
+fn showable(path: &Path) -> &Path {
+    path.ancestors().find(|p| p.to_string_lossy().encode_utf16().count() < 260).unwrap_or(path)
+}
+
 pub fn reveal(file: &Path) -> AppResult<()> {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
-        let path = file.display().to_string();
+        let path = showable(file).display().to_string();
         if path.contains('"') {
             return Err(AppError::new("not_a_file", path));
         }
@@ -175,6 +181,13 @@ pub fn url_allowed(url: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_path_too_long_for_explorer_shows_its_folder() {
+        let folder = Path::new("/").join("a".repeat(200));
+        assert_eq!(showable(&folder.join("b.zip")), folder.join("b.zip"));
+        assert_eq!(showable(&folder.join("b".repeat(100)).join("c.zip")), folder);
+    }
 
     #[test]
     fn url_allowlist() {

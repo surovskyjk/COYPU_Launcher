@@ -108,7 +108,7 @@ kontrolní součet zkopírujete. Ikona složky ukáže soubor. **Historie** vypi
 nic změnit ani smazat.
 
 **Zkontrolovat soubory** porovná každý zaznamenaný soubor s jeho SHA-256 v historii. Když soubor chybí nebo je
-změněný, vraťte ho ze zálohy.
+změněný, vraťte ho ze zálohy. Když ho nelze přečíst, zavřete program, který ho má otevřený, a zkontrolujte znovu.
 
 ## Spolupráce v jedné složce
 
@@ -135,6 +135,34 @@ souborem s příponou `.lock` vedle něj. Zůstane-li tam z jiného počítače 
 Složku může synchronizovat i cloudový klient. Změny pak přicházejí později a konflikty jsou pravděpodobnější. Hlásí-li
 launcher, že historie není úplná, počkejte na dokončení synchronizace.
 
+## Předání souborů
+
+![Předání](../img/cs/23-project-transmittal.png)
+
+Předání zaznamená, co jste komu dali a proč. Launcher ho připraví a **nic neodesílá**.
+
+1. V části **Předání** klikněte na **Nové předání…**.
+2. Zaškrtněte soubory. Nabízejí se nejnovější sdílené a publikované revize. Vyplňte **Komu** a **Účel**.
+3. Launcher uloží kopie do nové složky se seznamem ke čtení nebo tisku (`transmittal.html`), seznamem pro programy
+   (`transmittal.json`) a, pokud volbu necháte zaškrtnutou, se ZIPem. Seznam je v jazyce, který má launcher právě
+   nastavený.
+4. **Zobrazit ve složce** vás dovede k ZIPu. Předejte ho sami, například e-mailem.
+5. Až druhá strana převzetí potvrdí, klikněte na **Zapsat potvrzení…**.
+
+Bude-li později sdílena novější revize některého souboru, předání ji u něj ukáže, takže víte, koho informovat.
+
+### Soubory, které jste dostali
+
+1. ZIP nejprve rozbalte.
+2. Otevřete svůj projekt, klikněte na **Zkontrolovat přijaté soubory…** a vyberte složku se souborem `transmittal.json`.
+3. Launcher porovná každý soubor s kontrolním součtem v seznamu. Změněný nebo chybějící soubor si vyžádejte znovu.
+   Když soubor nelze přečíst, zavřete program, který ho má otevřený, a zkontrolujte znovu. Odmítnutý název vede do jiné
+   složky, skrývá znaky nebo je v seznamu dvakrát; takový soubor nepoužívejte, dokud se nezeptáte odesílatele.
+4. **Přidat…** zkopíruje soubor do vašeho projektu podle vašeho vzoru názvů. Odkud pochází, se zapíše do poznámky.
+   Má-li váš projekt starší revizi téhož souboru, použijte raději u ní **Zaznamenat verzi…** a **Jiný soubor…**.
+
+Kontrolní součty ukazují, že soubory dorazily celé. Nedokazují, kdo je poslal.
+
 ## Složka projektu
 
 | Složka nebo soubor | Obsah |
@@ -143,6 +171,7 @@ launcher, že historie není úplná, počkejte na dokončení synchronizace.
 | `history\` | historie, jeden malý soubor pro každou změnu. **Nic v ní neměňte ani nemažte.** |
 | `wip\` | pracovní soubory a rozpracované verze |
 | `shared\`, `published\` | revize, například `KRN-TRK-ALI-0001\P01_5a40e9\`; čitelné i bez launcheru |
+| `transmittals\` | co jste předali |
 
 Šest znaků na konci názvu složky odděluje kopie dvou lidí. Zaznamenané soubory jsou označené jen pro čtení. Každá verze
 je celá kopie, projekt s velkými soubory proto potřebuje místo. Složku zálohujte jako každou jinou práci; launcher zálohu
@@ -150,5 +179,5 @@ nedělá.
 
 ## Co zatím není k dispozici
 
-Předávací protokoly (transmittals), ruční archivace, rezervace pracovního souboru a oddělená žádost a schválení jsou
+Ruční archivace, rezervace pracovního souboru a oddělená žádost a schválení jsou
 v plánu. Popisuje je [návrh](../../design/project-cde.md) (anglicky).

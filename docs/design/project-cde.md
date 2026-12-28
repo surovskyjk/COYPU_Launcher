@@ -1,6 +1,6 @@
 # Projects in the Launcher: design
 
-Status: the first slice is built (see [What is built](#what-is-built)); the rest is a plan.
+Status: the first two slices are built (see [What is built](#what-is-built)); the rest is a plan.
 
 The Launcher becomes the place where a COYPU project is kept, handed over and tracked. It **supports work by
 ISO 19650**: files are kept as information containers with a state, a revision and a history. The Launcher does not
@@ -30,13 +30,16 @@ My project/
   history/
     project/<sha256>.json        events of the project: name, code, naming pattern
     <container id>/<sha256>.json events of one container
+    transmittals/<id>/<sha256>.json events of one transmittal
   wip/<container>_3f9a2c/
     <container>.<ext>            the working file
     earlier/2026-12-26_81be02/<container>.<ext>   a working file that was replaced
     versions/P01.01_c07d15/<container>.<ext>      a recorded version
   shared/<container>/P01_5a40e9/<container>.<ext>
   published/<container>/C01_e2b711/<container>.<ext>
-  transmittals/                  later slice
+  transmittals/T-0001_44b0a8/
+    KRN-T-0001/                  the folder to hand over: the files and two lists
+    KRN-T-0001.zip               the same as a ZIP, if wanted
 ```
 
 - A person without the Launcher can open `shared` or `published` and find the files by name and revision.
@@ -131,7 +134,8 @@ An event is one JSON file:
 }
 ```
 
-Kinds: `create` and `configure` for the project; `register`, `record`, `describe`, `rename`, `move` and `resolve` for a container.
+Kinds: `create` and `configure` for the project; `register`, `record`, `describe`, `rename`, `move` and `resolve` for a container;
+`issue` and `receipt` for a transmittal.
 
 - **The name of the file is the SHA-256 of its bytes**, and each event names the events before it. A changed event no
   longer fits its name, and a removed one is missed by the next. The Launcher then shows the project with a problem and
@@ -177,7 +181,7 @@ The clocks of two computers differ, so the order comes from the parents and neve
 | COYPU Feeder | OpenStreetMap | LandXML, `.coypuf`, stations CSV | – |
 | COYPU | LandXML, stations CSV | `.coypu` | – |
 | COYPU Builder | LandXML, `.coypu` | `.coypub`, IFC, drawings | the SHA-256 of each file that was imported as a source |
-| COYPU Designer | LandXML, `.coypub` | results (see below) | to be agreed |
+| COYPU Designer | LandXML, `.coypub` | results (see below) | the SHA-256 of each source file |
 | COYPU Karto | `.coypu` | PDF, PNG, HTML | – |
 
 Each version names its sources by container, revision and SHA-256. When a file is registered or recorded, the person ticks
@@ -197,8 +201,8 @@ From [project-file.md](https://github.com/surovskyjk/COYPU_Builder/blob/master/d
 [attach.md](https://github.com/surovskyjk/COYPU_Builder/blob/master/docs/protocol/attach.md):
 
 - **Start with a project.** `--project <file>`, as the Launcher does today from the **Files** screen. From a project it passes
-  the **working file**. A shared or published file is not opened in Builder yet: Builder has no way to start read-only, and
-  saving into a recorded revision must not be possible. It opens a file read-only when somebody else holds the lock.
+  the **working file**. A shared or published file is not opened in Builder yet, because saving into a recorded revision must not
+  be possible. The plan is [below](#planned-with-builder).
 - **Version and state.** A `.coypub` is a SQLite database. The Launcher reads the row of `project` (name, version of Builder,
   time of saving, revision, coordinate system) and the table `source_file`, read-only, with a small reader of its own
   (`sqlite.rs`). It never writes to the file. The lock beside the file says who has it open.
@@ -216,43 +220,75 @@ From [project-file.md](https://github.com/surovskyjk/COYPU_Builder/blob/master/d
   takes the number `revision` of the file as information, never as a revision of the container.
 - **Linked files.** A `.coypub` can link files relative to its own folder (`references.md`). A copy in another folder loses
   them. The Launcher warns and points to **Embed** and **Pack project…** in Builder. It does not follow the links.
-- **Recent projects** (later slice). Builder keeps them in its own `settings.cfg`, which is not a contract. The better way
-  is a small published file, such as `recent.json` beside Builder's configuration. This is a request to Builder. Until then the
-  Launcher shows the `.coypub` containers of its own recent projects.
+- **Recent projects** (later slice, [below](#planned-with-builder)). Until then the Launcher shows the `.coypub` containers of its own
+  recent projects.
 - **A running Builder** (later slice). Attaching over the local port gives the open project and whether it is saved. It needs
   Builder's session token, so it must be asked for in the settings, use the `read` scope and connect to `127.0.0.1` only.
 - **Details of a linked file.** Builder's references have the fields code, revision, status, suitability, discipline, author
   and note. They are the container's name, revision, state, suitability, the pattern's discipline, author and note. Builder's
   status words `wip`, `shared`, `published` and `archived` are the ones used here, so a later slice can hand them over.
 
+### Planned with Builder
+
+Builder prepares a read-only start, a list of recent projects and a version for each build, in a page of its own
+(`docs/data-contracts/launcher.md`). It is a draft there and can still change, so nothing here uses it yet. The slice begins when
+Builder has merged it:
+
+- **Look at a recorded revision.** The Launcher compares the file with its SHA-256, sets its read-only attribute again if it is
+  missing, and starts Builder with `--project <file> --read-only`. Both together matter: the switch holds for this one open, and the
+  attribute also when the user opens the file again from Builder's menu.
+- **An older Builder** ignores the switch and would open the file for editing. So the Launcher first looks for the text `"--read-only"`
+  in `client/addons/coypu_core/core/cli_args.gd` of the source checkout, which Builder keeps stable for this. If it is not there, the
+  Launcher does not start Builder and says that Builder needs an update.
+- **The version** comes from Builder's own program in `backend/.venv` of the checkout, called with `--version`. That needs no network. It
+  still runs a program, so the Launcher asks only when the user clicks. Without that program the backend is not set up yet, and the
+  Launcher says so.
+- **Recent projects.** `recent-projects.json` (format `coypu-recent-projects`, version 1) is only read, with a limit on its size. A
+  file that is missing means no list. Revisions opened for reading are not in it. Paths are shown on this computer only and never written into a project; `PRIVACY.md` will
+  say so. A path inside a project of the Launcher leads to its container. Whether a file is still there is looked up in the
+  background, because a drive that is not connected answers slowly.
+- **The id of a Builder project** is the same in every copy, so it can show that two files belong together, never which is newer.
+
 ## Designer
 
-The repository [COYPU_Designer](https://github.com/surovskyjk/COYPU_Designer) exists. Its main branch holds no program yet; the
-first one, for the command line, is in a draft pull request there. So:
+The repository [COYPU_Designer](https://github.com/surovskyjk/COYPU_Designer) holds the calculation core and a
+[page with its formats](https://github.com/surovskyjk/COYPU_Designer/blob/main/docs/data-contracts/exchange.md). It has no release yet. So:
 
 - The catalogue names the repository and keeps the tool as **planned**: a link to the source, no installation, no check for
   releases.
-- Designer's draft defines two JSON documents, version 1: `coypu-designer-input` and `coypu-designer-result`. They are recognised by
+- Designer defines two JSON documents, version 1: `coypu-designer-input` and `coypu-designer-result`. They are recognised by
   the fields `format` and `version`, not by the file name. The Launcher will **read** them only: show a preview, register them,
   show the program and its version. It will never write one.
 - A result names its input by `input_fingerprint`, a SHA-256 of a canonical text and not of the file. The Launcher must not
   compare it with the SHA-256 of a version.
-- Both documents may carry `sources`: the name (without a folder) and the SHA-256 of each file they were made from, the same
-  proposal as above. The Launcher finds those sources by itself, as it does for a `.coypub`. Where the list is missing, the
-  person ticks them under **Made from**.
-- Today such a file is registered as JSON. The two types come when Designer's draft is merged.
+- Both documents may carry `sources`: the name (without a folder) and the SHA-256 of each file they were made from. The Launcher
+  finds those files in the project by itself, as it does for a `.coypub`. Where the list is missing, the person ticks them
+  under **Made from**.
+- Members that the Launcher does not know are ignored, because version 1 can still gain some before Designer's first release.
+- Today such a file is registered as JSON. The two types come with the preview, in a later slice.
+- Designer is preparing a file of its own, `.coypud`, which a result can name by its SHA-256 (`calculation.file_sha256`). When that
+  is part of Designer's main branch, the Launcher takes up the type and finds the calculation of a result as one more source.
 
-## Transmittals (later slice)
+## Transmittals
 
 A transmittal is a record of what was handed over, to whom and why.
 
-- The person chooses shared or published versions, the receivers, the purpose and a note. Numbers run `T-0001`, `T-0002`.
-- The Launcher makes a new folder `transmittals/T-0001/` with copies named `<name>_<revision>.<ext>`, a list for people
-  (`transmittal.html`) and one for programs (`transmittal.json`: name, revision, state, suitability, SHA-256, size), and
-  on request a ZIP with the same.
-- An event in `history/transmittals/` keeps the SHA-256 of the list. A receipt is a second event.
-- The Launcher sends nothing. The person sends the folder or the ZIP by their own means.
-- On the other side, the Launcher checks a received folder against its list and registers the files.
+- The person chooses from the newest shared and published revisions, and types the receiver, the purpose and a note. Files in
+  conflict or with a doubled name are not offered. Numbers run `T-0001`, `T-0002`.
+- The Launcher makes a new folder with copies named `<name>_<revision>.<ext>`, a list for people (`transmittal.html`) and one
+  for programs ([`transmittal.json`](transmittal-format.md)), and on request a ZIP with the same. Every copy is compared with
+  the SHA-256 in the history on the way.
+- Each transmittal has a history of its own in `history/transmittals/<id>/`. The first event, `issue`, holds the versions, the
+  names of the copies and the SHA-256 of the list. Each confirmation of the other side is another event, `receipt`. Receipts
+  do not depend on each other, so two at the same time are no conflict.
+- **Check files** compares the folders of transmittals too.
+- The Launcher sends nothing. The person hands over the folder or the ZIP by their own means.
+- On the other side, **Check received files…** compares a received folder with its list and adds single files to a project. It
+  only reads the folder. The names in the list are untrusted: one that leads elsewhere, hides characters or comes twice is
+  refused, and a program can be listed but not added. The list shows that files arrived whole, and proves nothing about who sent them.
+- Two people without a connection can both make `T-0005`. Both stay, and the project shows it. The number is not changed,
+  because the other side may already have it.
+- When a newer revision is shared later, the transmittal shows it, so it is clear whom to inform.
 
 ## Security and privacy
 
@@ -263,6 +299,12 @@ A transmittal is a record of what was handed over, to whom and why.
   found and checked) and a container by its id. It gets no general access to files. The content policy and the permissions
   of the window stay as they are.
 - **Programs are never opened from a project.** Only known file types can be registered, and only Builder is started with one.
+- **The mark of files from outside.** Windows marks files from the internet and from mails, and Office opens them with care.
+  Every copy the Launcher makes keeps the mark, also the ZIP of a transmittal. Only the zone is written: the full mark can
+  hold the address of the download, and that does not belong into a shared folder. Where a drive cannot hold a mark, it is
+  lost, as with Explorer.
+- **Names that deceive.** Characters that nobody sees or that turn the direction of the text are refused in file names from
+  a received list, removed from typed text, and made visible wherever the interface shows text.
 - **Names of people.** The Launcher asks for the name that the history should show and keeps it in the settings. It is
   written into the project, and everyone who can read the folder can read it. The name of the Windows user, the computer and
   the path of the original file are not written. `PRIVACY.md` says this. A history that is only added to cannot forget a name,
@@ -282,8 +324,12 @@ The first slice: create and open a project, register a file, edit its details, r
 with a check and a named person, see the history, conflicts and what is out of date, check all files against their SHA-256, and
 open a Builder project from it. In the catalogue: Designer's repository, and IFC as a known type.
 
-Next, in this order: transmittals, archiving by hand and the reservation of a working file, request and approval as two
-steps, recent projects and the state of a running Builder, Designer's exchange files.
+The second slice: transmittals, their confirmations, and the check of a received folder. The sources that a document of Designer
+names are found.
+
+Next, in this order: a recorded revision, the recent projects and the version of Builder (as soon as Builder has merged its side),
+archiving by hand and the reservation of a working file, request and approval as two steps, Designer's exchange files, and the
+state of a running Builder.
 
 ## Decisions
 
@@ -300,6 +346,10 @@ steps, recent projects and the state of a running Builder, Designer's exchange f
 | Rename a container | Until it is shared, or when two have the same name | After that the name is what others refer to |
 | Use an existing open-source CDE? | No, see below | None under the MIT licence works without a server |
 | Delete a container | Not possible | The history is only added to |
+| What can be handed over? | The newest shared and published revisions | Work in progress is for its author; an older revision would be a mistake most of the time |
+| A transmittal with an open conflict | Not possible for the files in conflict | It is not yet decided which content counts |
+| Language of the list for people | The language of the interface at that moment | The person knows the receiver; the list for programs is the same in every language |
+| Send by e-mail or upload? | No | The Launcher sends nothing |
 
 ### Existing open-source software
 

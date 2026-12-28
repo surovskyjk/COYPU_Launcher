@@ -1,12 +1,13 @@
 // Projects: the list of projects on this computer, and one project with its files, states and history.
 import { open } from '@tauri-apps/plugin-dialog';
-import { api, isAppError, type Container, type HistoryEvent, type ProjectIssue, type ProjectView, type RecentProject, type SourceView, type Version, type WorkingFile } from '../api';
+import { api, isAppError, type Container, type HistoryEvent, type ProjectIssue, type ProjectView, type RecentProject, type SourceView, type Transmittal, type Version, type WorkingFile } from '../api';
 import { clear, h, icon, modal, toast } from '../dom';
 import { fmt, fmtBytes, fmtDate, plural, t } from '../i18n';
 import { latest, STAGES, usedIn } from '../projects';
 import { errorText, store, tool, toolState } from '../state';
 import { typeLabel } from './preview';
 import { addFile, askName, createProject, editDetails, editProject, findingText, lockNote, moveOn, recordVersion, renameContainer } from './project-dialogs';
+import { checkReceived, createTransmittal, transmittalPanel } from './transmittals';
 import { navigate, type View } from './view';
 
 /** Types COYPU Builder opens; the Rust side reads the same list from the catalogue. */
@@ -109,9 +110,12 @@ function projectView(path: string, selectedId: string | null): View {
   const head = h('header', { class: 'view-head' });
   const issues = h('div', { class: 'banners' });
   const list = h('div', { class: 'file-list', role: 'listbox', 'aria-label': d.containers });
+  const sent = h('div', { class: 'file-list', role: 'listbox', 'aria-label': d.transmittal.title });
+  const sentHead = h('div', { class: 'side-actions' });
   const panel = h('section', { class: 'preview-panel' });
 
   const container = (): Container | null => project?.containers.find((c) => c.id === selected) ?? null;
+  const transmittal = (): Transmittal | null => project?.transmittals.find((s) => s.id === selected) ?? null;
   const builderReady = () => { const b = tool('builder'); return !!b && toolState(b).canLaunch; };
   let builderWas = builderReady();
 
@@ -134,7 +138,7 @@ function projectView(path: string, selectedId: string | null): View {
   };
 
   const issueText = (i: ProjectIssue) => {
-    const n = i.container ? project?.containers.find((c) => c.id === i.container)?.name ?? d.issue.unknown : d.issue.project;
+    const n = i.container ? project?.containers.find((c) => c.id === i.container)?.name ?? project?.transmittals.find((s) => s.id === i.container)?.number ?? d.issue.unknown : d.issue.project;
     return fmt(d.issue[i.code], { n });
   };
 
@@ -163,6 +167,25 @@ function projectView(path: string, selectedId: string | null): View {
           h('span', { class: 'revs' },
             ...STAGES.map((s) => { const v = latest(c, s); return v ? h('span', { class: `rev rev-${s}`, title: d.state[s] }, v.revision) : null; }),
             flag(c)))));
+    }
+  };
+
+  const renderSent = () => {
+    clear(sent);
+    clear(sentHead);
+    if (!project) return;
+    const x = d.transmittal;
+    sentHead.append(
+      h('button', { class: 'btn small', type: 'button', onclick: () => act(handOver) }, icon('plus', 14), x.add),
+      h('button', { class: 'btn small ghost', type: 'button', onclick: () => act(() => checkReceived(project!)) }, icon('shield', 14), x.check));
+    if (!project.transmittals.length) sent.append(h('p', { class: 'muted' }, x.none));
+    for (const s of project.transmittals) {
+      const active = s.id === selected;
+      sent.append(h('button', { type: 'button', role: 'option', class: `file-row container-row${active ? ' active' : ''}`, 'aria-selected': active ? 'true' : 'false', onclick: () => select(s.id) },
+        h('span', { class: 'fname' },
+          h('strong', { class: 'mono' }, s.number),
+          h('small', null, `${s.to}, ${fmtDate(s.time)}, ${plural(x.files, s.items.length)}`),
+          s.receipts.length ? h('span', { class: 'revs' }, h('span', { class: 'pill small good' }, x.confirmed)) : null)));
     }
   };
 
@@ -213,6 +236,11 @@ function projectView(path: string, selectedId: string | null): View {
   const renderPanel = () => {
     const keepOpen = panel.querySelector<HTMLDetailsElement>('details.history')?.open ?? false;
     clear(panel);
+    const s = transmittal();
+    if (s && project) {
+      panel.append(...transmittalPanel(project, s, act, (id) => `#/${link(path, id)}`));
+      return;
+    }
     const c = container();
     if (!c || !project) {
       panel.append(h('div', { class: 'empty big' }, h('p', null, project?.containers.length === 0 ? d.none : d.nothing)));
@@ -282,6 +310,7 @@ function projectView(path: string, selectedId: string | null): View {
     renderHead();
     renderIssues();
     renderList();
+    renderSent();
     renderPanel();
   };
 
@@ -290,6 +319,7 @@ function projectView(path: string, selectedId: string | null): View {
     // The address follows, so the back button and a language change return here
     history.replaceState(null, '', `#/${link(path, id)}`);
     renderList();
+    renderSent();
     renderPanel();
     loadWorking();
   }
@@ -352,6 +382,15 @@ function projectView(path: string, selectedId: string | null): View {
     return r?.project ?? null;
   }
 
+  async function handOver(): Promise<ProjectView | null> {
+    const r = await createTransmittal(project!);
+    if (r?.id) {
+      selected = r.id;
+      history.replaceState(null, '', `#/${link(path, r.id)}`);
+    }
+    return r?.project ?? null;
+  }
+
   async function verify() {
     try {
       const r = await api.projectVerify(path);
@@ -384,7 +423,8 @@ function projectView(path: string, selectedId: string | null): View {
 
   const el = h('div', { class: 'view project' }, head, issues,
     h('div', { class: 'files-grid' },
-      h('section', { class: 'files-side' }, h('h2', { class: 'section-title' }, d.containers), list),
+      h('section', { class: 'files-side' }, h('h2', { class: 'section-title' }, d.containers), list,
+        h('h2', { class: 'section-title' }, d.transmittal.title), sentHead, sent),
       panel));
   renderHead();
   panel.append(h('p', { class: 'empty' }, t().common.loading));

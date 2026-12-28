@@ -110,7 +110,7 @@ checksum to copy it. The folder icon shows the file. **History** lists every cha
 changed or deleted in the launcher.
 
 **Check files** compares every recorded file with its SHA-256 in the history. If a file is missing or changed, put it
-back from a backup.
+back from a backup. If a file cannot be read, close the program that has it open and check again.
 
 ## Working together in one folder
 
@@ -138,6 +138,34 @@ delete it.
 The folder may also be synchronised by a cloud client. Changes then arrive later, so conflicts are more likely. Wait
 until the synchronisation finishes if the launcher says that the history is incomplete.
 
+## Handing files over: transmittals
+
+![A transmittal](../img/en/23-project-transmittal.png)
+
+A transmittal records what you gave to whom and why. The launcher prepares it and **sends nothing**.
+
+1. Under **Transmittals** click **New transmittal…**.
+2. Tick the files. The newest shared and published revisions are offered. Fill in **To** and **Purpose**.
+3. The launcher puts copies into a new folder, with a list to read or print (`transmittal.html`), a list for programs
+   (`transmittal.json`) and, if you leave the tick, a ZIP. The list is in the language the launcher has at that moment.
+4. **Show in folder** leads you to the ZIP. Hand it over yourself, for example by e-mail.
+5. When the other side confirms, click **Note a confirmation…**.
+
+If a newer revision of a file is shared later, the transmittal shows it next to the file, so you know whom to inform.
+
+### Files you received
+
+1. Unpack a ZIP first.
+2. Open your project, click **Check received files…** and choose the folder with `transmittal.json`.
+3. The launcher compares every file with the checksum in the list. Ask again for a file that is changed or missing. If a
+   file cannot be read, close the program that has it open and check again. A refused name leads to another folder,
+   hides characters or appears twice in the list; do not use such a file before you have asked the sender.
+4. **Add…** copies a file into your project under your own naming pattern. Where it came from is written into the note.
+   If your project already has an earlier revision of the same file, use **Record a version…** and **Another file…** there
+   instead.
+
+The checksums show that the files arrived whole. They do not prove who sent them.
+
 ## The project folder
 
 | Folder or file | Contents |
@@ -146,6 +174,7 @@ until the synchronisation finishes if the launcher says that the history is inco
 | `history\` | the history, one small file per change. **Do not change or delete anything here.** |
 | `wip\` | working files and work-in-progress versions |
 | `shared\`, `published\` | the revisions, for example `KRN-TRK-ALI-0001\P01_5a40e9\`; readable without the launcher |
+| `transmittals\` | what was handed over |
 
 The six characters at the end of a folder's name keep the copies of two people apart. Recorded files are marked
 read-only. Each version is a whole copy, so a project with large files needs space. Back up the folder like any other
@@ -153,5 +182,5 @@ work; the launcher makes no backup.
 
 ## Not available yet
 
-Transmittals, archiving by hand, reserving a working file and a separate request and approval are planned. They are
+Archiving by hand, reserving a working file and a separate request and approval are planned. They are
 described in the [design](../../design/project-cde.md).

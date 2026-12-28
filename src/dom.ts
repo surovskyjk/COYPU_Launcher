@@ -35,10 +35,13 @@ export function setStyle(el: HTMLElement | SVGElement, css: string) {
   }
 }
 
+/** Characters nobody sees, which can turn a name around (`b[U+202E]xslx.html` looks like `blmth.xlsx`), become visible. */
+export const visible = (text: string, mark = '\uFFFD') => text.replace(/[\u061C\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, mark);
+
 export function append(el: Element, children: (Child | Child[])[]) {
   for (const c of children.flat()) {
     if (c === null || c === undefined || c === false) continue;
-    el.append(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+    el.append(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(visible(String(c))) : c);
   }
 }
 

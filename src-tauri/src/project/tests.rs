@@ -23,8 +23,13 @@ impl Site {
     }
 
     fn add(&self, name: &str, kind: &str, body: &str, sources: Vec<SourcePick>) -> String {
+        self.add_file(self.file(name, body), kind, sources)
+    }
+
+    fn add_file(&self, file: PathBuf, kind: &str, sources: Vec<SourcePick>) -> String {
+        let name = file.file_name().unwrap().to_string_lossy().into_owned();
         let r = Registration {
-            file: self.file(name, body),
+            file,
             fields: [("type".to_string(), kind.to_string()), ("number".to_string(), "1".to_string())].into(),
             title: format!("Title of {name}"),
             description: String::new(),
@@ -456,6 +461,27 @@ fn a_builder_document_names_its_sources() {
     assert_eq!(rename(&s.root, "Ann", &m, &s.get(&m).heads, &number("M3", "2")).unwrap_err().code, "open_in_builder");
 }
 
+/// Designer's input and result name their source files by SHA-256.
+#[test]
+fn a_designer_document_finds_its_sources() {
+    let s = site();
+    let a = shared(&s, "a.xml", "AL", XML);
+    let sha = s.get(&a).versions[0].sha256.clone();
+    let doc = |format: &str, version: u32| {
+        let text = serde_json::json!({ "format": format, "version": version, "application": { "name": "x" }, "sources": [{ "name": "a.xml", "sha256": sha }, { "name": "b.xml", "sha256": "0".repeat(64) }], "elements": [],
+            // Members that came later, such as this one, must not matter
+            "calculation": { "id": "5b1f0c1e-0000-4000-8000-000000000000", "name": "x", "file_name": "x.coypud", "file_sha256": "1".repeat(64) } });
+        inspect(&s.root, &s.file("r.json", &text.to_string()), None).unwrap().sources
+    };
+    for format in ["coypu-designer-input", "coypu-designer-result"] {
+        let found = doc(format, 1);
+        // The shared revision counts more than the draft with the same content
+        assert_eq!(found.iter().map(|x| (x.container.as_str(), x.revision.as_str())).collect::<Vec<_>>(), [(a.as_str(), "P01")]);
+    }
+    assert!(doc("coypu-designer-result", 2).is_empty() && doc("something", 1).is_empty());
+    assert!(inspect(&s.root, &s.file("n.json", "[1]"), None).unwrap().sources.is_empty());
+}
+
 /// Builder's process is stopped from outside on Windows, and its lock stays. Such a lock must not block for good.
 #[test]
 fn a_lock_that_was_left_behind_does_not_count() {
@@ -482,7 +508,12 @@ fn a_lock_that_was_left_behind_does_not_count() {
     // The lock is Builder's: it stays where it is
     assert!(lock.is_file());
 
-    // One that cannot be read is just being written, or is no lock
+    // Who holds it may be missing in it; that it is held is what counts
+    let lock = s.working(&m).with_file_name("T092-M3-0002.coypub.lock");
+    fs::write(&lock, serde_json::json!({ "pid": me, "host": process::here() }).to_string()).unwrap();
+    assert!(held().is_some());
+
+    // One that cannot be understood is just being written, or is no lock
     let lock = s.working(&m).with_file_name("T092-M3-0002.coypub.lock");
     fs::write(&lock, "").unwrap();
     assert!(held().is_some());
@@ -653,4 +684,238 @@ fn no_private_facts_are_written() {
         assert!(!fs::read_to_string(f).unwrap().contains(&place), "the history holds a path of this computer");
     }
     assert_eq!(files.len(), 3);
+}
+
+// ------------------------------------------------------------------ transmittals
+
+fn labels() -> transmittal::Labels {
+    transmittal::Labels { lang: "en".into(), title: "Transmittal".into(), check: "Compare <SHA-256>".into(), ..Default::default() }
+}
+
+fn request(items: Vec<SourcePick>, zip: bool) -> TransmittalRequest {
+    TransmittalRequest { items, to: "Office <B> & \"C\"".into(), purpose: "S2".into(), note: "Two\nlines".into(), zip, labels: labels() }
+}
+
+fn shared(s: &Site, file: &str, kind: &str, body: &str) -> String {
+    let id = s.add(file, kind, body, vec![]);
+    s.go(&id, Stage::Shared).unwrap();
+    id
+}
+
+#[test]
+fn a_transmittal_holds_copies_lists_and_receipts() {
+    let s = site();
+    let (a, b) = (shared(&s, "a.xml", "AL", XML), shared(&s, "b.csv", "ST", "x;y"));
+    s.go(&b, Stage::Published).unwrap();
+    let id = issue(&s.root, "Ann", &request(vec![s.pick(&a, "P01"), s.pick(&b, "C01"), s.pick(&a, "P01")], true)).unwrap();
+    let v = load(&s.root).unwrap();
+    let t = &v.transmittals[0];
+    assert_eq!((t.id.as_str(), t.number.as_str(), t.by.as_str(), t.items.len()), (id.as_str(), "T-0001", "Ann", 2));
+    let folder = s.root.join(&t.path);
+    assert_eq!(fs::read_to_string(folder.join("T092-AL-0001_P01.xml")).unwrap(), XML);
+    assert!(fs::metadata(folder.join("T092-ST-0001_C01.csv")).unwrap().permissions().readonly());
+
+    // The page has no script, and what people typed is text in it
+    let page = fs::read_to_string(folder.join("transmittal.html")).unwrap();
+    assert!(page.contains("Office &lt;B&gt; &amp; &quot;C&quot;") && page.contains("Two<br>lines") && page.contains("Compare &lt;SHA-256&gt;"));
+    assert!(page.contains("default-src 'none'") && !page.contains("<script"));
+
+    // The ZIP holds the same, and nothing with a path in its name
+    let zip = place(&s.root, &id).unwrap();
+    assert!(zip.ends_with("T092-T-0001.zip"));
+    let mut z = zip::ZipArchive::new(fs::File::open(&zip).unwrap()).unwrap();
+    let names: Vec<String> = (0..z.len()).map(|i| z.by_index(i).unwrap().name().unwrap().into_owned()).collect();
+    assert_eq!(names, ["transmittal.json", "transmittal.html", "T092-AL-0001_P01.xml", "T092-ST-0001_C01.csv"]);
+    let made = z.by_index(0).unwrap().last_modified().unwrap();
+    assert_eq!(format!("{:04}-{:02}-{:02}T{:02}:{:02}", made.year(), made.month(), made.day(), made.hour(), made.minute()), t.time[..16]);
+    let out = s.dir.path().join("received");
+    crate::install::extract_zip(&zip, &out).unwrap();
+    let r = inspect_received(&s.root, &out).unwrap();
+    assert!(r.files.iter().all(|f| f.status == "ok" && f.path.is_some()) && r.extra.is_empty());
+    assert_eq!(r.files[0].known_as.as_deref(), Some("T092-AL-0001 P01"));
+
+    // Two people confirm it, also without seeing each other; that is no conflict
+    receive(&s.root, "Ann", &id, "Bob", "2026-12-27", "").unwrap();
+    let events = s.root.join(format!("history/transmittals/{id}"));
+    let first = read_chain(&s.root, &format!("transmittals/{id}")).unwrap().events[0].0.clone();
+    write_event(&s.root, &format!("transmittals/{id}"), vec![first], "Cid", Body::Receipt { person: "Cid".into(), date: "2026-12-28".into(), note: String::new() }).unwrap();
+    assert_eq!(fs::read_dir(events).unwrap().count(), 3);
+    receive(&s.root, "Ann", &id, "Dan", "2026-12-29", "all").unwrap();
+    let v = load(&s.root).unwrap();
+    assert_eq!(v.transmittals[0].receipts.len(), 3);
+    assert!(v.issues.is_empty());
+    assert_eq!(receive(&s.root, "Ann", &id, "Bob", "27.12.2026", "").unwrap_err().code, "bad_date");
+    assert_eq!(receive(&s.root, "Ann", "nothing", "Bob", "2026-12-27", "").unwrap_err().code, "unknown_container");
+
+    // A newer revision shows on what was handed over
+    s.save(&a, "<LandXML>2</LandXML>");
+    s.go(&a, Stage::Shared).unwrap();
+    assert_eq!(load(&s.root).unwrap().transmittals[0].items[0].newer.as_deref(), Some("P02"));
+}
+
+#[test]
+fn only_what_counts_can_be_handed_over() {
+    let s = site();
+    let a = shared(&s, "a.xml", "AL", XML);
+    let code = |items| issue(&s.root, "Ann", &request(items, false)).unwrap_err().code;
+    assert_eq!(code(vec![]), "nothing_chosen");
+    assert_eq!(code(vec![s.pick(&a, "P01.01")]), "not_shared");
+    let old = s.pick(&a, "P01");
+    s.save(&a, "<LandXML>2</LandXML>");
+    s.go(&a, Stage::Shared).unwrap();
+    assert_eq!(code(vec![old]), "changed_meanwhile");
+    // A recorded file that was changed is not handed over, and nothing is left behind
+    let file = version_file(&s.root, &a, &s.pick(&a, "P02").version).unwrap();
+    fs::remove_file(&file).unwrap();
+    fs::write(&file, "changed").unwrap();
+    assert_eq!(code(vec![s.pick(&a, "P02")]), "recorded_changed");
+    assert_eq!(fs::read_dir(s.root.join("transmittals")).unwrap().count(), 0);
+    assert!(load(&s.root).unwrap().transmittals.is_empty());
+}
+
+#[test]
+fn a_changed_transmittal_shows() {
+    let s = site();
+    let a = shared(&s, "a.xml", "AL", XML);
+    issue(&s.root, "Ann", &request(vec![s.pick(&a, "P01")], false)).unwrap();
+    let whole = verify(&s.root).unwrap();
+    assert_eq!((whole.files, whole.problems.len()), (4, 0));
+    let folder = s.root.join(&load(&s.root).unwrap().transmittals[0].path);
+    fs::remove_file(folder.join("T092-AL-0001_P01.xml")).unwrap();
+    fs::remove_file(folder.join("transmittal.json")).unwrap();
+    fs::write(folder.join("transmittal.json"), "{}").unwrap();
+    let found: Vec<_> = verify(&s.root).unwrap().problems.into_iter().map(|p| (p.name, p.revision, p.code)).collect();
+    assert_eq!(found, [("T-0001".to_string(), "transmittal.json".to_string(), "changed"), ("T-0001".to_string(), "T092-AL-0001_P01.xml".to_string(), "missing")]);
+}
+
+/// Two people who are not connected both make T-0001. Both stay, and the project says so.
+#[test]
+fn two_transmittals_with_one_number_are_both_kept() {
+    let s = site();
+    let a = shared(&s, "a.xml", "AL", XML);
+    let there = s.dir.path().join("there");
+    fs::create_dir(&there).unwrap();
+    synchronise(&s.root, &there);
+    issue(&s.root, "Ann", &request(vec![s.pick(&a, "P01")], false)).unwrap();
+    issue(&there, "Bob", &request(vec![s.pick(&a, "P01")], false)).unwrap();
+    synchronise(&s.root, &there);
+    let v = load(&s.root).unwrap();
+    assert_eq!(v.transmittals.iter().map(|t| t.number.as_str()).collect::<Vec<_>>(), ["T-0001", "T-0001"]);
+    assert_eq!(v.issues.iter().filter(|i| i.code == "duplicateNumber").count(), 2);
+    assert!(verify(&s.root).unwrap().problems.is_empty());
+    issue(&s.root, "Ann", &request(vec![s.pick(&a, "P01")], false)).unwrap();
+    assert_eq!(load(&s.root).unwrap().transmittals[0].number, "T-0002");
+}
+
+#[test]
+fn a_received_folder_is_only_read_and_never_trusted() {
+    let s = site();
+    let folder = s.dir.path().join("in");
+    fs::create_dir(&folder).unwrap();
+    assert_eq!(inspect_received(&s.root, &folder).unwrap_err().code, "not_a_transmittal");
+    fs::write(s.dir.path().join("secret.xml"), "secret").unwrap();
+    fs::write(folder.join("good.csv"), "good").unwrap();
+    fs::write(folder.join("changed.csv"), "other").unwrap();
+    fs::write(folder.join("tool.exe"), "MZ").unwrap();
+    fs::write(folder.join("extra.txt"), "x").unwrap();
+    let sha = |t: &str| hex::encode(<sha2::Sha256 as sha2::Digest>::digest(t.as_bytes()));
+    let entry = |file: &str, text: &str| serde_json::json!({ "file": file, "name": "N\u{7}", "title": "t".repeat(5000), "sha256": sha(text) });
+    let write = |list: serde_json::Value| fs::write(folder.join("transmittal.json"), list.to_string()).unwrap();
+    write(serde_json::json!({ "format": "coypu-transmittal", "version": 1, "number": "T-0009", "files": [
+        entry("good.csv", "good"), entry("changed.csv", "x"), entry("gone.pdf", "x"), entry("tool.exe", "MZ"), entry("../secret.xml", "secret"), entry("C:\\secret.xml", "secret"), entry("/etc/hostname", "x"),
+    ] }));
+    let r = inspect_received(&s.root, &folder).unwrap();
+    let got: Vec<_> = r.files.iter().map(|f| (f.status, f.path.is_some())).collect();
+    // A program is as the list says, but it cannot be added
+    assert_eq!(got, [("ok", true), ("changed", false), ("missing", false), ("ok", false), ("refused", false), ("refused", false), ("refused", false)]);
+    assert_eq!((r.files[0].name.as_str(), r.files[0].title.len()), ("N ", 200));
+    assert_eq!(r.extra, ["extra.txt"]);
+
+    // One file is read once, however often the list names it, and not at all when its size says enough
+    let sized = |file: &str, sha: String, bytes: u64| serde_json::json!({ "file": file, "sha256": sha, "bytes": bytes });
+    write(serde_json::json!({ "format": "coypu-transmittal", "version": 1, "files": [
+        sized("good.csv", sha("good").to_uppercase(), 4), sized("good.csv", sha("good"), 4), sized("GOOD.csv", sha("good"), 4), sized("changed.csv", sha("other"), 6), sized("transmittal.json", sha("x"), 1),
+    ] }));
+    let statuses = |r: &Received| r.files.iter().map(|f| f.status).collect::<Vec<_>>();
+    assert_eq!(statuses(&inspect_received(&s.root, &folder).unwrap()), ["ok", "refused", "refused", "changed", "refused"]);
+
+    // A name that looks like another one is refused, and what is wrong with it is shown
+    fs::write(folder.join("b\u{202e}xslx.html"), "x").unwrap();
+    (0..120).for_each(|i| fs::write(folder.join(format!("more{i:03}.txt")), "x").unwrap());
+    write(serde_json::json!({ "format": "coypu-transmittal", "version": 1, "files": [entry("b\u{202e}xslx.html", "x")] }));
+    let r = inspect_received(&s.root, &folder).unwrap();
+    assert_eq!((r.files[0].status, r.files[0].file.as_str()), ("refused", "b\u{fffd}xslx.html"));
+    assert_eq!((r.extra.len(), r.extra_more, r.extra[0].as_str()), (50, 74, "changed.csv"));
+
+    write(serde_json::json!({ "format": "coypu-transmittal", "version": 2, "files": [] }));
+    assert_eq!(inspect_received(&s.root, &folder).unwrap_err().code, "list_newer");
+    write(serde_json::json!({ "format": "something", "version": 1 }));
+    assert_eq!(inspect_received(&s.root, &folder).unwrap_err().code, "not_a_transmittal");
+    #[cfg(unix)]
+    {
+        write(serde_json::json!({ "format": "coypu-transmittal", "version": 1, "files": [entry("link.xml", "secret")] }));
+        std::os::unix::fs::symlink(s.dir.path().join("secret.xml"), folder.join("link.xml")).unwrap();
+        assert_eq!(inspect_received(&s.root, &folder).unwrap().files[0].status, "refused");
+    }
+    write(serde_json::json!({ "format": "coypu-transmittal", "version": 1, "files": [entry("folder.csv", "x")] }));
+    fs::create_dir(folder.join("folder.csv")).unwrap();
+    assert_eq!(statuses(&inspect_received(&s.root, &folder).unwrap()), ["unreadable"]);
+    // Another program has the file open for itself alone
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        write(serde_json::json!({ "format": "coypu-transmittal", "version": 1, "files": [entry("good.csv", "good")] }));
+        let held = fs::OpenOptions::new().read(true).share_mode(0).open(folder.join("good.csv")).unwrap();
+        assert_eq!(statuses(&inspect_received(&s.root, &folder).unwrap()), ["unreadable"]);
+        drop(held);
+        assert_eq!(statuses(&inspect_received(&s.root, &folder).unwrap()), ["ok"]);
+    }
+}
+
+/// Windows and Office must stay careful with a file from outside, wherever its copies go.
+#[cfg(windows)]
+#[test]
+fn copies_keep_the_mark_of_a_file_from_outside() {
+    let s = site();
+    let from = s.file("a.xml", XML);
+    files::set_zone(&from, 3);
+    let id = s.add_file(from, "AL", vec![]);
+    s.go(&id, Stage::Shared).unwrap();
+    let c = s.get(&id);
+    assert_eq!(files::outside_zone(&working_file(&s.root, &id).unwrap().0), Some(3));
+    for v in &c.versions {
+        assert_eq!(files::outside_zone(&s.root.join(&v.path)), Some(3), "{}", v.revision);
+    }
+    issue(&s.root, "Ann", &request(vec![s.pick(&id, "P01")], true)).unwrap();
+    let v = load(&s.root).unwrap();
+    let folder = s.root.join(&v.transmittals[0].path);
+    assert_eq!(files::outside_zone(&folder.join("T092-AL-0001_P01.xml")), Some(3));
+    assert_eq!(files::outside_zone(&place(&s.root, &v.transmittals[0].id).unwrap()), Some(3));
+}
+
+#[test]
+fn dates_are_days_of_the_calendar() {
+    assert!(["2026-12-31", "2028-02-29", "2000-02-29"].iter().all(|d| history::is_date(d)));
+    assert!(!["2026-02-31", "2026-02-29", "1900-02-29", "2026-04-31", "2026-13-01", "2026-00-10", "2026-01-00", "26-01-01", "2026-1-1", "2026-01-01-01", ""].iter().any(|d| history::is_date(d)));
+}
+
+/// Events of a transmittal and of a container cannot take each other's place, and the largest one can be read.
+#[test]
+fn events_of_transmittals_are_checked() {
+    let s = site();
+    let a = shared(&s, "a.xml", "AL", XML);
+    let c = s.get(&a);
+    let item = |file: String| history::Item { container: a.clone(), version: c.versions[1].id.clone(), name: "N".repeat(64), revision: "P01".into(), sha256: "0".repeat(64), file };
+    let body = |path: &str, items: Vec<history::Item>| Body::Issue { number: "T-0001".into(), to: "B".into(), purpose: "p".into(), note: "é".repeat(2000), path: path.into(), list_sha256: "0".repeat(64), items };
+    let (id, path) = (format!("transmittals/{}", "a".repeat(32)), "transmittals/T-0001_aaaaaa/T092-T-0001");
+    let all: Vec<_> = (0..history::MAX_ITEMS).map(|_| item(format!("{}_P01.landxml", "N".repeat(64)))).collect();
+    write_event(&s.root, &id, vec![], "Eve", body(path, all.clone())).unwrap();
+    assert_eq!(load(&s.root).unwrap().transmittals[0].items.len(), history::MAX_ITEMS);
+    let mut more = all;
+    more.push(item("a.xml".into()));
+    for bad in [body(path, more), body(path, vec![]), body("shared/x/y", vec![item("a.xml".into())]), body("transmittals/../wip", vec![item("a.xml".into())]), body(path, vec![item("a.exe".into())]), body(path, vec![item("../a.xml".into())])] {
+        assert_eq!(write_event(&s.root, &id, vec![], "Eve", bad).unwrap_err().code, "internal");
+    }
+    assert!(write_event(&s.root, &a, vec![], "Eve", body(path, vec![item("a.xml".into())])).is_err());
+    assert!(write_event(&s.root, &id, c.heads.clone(), "Eve", Body::Describe { title: "x".into(), description: String::new(), author: "x".into() }).is_err());
 }
