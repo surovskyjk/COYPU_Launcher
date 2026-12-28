@@ -10,7 +10,7 @@ export interface Tool {
   name: string;
   group: 'chain' | 'companion';
   stage: number;
-  trainCategory: string;
+  /** The colour the tool draws in on the map of the home screen */
   accent: string;
   status: ToolStatus;
   owner?: string | null;
@@ -39,6 +39,7 @@ export interface Settings {
   autoCheckUpdates: boolean;
   keepPreviousVersion: boolean;
   motion: 'auto' | 'reduced' | 'off';
+  theme: 'auto' | 'light' | 'dark';
   authorName: string;
   consentVersion: number;
   guideProgress: Record<string, string[]>;

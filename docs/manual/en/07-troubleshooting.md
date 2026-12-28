@@ -81,7 +81,7 @@ it again. Then reload the data in COYPU Karto.
 Report problems of the launcher as an issue in the
 [COYPU Launcher repository](https://github.com/surovskyjk/COYPU_Launcher/issues), problems of a tool in that
 tool's repository. Describe what you did, what you expected and what happened, and add the launcher version
-(bottom of the sidebar) and the Windows version.
+(at the bottom right) and the Windows version.
 
 Before you attach a screenshot or a file, remove what you would not publish: folder paths with your user
 name, project data, personal data. Issues are public.

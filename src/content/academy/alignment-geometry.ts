@@ -4,7 +4,6 @@ import { landXml, osmWikiRailways } from './sources';
 export const alignmentGeometry: Article = {
   id: 'alignment-geometry',
   minutes: 4,
-  accent: '#3fd28b',
   title: {
     cs: 'Geometrie osy koleje: přímé, oblouky a přechodnice',
     en: 'Alignment geometry: straights, curves and transitions',

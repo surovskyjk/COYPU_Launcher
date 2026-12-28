@@ -51,6 +51,12 @@ export async function checkUpdates(): Promise<void> {
   }
 }
 
+/** When the launcher last asked GitHub for releases. */
+export function lastChecked(): string | null {
+  const times = Object.values(store.releases).map((r) => r.checked_at).filter(Boolean) as string[];
+  return times.sort().at(-1) ?? null;
+}
+
 export async function pollRunning() {
   const now = new Set(await api.runningTools());
   const changed = now.size !== store.running.size || [...now].some((id) => !store.running.has(id));

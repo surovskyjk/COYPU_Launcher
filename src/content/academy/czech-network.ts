@@ -4,7 +4,6 @@ import { spravaZeleznic, tentPortal, tentRegulation } from './sources';
 export const czechNetwork: Article = {
   id: 'czech-network',
   minutes: 3,
-  accent: '#3cc8e6',
   title: {
     cs: 'Železniční síť Česka',
     en: 'The Czech railway network',

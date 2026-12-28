@@ -73,5 +73,5 @@ with COYPU Karto's local configuration and data inside its installation.
 
 **Uninstalling COYPU deletes its `config` and `vehicles` folders**, because they lie in its installation. The
 same holds for what COYPU Karto keeps in its installation. If you want to keep these files, copy them first:
-**Installation folder** on the tool's card opens the place. The launcher never deletes tool data that lies
+**Installation folder** under the tool on the **Tools** screen opens the place. The launcher never deletes tool data that lies
 elsewhere. To reset a tool completely, close it and delete its data folder yourself.

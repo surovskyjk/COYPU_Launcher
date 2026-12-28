@@ -74,13 +74,13 @@ Außerdem legt er eine Einstellungsdatei für Karto an, damit Karto genau diese 
         body: {
           cs: `Otevřete **Nástroje** a nejprve klikněte na **Zkontrolovat aktualizace**: launcher se zeptá GitHubu na nejnovější vydání. Potom klikněte na **Nainstalovat** u **COYPU Feeder** a **COYPU**. Každý balíček se před rozbalením porovná s kontrolním součtem SHA-256, který GitHub zveřejňuje; balíček, který nesouhlasí, se nenainstaluje. Nástroje se instalují jen pro váš účet Windows, bez práv správce.
 
-Některé karty vyžadují jiný postup. **COYPU Karto** a **TrackDesignUtility** ukazují **Zatím neveřejné**: pokud jste jejich balíček dostali, použijte **Nainstalovat ze staženého souboru…**. **COYPU Builder** nemá vydání a spouští se ze zdrojového kódu (viz jeho vlastní návod). **COYPU Designer** je zašedlý se stavem **Připravujeme**.`,
+Některé nástroje vyžadují jiný postup. **COYPU Karto** a **TrackDesignUtility** ukazují **Zatím neveřejné**: pokud jste jejich balíček dostali, použijte **Nainstalovat ze staženého souboru…**. **COYPU Builder** nemá vydání a spouští se ze zdrojového kódu (viz jeho vlastní návod). **COYPU Designer** je zašedlý se stavem **Připravujeme**.`,
           en: `Open **Tools** and first click **Check for updates**: the launcher asks GitHub for the latest releases. Then click **Install** on **COYPU Feeder** and **COYPU**. Every package is checked against the SHA-256 checksum GitHub publishes before it is unpacked; a package that does not match is not installed. The tools are installed for your Windows account only, without administrator rights.
 
-Some cards need another way in. **COYPU Karto** and **TrackDesignUtility** show **Not public yet**: if you received their package, use **Install from a downloaded file…**. **COYPU Builder** has no release and runs from a source checkout (see its own guide). **COYPU Designer** is greyed out and marked **Coming soon**.`,
+Some tools need another way in. **COYPU Karto** and **TrackDesignUtility** show **Not public yet**: if you received their package, use **Install from a downloaded file…**. **COYPU Builder** has no release and runs from a source checkout (see its own guide). **COYPU Designer** is greyed out and marked **Coming soon**.`,
           de: `Öffnen Sie **Werkzeuge** und klicken Sie zuerst auf **Nach Updates suchen**: Der Launcher fragt GitHub nach den neuesten Releases. Klicken Sie dann bei **COYPU Feeder** und **COYPU** auf **Installieren**. Jedes Paket wird vor dem Entpacken mit der SHA-256-Prüfsumme verglichen, die GitHub veröffentlicht; ein abweichendes Paket wird nicht installiert. Die Werkzeuge werden nur für Ihr Windows-Konto installiert, ohne Administratorrechte.
 
-Manche Karten brauchen einen anderen Weg. **COYPU Karto** und **TrackDesignUtility** zeigen **Noch nicht öffentlich**: Wenn Sie das Paket erhalten haben, nutzen Sie **Aus heruntergeladener Datei installieren…**. **COYPU Builder** hat kein Release und läuft aus einem Quellcode-Ordner (siehe eigene Anleitung). **COYPU Designer** ist ausgegraut und als **Demnächst** markiert.`,
+Manche Werkzeuge brauchen einen anderen Weg. **COYPU Karto** und **TrackDesignUtility** zeigen **Noch nicht öffentlich**: Wenn Sie das Paket erhalten haben, nutzen Sie **Aus heruntergeladener Datei installieren…**. **COYPU Builder** hat kein Release und läuft aus einem Quellcode-Ordner (siehe eigene Anleitung). **COYPU Designer** ist ausgegraut und als **Demnächst** markiert.`,
         },
         actions: [
           { kind: 'tools' },
@@ -122,15 +122,15 @@ Sichern Sie den Arbeitsordner; er enthält alles, was Ihnen gehört. Der Bereich
         id: 'updates-and-rollback',
         title: { cs: 'Aktualizace a návrat k předchozí verzi', en: 'Update, and go back if needed', de: 'Aktualisieren und bei Bedarf zurück' },
         body: {
-          cs: `Občas klikněte v **Nástrojích** na **Zkontrolovat aktualizace**, nebo v **Nastavení** zaškrtněte **Při spuštění launcheru kontrolovat nová vydání**. Má-li nástroj nové vydání, jeho karta nabídne **Aktualizovat na** s číslem verze; nástroj nejprve zavřete a pak klikněte. Každá verze se instaluje do vlastní složky a soubory, které si nástroj drží vedle programu (nastavení a vozidla COYPU, nastavení a data Karto), se do ní přenesou.
+          cs: `Občas klikněte v **Nástrojích** na **Zkontrolovat aktualizace**, nebo v **Nastavení** zaškrtněte **Při spuštění launcheru kontrolovat nová vydání**. Má-li nástroj nové vydání, launcher u něj nabídne **Aktualizovat na** s číslem verze; nástroj nejprve zavřete a pak klikněte. Každá verze se instaluje do vlastní složky a soubory, které si nástroj drží vedle programu (nastavení a vozidla COYPU, nastavení a data Karto), se do ní přenesou.
 
-Je-li v **Nastavení** zaškrtnuto **Ponechat předchozí verzi každého nástroje pro návrat** (výchozí stav), zůstane předchozí verze nainstalovaná. Pokud nová nefunguje, jak má, otevřete na kartě nástroje **Nainstalované verze** a klikněte na **Používat tuto verzi**.`,
-          en: `Click **Check for updates** in **Tools** now and then, or tick **Check for new releases when the launcher starts** in **Settings**. When a tool has a new release, its card offers **Update to** and the version; close the tool first, then click it. Each version is installed into its own folder, and the files a tool keeps next to its program (COYPU's settings and vehicles, Karto's settings and data) are carried over into it.
+Je-li v **Nastavení** zaškrtnuto **Ponechat předchozí verzi každého nástroje pro návrat** (výchozí stav), zůstane předchozí verze nainstalovaná. Pokud nová nefunguje, jak má, otevřete u nástroje **Nainstalované verze** a klikněte na **Používat tuto verzi**.`,
+          en: `Click **Check for updates** in **Tools** now and then, or tick **Check for new releases when the launcher starts** in **Settings**. When a tool has a new release, the launcher offers **Update to** and the version; close the tool first, then click it. Each version is installed into its own folder, and the files a tool keeps next to its program (COYPU's settings and vehicles, Karto's settings and data) are carried over into it.
 
-With **Keep the previous version of each tool for rollback** ticked in **Settings** (the default), the version you had before stays installed. If the new one misbehaves, open **Installed versions** on the tool's card and click **Use this version**.`,
-          de: `Klicken Sie unter **Werkzeuge** ab und zu auf **Nach Updates suchen**, oder aktivieren Sie in den **Einstellungen** **Beim Start des Launchers nach neuen Releases suchen**. Hat ein Werkzeug ein neues Release, bietet seine Karte **Auf … aktualisieren** an; schließen Sie das Werkzeug zuerst und klicken Sie dann darauf. Jede Version wird in einen eigenen Ordner installiert, und die Dateien, die ein Werkzeug neben seinem Programm ablegt (Einstellungen und Fahrzeuge von COYPU, Einstellungen und Daten von Karto), werden übernommen.
+With **Keep the previous version of each tool for rollback** ticked in **Settings** (the default), the version you had before stays installed. If the new one misbehaves, open **Installed versions** under the tool and click **Use this version**.`,
+          de: `Klicken Sie unter **Werkzeuge** ab und zu auf **Nach Updates suchen**, oder aktivieren Sie in den **Einstellungen** **Beim Start des Launchers nach neuen Releases suchen**. Hat ein Werkzeug ein neues Release, bietet der Launcher **Auf … aktualisieren** an; schließen Sie das Werkzeug zuerst und klicken Sie dann darauf. Jede Version wird in einen eigenen Ordner installiert, und die Dateien, die ein Werkzeug neben seinem Programm ablegt (Einstellungen und Fahrzeuge von COYPU, Einstellungen und Daten von Karto), werden übernommen.
 
-Ist in den **Einstellungen** **Vorherige Version jedes Werkzeugs für ein Zurücksetzen behalten** aktiv (Standard), bleibt die bisherige Version installiert. Macht die neue Probleme, öffnen Sie auf der Karte **Installierte Versionen** und klicken Sie auf **Diese Version verwenden**.`,
+Ist in den **Einstellungen** **Vorherige Version jedes Werkzeugs für ein Zurücksetzen behalten** aktiv (Standard), bleibt die bisherige Version installiert. Macht die neue Probleme, öffnen Sie beim Werkzeug **Installierte Versionen** und klicken Sie auf **Diese Version verwenden**.`,
         },
         actions: [
           { kind: 'tools' },
@@ -808,9 +808,9 @@ Vom Launcher gestartet, speichert Karto alle Exporte im Ordner \`Karto/Exports\`
     id: 'to-builder',
     title: { cs: 'Trať v COYPU Builder', en: 'Take the line to COYPU Builder', de: 'Die Strecke in COYPU Builder' },
     summary: {
-      cs: 'Spusťte COYPU Builder ze zdrojového kódu a otevřete osu v LandXML nebo projekt COYPU ve 3D — s přehráváním jízdy a terénem.',
-      en: 'Run COYPU Builder from a source checkout and open a LandXML alignment or a COYPU project in 3D — with run playback and terrain.',
-      de: 'COYPU Builder aus dem Quellcode starten und eine LandXML-Achse oder ein COYPU-Projekt in 3D öffnen — mit Fahrtwiedergabe und Gelände.',
+      cs: 'Spusťte COYPU Builder ze zdrojového kódu a otevřete osu v LandXML nebo projekt COYPU ve 3D, s přehráváním jízdy a terénem.',
+      en: 'Run COYPU Builder from a source checkout and open a LandXML alignment or a COYPU project in 3D, with run playback and terrain.',
+      de: 'COYPU Builder aus dem Quellcode starten und eine LandXML-Achse oder ein COYPU-Projekt in 3D öffnen, mit Fahrtwiedergabe und Gelände.',
     },
     tools: ['feeder', 'coypu', 'builder'],
     steps: [
@@ -905,13 +905,13 @@ Für spätere Updates schließen Sie Builder, führen \`git pull\` aus und wiede
         id: 'builder-set-checkout',
         title: { cs: 'Nastavte launcheru složku se zdrojovým kódem', en: 'Point the launcher at the checkout', de: 'Den Launcher auf den Quellcode-Ordner verweisen' },
         body: {
-          cs: `Otevřete **Nastavení** a v části **Zdrojový kód COYPU Builder** zvolte složku se zdrojovým kódem — tu, která obsahuje složky \`client\` a \`backend\`. Totéž umí tlačítko **Použít složku se zdrojovým kódem…** na kartě Builderu v **Nástrojích**.
+          cs: `Otevřete **Nastavení** a v části **Zdrojový kód COYPU Builder** zvolte složku se zdrojovým kódem — tu, která obsahuje složky \`client\` a \`backend\`. Totéž umí tlačítko **Použít složku se zdrojovým kódem…** u Builderu v **Nástrojích**.
 
 Launcher složku přijme, jen když obsahuje klienta Godot (\`client/project.godot\`), a spouští program Godot, který najde ve složce \`tools\\godot\`. Jakmile je složka nastavená, launcher umí Builder spustit a karta **Soubory** nabídne u souborů LandXML, \`.coypu\` a \`.coypub\` tlačítko **Otevřít v COYPU Builder**.`,
-          en: `Open **Settings** and, under **COYPU Builder source checkout**, choose the checkout folder — the one that contains the \`client\` and \`backend\` folders. The button **Use source checkout…** on the Builder card in **Tools** does the same.
+          en: `Open **Settings** and, under **COYPU Builder source checkout**, choose the checkout folder — the one that contains the \`client\` and \`backend\` folders. The button **Use source checkout…** next to Builder in **Tools** does the same.
 
 The launcher accepts the folder only if it holds the Godot client (\`client/project.godot\`), and it starts the Godot program it finds in \`tools\\godot\`. Once the folder is set, the launcher can start Builder, and the **Files** tab offers **Open in COYPU Builder** for LandXML, \`.coypu\` and \`.coypub\` files.`,
-          de: `Öffnen Sie die **Einstellungen** und wählen Sie unter **Quellcode-Ordner von COYPU Builder** den Ordner, der die Ordner \`client\` und \`backend\` enthält. Die Schaltfläche **Quellcode-Ordner verwenden…** auf der Builder-Karte unter **Werkzeuge** tut dasselbe.
+          de: `Öffnen Sie die **Einstellungen** und wählen Sie unter **Quellcode-Ordner von COYPU Builder** den Ordner, der die Ordner \`client\` und \`backend\` enthält. Die Schaltfläche **Quellcode-Ordner verwenden…** bei Builder unter **Werkzeuge** tut dasselbe.
 
 Der Launcher akzeptiert den Ordner nur, wenn er den Godot-Client enthält (\`client/project.godot\`), und startet das Godot-Programm, das er in \`tools\\godot\` findet. Sobald der Ordner gesetzt ist, kann der Launcher Builder starten, und der Bereich **Dateien** bietet für LandXML-, \`.coypu\`- und \`.coypub\`-Dateien **In COYPU Builder öffnen** an.`,
         },
@@ -1068,9 +1068,9 @@ Die \`.coypub\`-Datei enthält Achse, Fahrten, Kopien importierter Dateien und d
     id: 'parcels',
     title: { cs: 'Dotčené pozemky v TrackDesignUtility', en: 'Affected land parcels with TrackDesignUtility', de: 'Betroffene Flurstücke mit TrackDesignUtility' },
     summary: {
-      cs: 'Doprovodný nástroj: najděte pozemky českého katastru, kterých se stavba dotkne, se zábory, zprávami a exporty — a s údaji o vlastnících zacházejte opatrně.',
-      en: 'A companion tool: find the Czech cadastral parcels a construction touches, with take areas, reports and exports — and handle owner data with care.',
-      de: 'Ein Begleitwerkzeug: die tschechischen Katasterflurstücke finden, die ein Bauvorhaben berührt, mit Flächen, Berichten und Exporten — und Eigentümerdaten sorgsam behandeln.',
+      cs: 'Doprovodný nástroj: najděte pozemky českého katastru, kterých se stavba dotkne, se zábory, zprávami a exporty. S údaji o vlastnících zacházejte opatrně.',
+      en: 'A companion tool: find the Czech cadastral parcels a construction touches, with take areas, reports and exports. Handle owner data with care.',
+      de: 'Ein Begleitwerkzeug: die tschechischen Katasterflurstücke finden, die ein Bauvorhaben berührt, mit Flächen, Berichten und Exporten. Eigentümerdaten sorgsam behandeln.',
     },
     tools: ['tdu'],
     steps: [
@@ -1103,13 +1103,13 @@ Unterstützte Formate: **DXF**, **GeoJSON**, **WKT**-Text und **Shapefile** in e
         id: 'tdu-install-start',
         title: { cs: 'Nainstalujte a spusťte nástroj', en: 'Install and start it', de: 'Installieren und starten' },
         body: {
-          cs: `Repozitář zatím není veřejný, karta v **Nástrojích** proto ukazuje **Zatím neveřejné**. Pokud jste balíček dostali, klikněte na **Nainstalovat ze staženého souboru…**. Launcher ho nemůže porovnat se zveřejněným kontrolním součtem, instalujte ho tedy jen z důvěryhodného zdroje.
+          cs: `Repozitář zatím není veřejný, v **Nástrojích** má proto stav **Zatím neveřejné**. Pokud jste balíček dostali, klikněte na **Nainstalovat ze staženého souboru…**. Launcher ho nemůže porovnat se zveřejněným kontrolním součtem, instalujte ho tedy jen z důvěryhodného zdroje.
 
 Klikněte na **Spustit**. TrackDesignUtility běží v okně konzole — jeho zavřením aplikaci ukončíte — a rozhraní (mapu a boční panel) otevře ve webovém prohlížeči. Launcher mu jako datovou složku předá složku \`TrackDesignUtility\` v pracovní složce; ukládají se tam stažená katastrální data a protokol přístupů. Jazyk přepnete tlačítky **CZ** / **EN** vpravo nahoře.`,
-          en: `The repository is not public yet, so its card in **Tools** shows **Not public yet**. If you received the package, click **Install from a downloaded file…**. The launcher cannot compare it with a published checksum, so install it only if you trust where it came from.
+          en: `The repository is not public yet, so its state in **Tools** is **Not public yet**. If you received the package, click **Install from a downloaded file…**. The launcher cannot compare it with a published checksum, so install it only if you trust where it came from.
 
 Click **Start**. TrackDesignUtility runs in a console window — closing it stops the application — and opens its interface, a map and a side panel, in your web browser. The launcher passes the workspace folder \`TrackDesignUtility\` as its data folder, so the downloaded cadastral data and the access log are kept there. Switch the language with **CZ** / **EN** in the top right corner.`,
-          de: `Das Repository ist noch nicht öffentlich, daher zeigt seine Karte unter **Werkzeuge** **Noch nicht öffentlich**. Wenn Sie das Paket erhalten haben, klicken Sie auf **Aus heruntergeladener Datei installieren…**. Der Launcher kann es mit keiner veröffentlichten Prüfsumme vergleichen; installieren Sie es also nur aus vertrauenswürdiger Quelle.
+          de: `Das Repository ist noch nicht öffentlich, daher steht es unter **Werkzeuge** mit dem Status **Noch nicht öffentlich**. Wenn Sie das Paket erhalten haben, klicken Sie auf **Aus heruntergeladener Datei installieren…**. Der Launcher kann es mit keiner veröffentlichten Prüfsumme vergleichen; installieren Sie es also nur aus vertrauenswürdiger Quelle.
 
 Klicken Sie auf **Starten**. TrackDesignUtility läuft in einem Konsolenfenster — Schließen beendet die Anwendung — und öffnet seine Oberfläche, Karte und Seitenbereich, im Webbrowser. Der Launcher übergibt den Ordner \`TrackDesignUtility\` des Arbeitsordners als Datenordner; dort liegen die heruntergeladenen Katasterdaten und das Zugriffsprotokoll. Stellen Sie oben rechts mit **EN** auf Englisch um; die folgenden Schritte nennen die englischen Beschriftungen.`,
         },
@@ -1296,7 +1296,7 @@ Tlačítkem **Uložit projekt** v horní liště uložíte práci jako soubor \`
   },
   {
     id: 'designer-preview',
-    title: { cs: 'COYPU Designer — připravujeme', en: 'COYPU Designer — coming later', de: 'COYPU Designer — in Vorbereitung' },
+    title: { cs: 'COYPU Designer (připravujeme)', en: 'COYPU Designer (coming later)', de: 'COYPU Designer (in Vorbereitung)' },
     summary: {
       cs: 'Co bude plánovaný nástroj pro železniční spodek dělat a kde se objeví.',
       en: 'What the planned substructure tool is about and where it will appear.',
@@ -1310,13 +1310,13 @@ Tlačítkem **Uložit projekt** v horní liště uložíte práci jako soubor \`
         body: {
           cs: `COYPU Designer je plánovaný člen řetězce pro návrh a posouzení železničního spodku — zemního tělesa, které nese železniční svršek. Připravujeme ho a zatím není k dispozici.
 
-V **Nástrojích** je jeho karta zašedlá a označená **Připravujeme**. Až vyjde, objeví se tam s tlačítkem **Nainstalovat** jako ostatní nástroje a tento návod i jeho příručka se doplní. Do té doby není co instalovat ani připravovat; pokračujte s osami, jízdami a 3D modely ostatních nástrojů.`,
+V **Nástrojích** má stav **Připravujeme**. Až vyjde, objeví se tam s tlačítkem **Nainstalovat** jako ostatní nástroje a tento návod i jeho příručka se doplní. Do té doby není co instalovat ani připravovat; pokračujte s osami, jízdami a 3D modely ostatních nástrojů.`,
           en: `COYPU Designer is the planned member of the chain for designing and analysing the railway substructure — the earth structure that carries the track. It is being prepared and is not available yet.
 
-In **Tools**, its card is greyed out and marked **Coming soon**. When it is released, it will appear there with an **Install** button like the other tools, and this guide and its manual will be completed. Until then there is nothing to install or prepare; keep working with the alignments, runs and 3D models of the other tools.`,
+In **Tools** its state is **Coming soon**. When it is released, it will appear there with an **Install** button like the other tools, and this guide and its manual will be completed. Until then there is nothing to install or prepare; keep working with the alignments, runs and 3D models of the other tools.`,
           de: `COYPU Designer ist das geplante Glied der Kette für Entwurf und Nachweis des Bahnunterbaus — des Erdkörpers, der den Oberbau trägt. Es ist in Vorbereitung und noch nicht verfügbar.
 
-Unter **Werkzeuge** ist seine Karte ausgegraut und als **Demnächst** markiert. Sobald es erscheint, steht es dort wie die anderen Werkzeuge mit der Schaltfläche **Installieren** bereit, und diese Anleitung sowie sein Handbuch werden ergänzt. Bis dahin gibt es nichts zu installieren oder vorzubereiten; arbeiten Sie mit den Achsen, Fahrten und 3D-Modellen der anderen Werkzeuge weiter.`,
+Unter **Werkzeuge** hat es den Status **Demnächst**. Sobald es erscheint, steht es dort wie die anderen Werkzeuge mit der Schaltfläche **Installieren** bereit, und diese Anleitung sowie sein Handbuch werden ergänzt. Bis dahin gibt es nichts zu installieren oder vorzubereiten; arbeiten Sie mit den Achsen, Fahrten und 3D-Modellen der anderen Werkzeuge weiter.`,
         },
         actions: [
           { kind: 'tools' },

@@ -2,8 +2,10 @@
 import type { AlignmentPreview, Preview } from '../api';
 import { h, icon } from '../dom';
 import { fmt, fmtBytes, fmtDate, fmtNumber, plural, t } from '../i18n';
+import { canvasFont, color, onTheme } from '../theme';
 
-const KIND_COLORS = ['#e8eefc', '#3fd28b', '#f5c400'];
+/** Colours of the elements of an alignment, by their kind in the preview; the same as on COYPU's map */
+const KINDS = ['straight', 'transition', 'curve'];
 
 type XY = [number, number];
 
@@ -12,7 +14,7 @@ function drawCanvas(
   canvas: HTMLCanvasElement,
   draw: (ctx: CanvasRenderingContext2D, map: (p: XY) => XY, w: number, hgt: number) => void,
   pts: XY[],
-  opts: { equal: boolean; pad?: number },
+  opts: { equal: boolean; pad?: number; left?: number; bottom?: number },
 ) {
   const render = () => {
     const r = canvas.getBoundingClientRect();
@@ -32,77 +34,140 @@ function drawCanvas(
       if (y > maxY) maxY = y;
     }
     const spanX = Math.max(1e-9, maxX - minX), spanY = Math.max(1e-9, maxY - minY);
-    let sx = (r.width - 2 * pad) / spanX, sy = (r.height - 2 * pad) / spanY;
+    const left = opts.left ?? pad, bottom = opts.bottom ?? pad;
+    let sx = (r.width - left - pad) / spanX, sy = (r.height - bottom - pad) / spanY;
     if (opts.equal) sx = sy = Math.min(sx, sy);
-    const ox = pad + (r.width - 2 * pad - spanX * sx) / 2;
-    const oy = pad + (r.height - 2 * pad - spanY * sy) / 2;
+    const ox = left + (r.width - left - pad - spanX * sx) / 2;
+    const oy = bottom + (r.height - bottom - pad - spanY * sy) / 2;
     const map = ([x, y]: XY): XY => [ox + (x - minX) * sx, r.height - (oy + (y - minY) * sy)];
     draw(ctx, map, r.width, r.height);
   };
-  const ro = new ResizeObserver(render);
-  ro.observe(canvas);
   // the observer goes away with the canvas
-  return ro;
+  new ResizeObserver(render).observe(canvas);
+  onTheme(() => {
+    if (canvas.isConnected) render();
+    return canvas.isConnected;
+  });
+}
+
+/** Round values for the lines of a grid, at most `n` of them. */
+function ticks(min: number, max: number, n: number): number[] {
+  const raw = Math.max(1e-9, max - min) / n;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map((k) => k * mag).find((x) => x >= raw)!;
+  const out: number[] = [];
+  for (let i = Math.ceil(min / step); i * step <= max; i++) out.push(i * step);
+  return out;
 }
 
 function planCanvas(a: AlignmentPreview): HTMLElement {
   const canvas = h('canvas', { class: 'plot plan', role: 'img', 'aria-label': `${t().files.plan}: ${a.name}` });
   const pts = a.plan.map(([x, y]) => [x, y] as XY);
   drawCanvas(canvas, (ctx, map) => {
+    const colors = KINDS.map(color);
     ctx.lineWidth = 2.4;
     ctx.lineCap = 'round';
     for (let i = 1; i < a.plan.length; i++) {
       const p0 = map(pts[i - 1]), p1 = map(pts[i]);
-      ctx.strokeStyle = KIND_COLORS[a.plan[i][2]] ?? KIND_COLORS[0];
+      ctx.strokeStyle = colors[a.plan[i][2]] ?? colors[0];
       ctx.beginPath();
       ctx.moveTo(...p0);
       ctx.lineTo(...p1);
       ctx.stroke();
     }
-    const s = map(pts[0]), e = map(pts[pts.length - 1]);
-    for (const [p, c] of [[s, '#3cc8e6'], [e, '#ff8a3d']] as [XY, string][]) {
+    // the start is filled, the end is open
+    for (const [p, fill] of [[pts[0], 'text'], [pts[pts.length - 1], 'panel']] as [XY, string][]) {
       ctx.beginPath();
-      ctx.arc(p[0], p[1], 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = c;
+      ctx.arc(...map(p), 4, 0, Math.PI * 2);
+      ctx.fillStyle = color(fill);
       ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = color('text');
+      ctx.stroke();
     }
   }, pts, { equal: true });
   return canvas;
 }
 
+/** Margins of the profile, with room for the figures of the grid */
+const PROFILE = { pad: 16, left: 62, bottom: 34 };
+
 function profileCanvas(a: AlignmentPreview): HTMLElement {
   const canvas = h('canvas', { class: 'plot profile', role: 'img', 'aria-label': t().files.profile });
   const pts = a.profile.map(([s, z]) => [s, z] as XY);
+  const zs = pts.map((p) => p[1]);
+  const s0 = pts[0][0], s1 = pts[pts.length - 1][0];
   drawCanvas(canvas, (ctx, map, w, hgt) => {
-    const zs = pts.map((p) => p[1]);
-    const zmin = Math.min(...zs), zmax = Math.max(...zs);
-    ctx.font = '11px "JetBrains Mono Variable", monospace';
-    ctx.fillStyle = 'rgba(200,215,245,0.7)';
-    ctx.fillText(`${fmtNumber(zmax, 1)} m`, 6, 14);
-    ctx.fillText(`${fmtNumber(zmin, 1)} m`, 6, hgt - 6);
-    const grad = ctx.createLinearGradient(0, 0, 0, hgt);
-    grad.addColorStop(0, 'rgba(63,210,139,0.28)');
-    grad.addColorStop(1, 'rgba(63,210,139,0)');
+    // a grid with elevations on the left and stations in kilometres below, like the plots of COYPU
+    ctx.font = canvasFont(12);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = color('plot-grid');
+    ctx.fillStyle = color('muted');
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    const line = (x0: number, y0: number, x1: number, y1: number) => {
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
+    };
+    const heights = ticks(Math.min(...zs), Math.max(...zs), 5);
+    const digits = heights.length > 1 && heights[1] - heights[0] < 1 ? 1 : 0;
+    for (const z of heights) {
+      const y = Math.round(map([s0, z])[1]) + 0.5;
+      line(PROFILE.left, y, w - PROFILE.pad, y);
+      ctx.fillText(`${fmtNumber(z, digits)} m`, PROFILE.left - 8, y);
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    const stations = ticks(s0 / 1000, s1 / 1000, 10);
+    const kmDigits = stations.length > 1 && stations[1] - stations[0] < 1 ? 1 : 0;
+    for (const k of stations) {
+      const x = Math.round(map([k * 1000, zs[0]])[0]) + 0.5;
+      line(x, PROFILE.pad, x, hgt - PROFILE.bottom + 8);
+      ctx.fillText(`km ${fmtNumber(k, kmDigits)}`, x, hgt - 8);
+    }
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(...map(p)) : ctx.moveTo(...map(p))));
-    ctx.lineTo(map(pts[pts.length - 1])[0], hgt);
-    ctx.lineTo(map(pts[0])[0], hgt);
-    ctx.closePath();
-    ctx.fillStyle = grad;
-    ctx.fill();
-    ctx.beginPath();
-    pts.forEach((p, i) => (i ? ctx.lineTo(...map(p)) : ctx.moveTo(...map(p))));
-    ctx.strokeStyle = '#3fd28b';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = color('straight');
+    ctx.lineWidth = 1.8;
     ctx.stroke();
-    ctx.fillStyle = '#e8eefc';
+    ctx.fillStyle = color('straight');
     for (const p of pts.length <= 400 ? pts : []) {
       const [x, y] = map(p);
-      ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+      ctx.fillRect(x - 2, y - 2, 4, 4);
     }
-    void w;
-  }, pts, { equal: false, pad: 20 });
+  }, pts, { equal: false, ...PROFILE });
   return canvas;
+}
+
+interface Box { x: number; y: number; w: number }
+const NAME_HEIGHT = 14;
+
+/** Where the name of a stop goes: beside it, inside the picture, and clear of the line and of the other names if it can be. */
+function nameBox([x, y]: XY, w: number, width: number, height: number, path: XY[], names: Box[]): Box {
+  const up = y - NAME_HEIGHT - 5, down = y + 5, right = x + 6, left = x - w - 6;
+  const middle = Math.max(4, Math.min(width - w - 4, x - w / 2));
+  const places = [
+    [right, up], [left, up], [right, down], [left, down],
+    [middle, up - 3], [middle, down + 3], [x + 9, y - NAME_HEIGHT / 2], [x - w - 9, y - NAME_HEIGHT / 2],
+  ].map(([px, py]) => ({ x: px, y: py, w }));
+  const cost = (b: Box) => {
+    if (b.x < 2 || b.y < 2 || b.x + w > width - 2 || b.y + NAME_HEIGHT > height - 2) return Infinity;
+    if (names.some((n) => b.x < n.x + n.w + 4 && n.x < b.x + w + 4 && Math.abs(b.y - n.y) < NAME_HEIGHT)) return 1e6;
+    let hits = 0;
+    for (let i = 1; i < path.length; i++) {
+      const [ax, ay] = path[i - 1], [bx, by] = path[i];
+      const steps = Math.min(200, Math.ceil(Math.hypot(bx - ax, by - ay) / 3)) || 1;
+      for (let k = 0; k <= steps; k++) {
+        const px = ax + ((bx - ax) * k) / steps, py = ay + ((by - ay) * k) / steps;
+        if (px > b.x - 1 && px < b.x + w + 1 && py > b.y - 1 && py < b.y + NAME_HEIGHT + 1) hits++;
+      }
+    }
+    return hits;
+  };
+  const costs = places.map(cost);
+  return places[costs.indexOf(Math.min(...costs))];
 }
 
 /** Lat/lon polyline (centreline of a .coypu line) with stops, schematic, no basemap. */
@@ -112,27 +177,31 @@ function latLonCanvas(line: [number, number][], stops: { lat: number | null; lon
   const k = Math.cos((lat0 * Math.PI) / 180);
   const pts = line.map(([lat, lon]) => [lon * k, lat] as XY);
   const stopPts = stops.filter((s) => s.lat !== null && s.lon !== null).map((s) => ({ p: [s.lon! * k, s.lat!] as XY, name: s.name }));
-  drawCanvas(canvas, (ctx, map) => {
+  drawCanvas(canvas, (ctx, map, w, hgt) => {
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(...map(p)) : ctx.moveTo(...map(p))));
-    ctx.strokeStyle = '#f5c400';
-    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = color('straight');
+    ctx.lineWidth = 2.4;
     ctx.lineJoin = 'round';
     ctx.stroke();
-    ctx.font = '500 11px "Inter Variable", sans-serif';
+    ctx.font = canvasFont(12);
+    const every = stopPts.length <= 14 ? 1 : Math.ceil(stopPts.length / 14);
+    const path = pts.map(map);
+    const names: Box[] = [];
     stopPts.forEach((s, i) => {
       const [x, y] = map(s.p);
       ctx.beginPath();
       ctx.arc(x, y, 3.6, 0, Math.PI * 2);
-      ctx.fillStyle = '#0b1224';
+      ctx.fillStyle = color('panel');
       ctx.fill();
       ctx.lineWidth = 1.6;
-      ctx.strokeStyle = '#e8eefc';
+      ctx.strokeStyle = color('text');
       ctx.stroke();
-      if (stopPts.length <= 14 || i % Math.ceil(stopPts.length / 14) === 0) {
-        ctx.fillStyle = 'rgba(232,238,252,0.85)';
-        ctx.fillText(s.name, x + 6, y - 5);
-      }
+      if (i % every) return;
+      const box = nameBox([x, y], ctx.measureText(s.name).width, w, hgt, path, names);
+      names.push(box);
+      ctx.fillStyle = color('text');
+      ctx.fillText(s.name, box.x, box.y + NAME_HEIGHT - 3);
     });
   }, [...pts, ...stopPts.map((s) => s.p)], { equal: true, pad: 28 });
   return canvas;
@@ -144,16 +213,16 @@ function feederCanvas(reference: XY[], polygon: XY[], pis: { x: number; y: numbe
     ctx.beginPath();
     polygon.forEach((p, i) => (i ? ctx.lineTo(...map(p)) : ctx.moveTo(...map(p))));
     ctx.setLineDash([6, 5]);
-    ctx.strokeStyle = 'rgba(245,196,0,0.8)';
+    ctx.strokeStyle = color('transition');
     ctx.lineWidth = 1.4;
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.beginPath();
     reference.forEach((p, i) => (i ? ctx.lineTo(...map(p)) : ctx.moveTo(...map(p))));
-    ctx.strokeStyle = '#3fd28b';
+    ctx.strokeStyle = color('straight');
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = '#f5c400';
+    ctx.fillStyle = color('transition');
     for (const pi of pis) {
       const [x, y] = map([pi.x, pi.y]);
       ctx.fillRect(x - 3, y - 3, 6, 6);
@@ -169,8 +238,7 @@ function facts(rows: [string, string | HTMLElement | null | undefined][]): HTMLE
 function legend(): HTMLElement {
   const d = t().files;
   return h('div', { class: 'legend' },
-    ...[[d.legendLine, KIND_COLORS[0]], [d.legendSpiral, KIND_COLORS[1]], [d.legendCurve, KIND_COLORS[2]]].map(([l, c]) =>
-      h('span', null, h('i', { style: `background:${c}` }), l)));
+    ...[d.legendLine, d.legendSpiral, d.legendCurve].map((l, i) => h('span', null, h('i', { class: KINDS[i] }), l)));
 }
 
 const km = (m: number | null) => (m === null ? null : `${fmtNumber(m / 1000, 3)} ${t().units.km}`);
@@ -213,15 +281,15 @@ export function renderPreview(p: Preview): HTMLElement {
       body.push(facts([[d.application, p.application], [d.crs, p.coordinateSystem]]));
       for (const a of p.alignments) {
         body.push(h('section', { class: 'alignment' },
-          h('h4', null, icon('map', 16), ' ', a.name || d.alignment),
+          h('h4', null, a.name || d.alignment),
           facts([
             [d.length, km(a.length)],
             [d.staStart, a.staStart === null ? null : `${fmtNumber(a.staStart, 3)} ${t().units.m}`],
-            [d.elements, [plural(d.straights, a.counts.lines), plural(d.transitions, a.counts.spirals), plural(d.curves, a.counts.curves)].join(' · ')],
+            [d.elements, [plural(d.straights, a.counts.lines), plural(d.transitions, a.counts.spirals), plural(d.curves, a.counts.curves)].join(', ')],
             [d.minRadius, a.minRadius === null ? null : `${fmtNumber(a.minRadius, 0)} ${t().units.m}`],
           ]),
           a.plan.length > 1 ? h('figure', null, h('figcaption', null, d.plan), planCanvas(a), legend(), a.counts.spirals ? h('small', { class: 'muted' }, d.schematic) : null) : h('p', { class: 'muted' }, d.noGeometry),
-          a.profile.length > 1 ? h('figure', null, h('figcaption', null, d.profile, a.profileName ? ` — ${a.profileName}` : ''), profileCanvas(a)) : h('p', { class: 'muted' }, d.noProfile)));
+          a.profile.length > 1 ? h('figure', null, h('figcaption', null, d.profile, a.profileName ? `: ${a.profileName}` : ''), profileCanvas(a)) : h('p', { class: 'muted' }, d.noProfile)));
       }
       break;
     }
@@ -236,7 +304,7 @@ export function renderPreview(p: Preview): HTMLElement {
       body.push(h('p', { class: `verdict ${p.hasKartoDataset ? 'verified' : 'unknown'}` }, icon(p.hasKartoDataset ? 'check' : 'warn', 16), h('span', null, p.hasKartoDataset ? d.kartoYes : d.kartoNo)));
       if (line) {
         body.push(h('section', { class: 'alignment' },
-          h('h4', null, icon('map', 16), ' ', [line.number, line.name].filter(Boolean).join(' · ') || d.line),
+          h('h4', null, [line.number, line.name].filter(Boolean).join(', ') || d.line),
           facts([[d.category, line.category ? categoryLabel(line.category) : null], [d.length, line.lengthKm === null ? null : `${fmtNumber(line.lengthKm, 3)} ${t().units.km}`], [d.stops, String(line.stops.length)]]),
           line.latLon.length > 1 ? h('figure', null, latLonCanvas(line.latLon, line.stops), h('small', { class: 'muted' }, d.mapNote)) : null,
           line.stops.length
@@ -249,13 +317,13 @@ export function renderPreview(p: Preview): HTMLElement {
     case 'feederProject': {
       body.push(facts([[d.projectName, p.projectName], [d.application, p.appVersion ? `COYPU Feeder ${p.appVersion}` : null], [d.format, p.version], [d.epsg, p.workEpsg], [d.step, p.step === null ? null : String(p.step + 1)]]));
       if (p.reference.length > 1 || p.tangentPolygon.length > 1) {
-        body.push(h('figure', null, h('figcaption', null, `${d.reference} · ${d.tangentPolygon} · ${plural(d.pis, p.pis.length)}`),
+        body.push(h('figure', null, h('figcaption', null, `${d.reference}, ${d.tangentPolygon}, ${plural(d.pis, p.pis.length)}`),
           feederCanvas(p.reference as XY[], p.tangentPolygon as XY[], p.pis)));
       }
       break;
     }
     case 'table': {
-      body.push(h('p', { class: 'muted' }, plural(d.rows, p.totalRows), p.rows.length < p.totalRows ? ` · ${fmt(d.showingRows, { n: p.rows.length })}` : ''));
+      body.push(h('p', { class: 'muted' }, plural(d.rows, p.totalRows), p.rows.length < p.totalRows ? `, ${fmt(d.showingRows, { n: p.rows.length })}` : ''));
       body.push(h('div', { class: 'table-wrap' }, h('table', { class: 'data' },
         h('thead', null, h('tr', null, ...p.headers.map((x) => h('th', null, x)))),
         h('tbody', null, ...p.rows.map((r) => h('tr', null, ...r.map((c) => h('td', null, c))))))));

@@ -8,7 +8,7 @@
 
 Every change is saved at once.
 
-**Language** — Čeština, English or Deutsch. The same as the **CS / EN / DE** switch in the sidebar. The
+**Language** — Čeština, English or Deutsch. The same as the **CS / EN / DE** switch in the status bar. The
 manuals of the tools exist in English and Czech; with German, the launcher opens the English manuals.
 
 **Updates**
@@ -17,10 +17,15 @@ manuals of the tools exist in English and Czech; with German, the launcher opens
   GitHub for the newest releases at every start. When it is off, it asks only when you click **Check for
   updates**.
 - **Keep the previous version of each tool for rollback** — on by default. After an update, the version you
-  updated from stays installed and you can switch back to it on the tool's card (**Use this version**).
+  updated from stays installed and you can switch back to it on the **Tools** screen (**Use this version**).
 
-**Animations** — **Follow the system setting** (default), **Reduced** or **Off**. Affects the network map,
-trains and transitions.
+**Theme** — **System default (auto)**, **Always light** or **Always dark**, as in COYPU. The default follows the
+app mode of Windows (**Settings → Personalisation → Colours**).
+
+![The home screen in the dark theme](../img/en/01-home-dark.png)
+
+**Animations** — **Follow the system setting** (default), **Reduced** or **Off**. Affects the trains and the
+drawing of the network map.
 
 **COYPU Builder source checkout** — the folder of a COYPU Builder git checkout the launcher starts Builder
 from (see [Home and tools](02-home-and-tools.md#coypu-builder-from-a-source-checkout)). **Change…** chooses
@@ -58,8 +63,8 @@ The **About** screen holds the full privacy notice. In short:
 - Update checks are off until you turn them on.
 - Settings, the list of installed tools and the caches are stored only on this computer, in your user
   profile. **Remove launcher data** deletes them.
-- The interface of the launcher loads nothing from the internet: fonts, pictures and texts are part of the
-  application. A strict Content Security Policy enforces that.
+- The interface of the launcher loads nothing from the internet: pictures and texts are part of the application,
+  and the fonts are those of Windows. A strict Content Security Policy enforces that.
 - Links open in your web browser, and only to the addresses on the launcher's list of allowed sites.
 - Windows draws the launcher's window with Microsoft Edge WebView2. That component can send diagnostic data and crash
   reports to Microsoft on its own; see the privacy notice.
@@ -96,7 +101,7 @@ the COYPU tools must be checked by a qualified person.
 ## Using the launcher with the keyboard
 
 - **Tab** and **Shift+Tab** move between controls; the focused control is outlined.
-- The first **Tab** on a screen offers **Skip to content**, which jumps past the sidebar.
+- The first **Tab** on a screen offers **Skip to content**, which jumps past the tabs.
 - **Enter** or **Space** activates buttons and check boxes; **Enter** follows links and opens the **Tools**
-  screen from a row of the departure board.
+  screen from a row of the table on the home screen.
 - **Esc** closes a dialog.

@@ -81,7 +81,7 @@ v COYPU Karto data znovu načtěte.
 
 Problémy launcheru hlaste jako issue v [repozitáři COYPU Launcheru](https://github.com/surovskyjk/COYPU_Launcher/issues),
 problémy nástroje v repozitáři daného nástroje. Popište, co jste udělali, co jste očekávali a co se stalo,
-a uveďte verzi launcheru (dole v postranním panelu) a verzi Windows.
+a uveďte verzi launcheru (vpravo dole) a verzi Windows.
 
 Než přiložíte snímek obrazovky nebo soubor, odstraňte z něj, co byste nezveřejnili: cesty ke složkám s vaším
 uživatelským jménem, data projektu, osobní údaje. Issues jsou veřejné.

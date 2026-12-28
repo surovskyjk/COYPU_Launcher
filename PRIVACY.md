@@ -43,8 +43,8 @@ The launcher connects to the internet only to check for and download releases of
 and the launcher's name and version (User-Agent). GitHub's own privacy statement applies to those requests.
 Links you open (manuals, Academy sources) open in your web browser, only for an allowlisted set of sites.
 
-The web interface inside the launcher loads nothing from the internet: fonts, pictures and texts are part of
-the application, and a strict Content Security Policy blocks any other source. The launcher stores no cookies
+The web interface inside the launcher loads nothing from the internet: pictures and texts are part of the
+application, the fonts are those of Windows, and a strict Content Security Policy blocks any other source. The launcher stores no cookies
 or similar identifiers beyond what the embedded web view needs to work.
 
 **Microsoft Edge WebView2** draws the launcher's window. It is a component of Windows, not of the launcher, and can send
@@ -109,7 +109,7 @@ Launcher se připojuje k internetu jen kvůli kontrole a stažení vydání nás
 IP adresu a název a verzi launcheru (User-Agent); na tyto požadavky se vztahují zásady ochrany soukromí
 GitHubu. Odkazy (příručky, zdroje Akademie) se otevírají ve vašem prohlížeči, a to jen pro povolený seznam webů.
 
-Webové rozhraní launcheru nic nenačítá z internetu: písma, obrázky a texty jsou součástí aplikace a přísná
+Webové rozhraní launcheru nic nenačítá z internetu: obrázky a texty jsou součástí aplikace, písma jsou ta, která mají Windows, a přísná
 Content Security Policy blokuje jakýkoli jiný zdroj. Launcher neukládá cookies ani podobné identifikátory
 nad rámec toho, co vestavěné webové zobrazení nezbytně potřebuje.
 

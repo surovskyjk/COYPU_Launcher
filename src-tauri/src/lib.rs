@@ -21,7 +21,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::process::Child;
 use std::sync::Mutex;
-use tauri::{Emitter, State};
+use tauri::{AppHandle, Emitter, State, Theme};
 
 pub struct AppState {
     settings: Mutex<Settings>,
@@ -111,8 +111,17 @@ fn app_info(state: State<'_, AppState>) -> AppResult<AppInfo> {
     app_info_of(&state)
 }
 
+/// The frame of the window goes with the interface. `auto` leaves both to the operating system.
+fn window_theme(settings: &Settings) -> Option<Theme> {
+    match settings.theme.as_str() {
+        "light" => Some(Theme::Light),
+        "dark" => Some(Theme::Dark),
+        _ => None,
+    }
+}
+
 #[tauri::command]
-fn save_settings(state: State<'_, AppState>, settings: Settings) -> AppResult<AppInfo> {
+fn save_settings(app: AppHandle, state: State<'_, AppState>, settings: Settings) -> AppResult<AppInfo> {
     let settings = settings.sanitize();
     let old = state.paths()?;
     let new = Paths::resolve(&settings)?;
@@ -120,6 +129,9 @@ fn save_settings(state: State<'_, AppState>, settings: Settings) -> AppResult<Ap
         new.check_separate()?;
     }
     settings::write_json_atomic(&new.settings_file(), &settings)?;
+    if state.settings.lock().unwrap().theme != settings.theme {
+        app.set_theme(window_theme(&settings));
+    }
     *state.settings.lock().unwrap() = settings;
     if old.workspace != new.workspace && new.workspace.exists() {
         workspace::ensure(&new)?;
@@ -676,7 +688,7 @@ async fn clear_downloads(state: State<'_, AppState>) -> AppResult<u64> {
 /// Delete everything the launcher itself stored (settings, manifest, caches and, if asked, the installed
 /// tools). The workspace with the user's own files is never touched.
 #[tauri::command]
-fn reset_launcher(state: State<'_, AppState>, remove_tools: bool) -> AppResult<()> {
+fn reset_launcher(app: AppHandle, state: State<'_, AppState>, remove_tools: bool) -> AppResult<()> {
     if !state.busy.lock().unwrap().is_empty() {
         return Err(AppError::new("busy", "an installation is running"));
     }
@@ -707,6 +719,7 @@ fn reset_launcher(state: State<'_, AppState>, remove_tools: bool) -> AppResult<(
     if settings.tools_dir.is_some() {
         settings::write_json_atomic(&paths.settings_file(), &settings)?;
     }
+    app.set_theme(window_theme(&settings));
     *state.settings.lock().unwrap() = settings;
     state.releases.lock().unwrap().clear();
     state.projects.lock().unwrap().clear();
@@ -715,6 +728,7 @@ fn reset_launcher(state: State<'_, AppState>, remove_tools: bool) -> AppResult<(
 
 pub fn run() {
     let settings = settings::load_settings();
+    let theme = window_theme(&settings);
     let paths = Paths::resolve(&settings).ok();
     let manifest = paths.as_ref().and_then(|p| settings::read_json::<Manifest>(&p.manifest_file())).unwrap_or_default();
     let releases = paths.as_ref().and_then(|p| settings::read_json::<ReleaseCache>(&p.release_cache_file())).unwrap_or_default();
@@ -723,6 +737,10 @@ pub fn run() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .setup(move |app| {
+            app.set_theme(theme);
+            Ok(())
+        })
         .manage(AppState {
             settings: Mutex::new(settings),
             manifest: Mutex::new(manifest),
