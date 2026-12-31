@@ -1,5 +1,6 @@
 //! COYPU Launcher: installs, updates, connects and starts the COYPU railway tools.
 
+mod builder;
 mod catalog;
 mod error;
 mod github;
@@ -397,11 +398,11 @@ fn activate_version(state: State<'_, AppState>, id: String, version: String) -> 
 // ------------------------------------------------------------------ launching
 
 #[tauri::command]
-fn launch_tool(state: State<'_, AppState>, id: String, file: Option<String>) -> AppResult<()> {
-    start_tool(&state, id, file.as_deref().map(Path::new))
+fn launch_tool(state: State<'_, AppState>, id: String, file: Option<String>, read_only: bool) -> AppResult<()> {
+    start_tool(&state, id, file.as_deref().map(Path::new), read_only)
 }
 
-fn start_tool(state: &AppState, id: String, file: Option<&Path>) -> AppResult<()> {
+fn start_tool(state: &AppState, id: String, file: Option<&Path>, read_only: bool) -> AppResult<()> {
     let tool = catalog::tool(&id).ok_or_else(|| AppError::new("unknown_tool", id.clone()))?;
     let installed = state.manifest.lock().unwrap().tools.get(&id).and_then(|i| i.active_version().map(|v| v.path.clone()));
     let paths = state.paths()?;
@@ -411,7 +412,7 @@ fn start_tool(state: &AppState, id: String, file: Option<&Path>) -> AppResult<()
         None => {
             let checkout = state.settings.lock().unwrap().dev_checkouts.get(&id).cloned();
             match (checkout, &tool.dev_launch) {
-                (Some(dir), Some(_)) => launch::start_dev(tool, &dir, file)?,
+                (Some(dir), Some(_)) => launch::start_dev(tool, &dir, file, read_only)?,
                 (None, Some(_)) => return Err(AppError::new("no_checkout", id)),
                 _ => return Err(AppError::new("not_installed", id)),
             }
@@ -426,6 +427,68 @@ fn running_tools(state: State<'_, AppState>) -> Vec<String> {
     let mut running = state.running.lock().unwrap();
     running.retain(|_, child| matches!(child.try_wait(), Ok(None)));
     running.keys().cloned().collect()
+}
+
+// ------------------------------------------------------------------ COYPU Builder
+
+/// Ask the Builder in the source checkout for its version. Runs its program, so only when the user asks for it.
+#[tauri::command]
+async fn builder_version(state: State<'_, AppState>) -> AppResult<builder::Version> {
+    let checkout = state.settings.lock().unwrap().dev_checkouts.get("builder").cloned().ok_or_else(|| AppError::new("no_checkout", "builder"))?;
+    tokio::task::spawn_blocking(move || builder::version(&checkout)).await?
+}
+
+/// A project of Builder that was used lately and is still there.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct RecentInBuilder {
+    path: String,
+    name: String,
+    folder: String,
+    used_at: Option<String>,
+    /// The file in a project of the launcher that this is
+    container: Option<Place>,
+}
+
+#[derive(Debug, Serialize)]
+struct Place {
+    project: String,
+    name: String,
+    id: String,
+}
+
+/// A drive that is not connected can take long to answer; its files are then left out.
+const DRIVE_TIME: std::time::Duration = std::time::Duration::from_secs(3);
+
+/// The recent projects of Builder that are still there. The list is only read and never kept or sent.
+#[tauri::command]
+async fn builder_recent(state: State<'_, AppState>) -> AppResult<Vec<RecentInBuilder>> {
+    let Some(file) = builder::recent_file(state.paths()?.local.as_deref()) else { return Ok(vec![]) };
+    let list = tokio::task::spawn_blocking(move || builder::recent(&file)).await??;
+    let projects = state.projects.lock().unwrap().clone();
+    let looks = list.into_iter().map(|r| {
+        let projects = projects.clone();
+        tokio::time::timeout(DRIVE_TIME, tokio::task::spawn_blocking(move || look_at(r, &projects)))
+    });
+    let found = futures_util::future::join_all(looks).await;
+    Ok(found.into_iter().filter_map(|r| r.ok()?.ok()?).collect())
+}
+
+fn look_at(r: builder::Recent, projects: &[RecentProject]) -> Option<RecentInBuilder> {
+    if !r.path.is_file() {
+        return None;
+    }
+    let container = projects.iter().find_map(|p| {
+        let id = project::container_at(&p.path, &builder::below(&p.path, &r.path)?).ok()??;
+        Some(Place { project: p.path.display().to_string(), name: p.name.clone(), id })
+    });
+    Some(RecentInBuilder {
+        path: r.path.display().to_string(),
+        name: r.path.file_name()?.to_string_lossy().into_owned(),
+        folder: r.path.parent()?.display().to_string(),
+        used_at: r.used_at,
+        container,
+    })
 }
 
 // ------------------------------------------------------------------ workspace, files, folders
@@ -668,15 +731,19 @@ async fn transmittal_inspect(state: State<'_, AppState>, path: String, folder: S
     reading(&state, &path, move |root| project::inspect_received(root, Path::new(&folder))).await
 }
 
-/// Start COYPU Builder with the working file of a container.
+/// Start COYPU Builder with the working file of a container, or with a recorded version of it for reading only.
 #[tauri::command]
-async fn container_open_in_builder(state: State<'_, AppState>, path: String, id: String) -> AppResult<()> {
+async fn container_open_in_builder(state: State<'_, AppState>, path: String, id: String, version: Option<String>) -> AppResult<()> {
+    if let Some(v) = version {
+        let file = reading(&state, &path, move |root| project::version_to_view(root, &id, &v)).await?;
+        return start_tool(&state, "builder".into(), Some(&file), true);
+    }
     let (file, type_key) = reading(&state, &path, move |root| project::working_file(root, &id)).await?;
     let opens = catalog::tool("builder").and_then(|t| t.dev_launch.as_ref()).is_some_and(|d| d.file_types.contains(&type_key));
     if !opens {
         return Err(AppError::new("not_openable", type_key));
     }
-    start_tool(&state, "builder".into(), Some(&file))
+    start_tool(&state, "builder".into(), Some(&file), false)
 }
 
 /// Show a recorded version, or the working file, in the file manager.
@@ -786,6 +853,8 @@ pub fn run() {
             activate_version,
             launch_tool,
             running_tools,
+            builder_version,
+            builder_recent,
             ensure_workspace,
             folders,
             scan_workspace,
@@ -864,6 +933,24 @@ mod tests {
         }
         // Beside the versions nothing is deleted
         assert!(stays(&s, &tools.path().join("coypu")).is_ok());
+    }
+
+    #[test]
+    fn a_recent_project_of_builder_leads_to_its_place() {
+        let t = tempfile::tempdir().unwrap();
+        let info = project::Info { name: "Demo".into(), code: "T092".into(), description: String::new(), pattern: "{project}-{type}-{number:4}".into() };
+        let root = project::create(t.path(), &info, "Ann").unwrap();
+        let demo = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/demo.coypub");
+        let r = project::Registration { file: demo.clone(), fields: [("type".to_string(), "M3".to_string()), ("number".to_string(), "1".to_string())].into(), title: "Model".into(), description: String::new(), author: "Ann".into(), note: String::new(), sources: vec![] };
+        let id = project::register(&root, "Ann", &r).unwrap();
+        // The first one is on a drive that is gone
+        let projects = [t.path().join("gone"), root.clone()].map(|path| RecentProject { path, name: "Demo".into(), opened_at: String::new() });
+        let look = |path: PathBuf| look_at(builder::Recent { path, used_at: None }, &projects);
+        let inside = look(project::working_file(&root, &id).unwrap().0).unwrap().container.unwrap();
+        assert_eq!((inside.project, inside.id), (root.display().to_string(), id));
+        let outside = look(demo).unwrap();
+        assert!(outside.container.is_none() && outside.name == "demo.coypub" && outside.folder.ends_with("fixtures"));
+        assert!(look(t.path().join("gone/a.coypub")).is_none(), "a file that is gone is not offered");
     }
 
     #[test]

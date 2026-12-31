@@ -26,6 +26,9 @@ You will get an answer as soon as possible; fixes are released as a new launcher
   it moves on. This finds damage and careless edits, not a person who rewrites the whole history on purpose, and names
   in it are statements, not proof of identity. Files are copied to a new place and never over another file; your originals
   are only read. Only known document types can be added, and nothing from a project is started except COYPU Builder with its file.
+- **A recorded version cannot be edited by accident.** COYPU Builder opens it with its switch for reading only, after the file was
+  compared with its SHA-256 and marked read-only. A Builder that does not know the switch would open it for editing, so it is
+  not started. The version of Builder is asked only when you click, because that runs a program of the source checkout you chose.
 - **Received files are untrusted too.** The list of a transmittal is only read. A name in it that leads to another folder or
   through a link, that hides characters or that comes twice is refused. Its checksums show that files arrived whole, not who sent them.
   The page the launcher writes for people has no scripts, loads nothing, and shows typed text as text.

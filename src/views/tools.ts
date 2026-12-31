@@ -3,7 +3,7 @@ import { open } from '@tauri-apps/plugin-dialog';
 import { api, type Tool } from '../api';
 import { clear, h, icon, modal, toast } from '../dom';
 import { fmt, fmtBytes, fmtDate, lang, t } from '../i18n';
-import { checkUpdates, errorText, manualUrl, openUrl, REPO_URL, saveSettings, statusLabel, store, toolState } from '../state';
+import { askBuilderVersion, builderVersion, checkUpdates, errorText, manualUrl, openUrl, REPO_URL, saveSettings, statusLabel, store, toolState } from '../state';
 import type { View } from './view';
 
 export function toolsView(): View {
@@ -11,6 +11,7 @@ export function toolsView(): View {
   const head = h('header', { class: 'view-head' });
   const lists = h('div');
   const err = (e: unknown) => toast(errorText(e), 'error');
+  let asking = false;
 
   const renderHead = () => {
     clear(head);
@@ -26,6 +27,7 @@ export function toolsView(): View {
     const roles = d.tool as Record<string, { role: string; summary: string }>;
     const progress = store.progress.get(tool.id);
     const busy = !!progress && progress.phase !== 'done';
+    const build = tool.id === 'builder' ? builderVersion() : null;
     const actions: HTMLElement[] = [];
 
     if (s.canLaunch) {
@@ -47,6 +49,9 @@ export function toolsView(): View {
     if (manual) links.push(linkBtn(icon('book', 15), d.common.manual, manual));
     if (tool.owner && tool.repo) links.push(linkBtn(icon('code', 15), d.common.repository, REPO_URL(tool.owner, tool.repo)));
     if (s.latest) links.push(linkBtn(icon('external', 15), d.common.releasePage, s.latest.htmlUrl));
+    if (tool.id === 'builder' && s.canLaunch) {
+      links.push(h('button', { class: 'link', type: 'button', disabled: asking, onclick: askVersion }, icon('info', 15), asking ? d.common.loading : d.tools.build.ask));
+    }
     if (tool.status === 'released') {
       links.push(h('button', { class: 'link', type: 'button', disabled: busy || s.running, onclick: () => installFromFile(tool) }, icon('upload', 15), d.tools.installFromFile));
     }
@@ -65,7 +70,7 @@ export function toolsView(): View {
       rateLimited: d.tools.rateLimitedHelp,
     };
     const status = store.releases[tool.id]?.status;
-    const helpText = s.key === 'failed' && status?.state === 'failed' ? errorText({ code: status.code, detail: status.detail }) : help[s.key];
+    const helpText = s.key === 'failed' && status?.state === 'failed' ? errorText({ code: status.code, detail: status.detail }) : build && build.state !== 'known' ? d.tools.build[build.state] : help[s.key];
 
     const meta: (HTMLElement | null)[] = [
       s.installed
@@ -75,6 +80,7 @@ export function toolsView(): View {
       s.latest
         ? h('span', { class: 'meta' }, fmt(d.tools.latest, { v: s.latest.version }), s.latest.publishedAt ? `, ${fmt(d.tools.published, { d: fmtDate(s.latest.publishedAt) })}` : '')
         : null,
+      build?.state === 'known' ? h('span', { class: 'meta' }, fmt(d.tools.build.known, { v: build.version, c: build.commit })) : null,
       store.info.settings.devCheckouts[tool.id] ? h('code', { class: 'meta path' }, store.info.settings.devCheckouts[tool.id]) : null,
     ];
 
@@ -149,6 +155,18 @@ export function toolsView(): View {
     } catch (e) {
       err(e);
     }
+  }
+
+  async function askVersion() {
+    asking = true;
+    render();
+    try {
+      await askBuilderVersion();
+    } catch (e) {
+      err(e);
+    }
+    asking = false;
+    render();
   }
 
   async function install(tool: Tool) {

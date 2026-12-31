@@ -1,5 +1,6 @@
 //! Starting tools and handing folders, files and web pages to the operating system.
 
+use crate::builder;
 use crate::catalog::Tool;
 use crate::error::{AppError, AppResult};
 use crate::install::launch_target;
@@ -42,8 +43,8 @@ pub fn start(tool: &Tool, install_dir: &Path, paths: &Paths) -> AppResult<Child>
     cmd.spawn().map_err(|e| AppError::new("launch_failed", e.to_string()))
 }
 
-/// Start a tool from the user's source checkout, optionally opening `file`.
-pub fn start_dev(tool: &Tool, checkout: &Path, file: Option<&Path>) -> AppResult<Child> {
+/// Start a tool from the user's source checkout, optionally opening `file`, for reading only if asked for.
+pub fn start_dev(tool: &Tool, checkout: &Path, file: Option<&Path>, read_only: bool) -> AppResult<Child> {
     let spec = tool.dev_launch.as_ref().ok_or_else(|| AppError::new("not_installable", tool.id.clone()))?;
     if !checkout.join(&spec.marker).is_file() {
         return Err(AppError::new("no_checkout", checkout.display().to_string()));
@@ -69,6 +70,13 @@ pub fn start_dev(tool: &Tool, checkout: &Path, file: Option<&Path>) -> AppResult
         }
         let fs = f.display().to_string();
         cmd.args(spec.file_args.iter().map(|a| a.replace("{file}", &fs)));
+    }
+    if read_only {
+        // The switch belongs to a project of Builder; with anything else the tool would open for editing
+        if tool.id != "builder" || !file.is_some_and(builder::is_project) {
+            return Err(AppError::new("not_openable", file.map(|f| f.display().to_string()).unwrap_or_default()));
+        }
+        cmd.arg(builder::read_only_switch(checkout)?);
     }
     cmd.spawn().map_err(|e| AppError::new("launch_failed", e.to_string()))
 }
@@ -187,6 +195,38 @@ mod tests {
         let folder = Path::new("/").join("a".repeat(200));
         assert_eq!(showable(&folder.join("b.zip")), folder.join("b.zip"));
         assert_eq!(showable(&folder.join("b".repeat(100)).join("c.zip")), folder);
+    }
+
+    /// A program that writes down its arguments stands in for Godot.
+    #[cfg(unix)]
+    #[test]
+    fn builder_gets_the_switch_for_reading_only_if_it_knows_it() {
+        use std::os::unix::fs::PermissionsExt;
+        let t = tempfile::tempdir().unwrap();
+        let put = |rel: &str, text: &str| {
+            let f = t.path().join(rel);
+            std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+            std::fs::write(&f, text).unwrap();
+            f
+        };
+        let tool = crate::catalog::tool("builder").unwrap();
+        let project = put("a line.coypub", "");
+        assert_eq!(start_dev(tool, t.path(), Some(&project), true).unwrap_err().code, "no_checkout");
+        put("client/project.godot", "");
+        let godot = put("tools/godot/Godot_v4.7-stable_win64.exe", "#!/bin/sh\nprintf '%s\\n' \"$@\" > args\n");
+        std::fs::set_permissions(&godot, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let args = |file: &Path, read_only: bool| -> AppResult<Vec<String>> {
+            assert!(start_dev(tool, t.path(), Some(file), read_only)?.wait().unwrap().success());
+            Ok(std::fs::read_to_string(t.path().join("args")).unwrap().lines().map(String::from).collect())
+        };
+        let path = project.display().to_string();
+        assert_eq!(args(&project, false).unwrap(), ["--path", "client", "--", "--project", &path]);
+        // An older Builder would open the project for editing
+        assert_eq!(args(&project, true).unwrap_err().code, "builder_too_old");
+        put("client/addons/coypu_core/core/cli_args.gd", "\"--read-only\": \"read_only\"");
+        assert_eq!(args(&project, true).unwrap(), ["--path", "client", "--", "--project", &path, "--read-only"]);
+        assert_eq!(args(&put("a.xml", ""), true).unwrap_err().code, "not_openable");
+        assert_eq!(start_dev(tool, t.path(), None, true).unwrap_err().code, "not_openable");
     }
 
     #[test]

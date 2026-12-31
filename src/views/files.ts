@@ -1,24 +1,28 @@
 // Files: preview what the tools exchange and hand it on (to COYPU Karto, to COYPU Builder).
 import { open } from '@tauri-apps/plugin-dialog';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
-import { api, type Preview, type WorkspaceFile } from '../api';
+import { api, type Preview, type RecentInBuilder, type WorkspaceFile } from '../api';
 import { clear, h, icon, toast } from '../dom';
 import { fmt, fmtBytes, fmtDate, t } from '../i18n';
 import { errorText, store, tool, toolState } from '../state';
 import { renderPreview, previewTypeKey, typeLabel } from './preview';
-import type { View } from './view';
+import { navigate, type View } from './view';
 
 const OPENABLE = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'svg', 'csv', 'txt', 'md', 'html', 'htm', 'json', 'geojson', 'xml', 'landxml', 'xlsx', 'docx', 'dxf'];
 const BUILDER_TYPES = ['landxml', 'coypu', 'coypub'];
 const SHORT: Record<string, string> = { landxml: 'LandXML', coypu: 'COYPU', coypuf: 'Feeder', coypub: 'Builder', 'tdu-project': 'TDU', image: 'Image', other: 'File' };
 
 let lastPath: string | null = null;
+/** A type, `all`, or `recent` for the recent projects of COYPU Builder */
 let filter = 'all';
+/** Said once: the list of another program stays unreadable until that program writes it again */
+let recentFailed = false;
 
 export function filesView(params: string[]): View {
   const d = t();
   const err = (e: unknown) => toast(errorText(e), 'error');
   let files: WorkspaceFile[] = [];
+  let recent: RecentInBuilder[] = [];
   let scanning = false;
   let current: Preview | null = null;
   if (params[0]) lastPath = params[0];
@@ -33,26 +37,29 @@ export function filesView(params: string[]): View {
     clear(list);
     clear(chips);
     const types = [...new Set(files.map((f) => f.typeKey))].sort();
-    for (const k of ['all', ...types]) {
-      chips.append(h('button', { type: 'button', class: `chip${filter === k ? ' active' : ''}`, 'aria-pressed': filter === k ? 'true' : 'false', onclick: () => { filter = k; renderList(); } },
-        k === 'all' ? d.files.filterAll : typeLabel(k), h('small', null, String(k === 'all' ? files.length : files.filter((f) => f.typeKey === k).length))));
+    const chip = (k: string, label: string, n: number) =>
+      chips.append(h('button', { type: 'button', class: `chip${filter === k ? ' active' : ''}`, 'aria-pressed': filter === k ? 'true' : 'false', onclick: () => { filter = k; renderList(); } }, label, h('small', null, String(n))));
+    chip('all', d.files.filterAll, files.length);
+    if (recent.length) chip('recent', d.files.recentInBuilder, recent.length);
+    for (const k of types) chip(k, typeLabel(k), files.filter((f) => f.typeKey === k).length);
+    if (filter === 'recent' && recent.length) {
+      for (const r of recent) row(r.path, 'coypub', r.name, [r.container ? fmt(d.files.inProject, { n: r.container.name }) : r.folder, r.usedAt ? fmt(d.files.usedAt, { d: fmtDate(r.usedAt, true) }) : ''],
+        () => (r.container ? navigate(`projects/${encodeURIComponent(r.container.project)}/${r.container.id}`) : show(r.path)));
+      return;
     }
-    const shown = files.filter((f) => filter === 'all' || f.typeKey === filter);
+    const shown = files.filter((f) => filter === 'all' || filter === 'recent' || f.typeKey === filter);
     if (!shown.length) {
       list.append(h('p', { class: 'empty' }, scanning ? d.common.loading : d.files.empty));
       return;
     }
-    for (const f of shown) {
-      list.append(h('button', {
-        type: 'button',
-        role: 'option',
-        class: `file-row${f.path === lastPath ? ' active' : ''}`,
-        'aria-selected': f.path === lastPath ? 'true' : 'false',
-        onclick: () => show(f.path),
-      },
-        h('span', { class: 'ftype' }, SHORT[f.typeKey] ?? f.typeKey.toUpperCase()),
-        h('span', { class: 'fname' }, h('strong', null, f.name), h('small', null, `${f.folder}, ${fmtBytes(f.bytes)}, ${fmtDate(f.modified)}`))));
-    }
+    for (const f of shown) row(f.path, f.typeKey, f.name, [`${f.folder}, ${fmtBytes(f.bytes)}, ${fmtDate(f.modified)}`], () => show(f.path));
+  };
+
+  const row = (path: string, typeKey: string, name: string, notes: string[], onclick: () => void) => {
+    const active = path === lastPath;
+    list.append(h('button', { type: 'button', role: 'option', class: `file-row${active ? ' active' : ''}`, 'aria-selected': active ? 'true' : 'false', title: path, onclick },
+      h('span', { class: 'ftype' }, SHORT[typeKey] ?? typeKey.toUpperCase()),
+      h('span', { class: 'fname' }, h('strong', null, name), ...notes.filter(Boolean).map((n) => h('small', null, n)))));
   };
 
   const renderPanel = (loading = false, error: string | null = null) => {
@@ -83,6 +90,9 @@ export function filesView(params: string[]): View {
         class: 'btn', type: 'button', disabled: !s.canLaunch, title: s.canLaunch ? null : d.errors.no_checkout,
         onclick: () => openInBuilder(p.info.path),
       }, icon('cube', 16), fmt(d.tools.openWith, { name: builder.name })));
+      if (key === 'coypub') {
+        actions.push(h('button', { class: 'btn', type: 'button', disabled: !s.canLaunch, title: s.canLaunch ? null : d.errors.no_checkout, onclick: () => openInBuilder(p.info.path, true) }, icon('cube', 16), d.tools.openReading));
+      }
     }
     actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => api.revealFile(p.info.path).catch(err) }, icon('folder', 16), d.common.reveal));
     if (OPENABLE.includes(ext)) {
@@ -119,10 +129,10 @@ export function filesView(params: string[]): View {
     }
   }
 
-  async function openInBuilder(path: string) {
+  async function openInBuilder(path: string, readOnly = false) {
     try {
-      await api.launchTool('builder', path);
-      toast(fmt(d.tools.launched, { name: 'COYPU Builder' }), 'ok');
+      await api.launchTool('builder', path, readOnly);
+      toast(fmt(readOnly ? d.tools.launchedReading : d.tools.launched, { name: 'COYPU Builder' }), 'ok');
     } catch (e) {
       err(e);
     }
@@ -150,6 +160,15 @@ export function filesView(params: string[]): View {
       err(e);
     }
     scanning = false;
+    renderList();
+    try {
+      // Afterwards: a drive that is not connected answers slowly
+      recent = await api.builderRecent();
+    } catch (e) {
+      recent = [];
+      if (!recentFailed) err(e);
+      recentFailed = true;
+    }
     renderList();
   }
 

@@ -1,5 +1,5 @@
 // Application state shared by the views: what the Rust side reported, plus transient UI state.
-import { api, isAppError, type AppInfo, type CacheEntry, type InstalledVersion, type Progress, type Release, type Tool } from './api';
+import { api, isAppError, type AppInfo, type BuilderVersion, type CacheEntry, type InstalledVersion, type Progress, type Release, type Tool } from './api';
 import { fmt, t } from './i18n';
 
 export interface Store {
@@ -8,6 +8,8 @@ export interface Store {
   running: Set<string>;
   progress: Map<string, Progress>;
   checking: boolean;
+  /** Asked for by the user, and only good for the checkout it came from */
+  builder: { checkout: string; version: BuilderVersion } | null;
 }
 
 export const store: Store = {
@@ -16,6 +18,7 @@ export const store: Store = {
   running: new Set(),
   progress: new Map(),
   checking: false,
+  builder: null,
 };
 
 const subscribers = new Set<() => void>();
@@ -49,6 +52,19 @@ export async function checkUpdates(): Promise<void> {
     store.checking = false;
     notify();
   }
+}
+
+/** The version Builder gave for the checkout that is set now. */
+export function builderVersion(): BuilderVersion | null {
+  return store.builder && store.builder.checkout === store.info.settings.devCheckouts.builder ? store.builder.version : null;
+}
+
+/** Ask Builder for its version. This runs its program, so only a click does it. */
+export async function askBuilderVersion() {
+  const checkout = store.info.settings.devCheckouts.builder;
+  const version = await api.builderVersion();
+  store.builder = { checkout, version };
+  notify();
 }
 
 /** When the launcher last asked GitHub for releases. */

@@ -23,6 +23,11 @@ read the workspace again, for example after a tool has saved a new file.
 
 Folders of projects are not listed here; see [Projects](08-projects.md).
 
+**Recent in Builder** stands among these buttons when COYPU Builder has a list of recent projects. It shows the projects you
+last opened or saved there, newest first, also those outside the workspace. A project whose file is gone, or on a drive that
+does not answer, is left out. If the file belongs to one of your [Projects](08-projects.md), a click leads there.
+What was opened read-only is not in the list. The launcher only reads the list; to change it, use Builder.
+
 The launcher only reads the files. It never changes them.
 
 ## What the preview shows
@@ -69,6 +74,7 @@ The buttons above the preview depend on the type of the file.
 |---|---|
 | **Add to COYPU Karto** (`.coypu`) | Copies the project into COYPU Karto's data folder (by default `Karto\Data\CZ` in the workspace). A file of the same name there is replaced. Start COYPU Karto, or reload its data, to see the line on the map. |
 | **Open in COYPU Builder** (LandXML, `.coypu`, `.coypub`) | Starts COYPU Builder from its source checkout with this file. Available once the checkout is set (see [Home and tools](02-home-and-tools.md#coypu-builder-from-a-source-checkout)). |
+| **Open read-only** (`.coypub`) | Starts COYPU Builder with this project for reading. Builder takes no lock, so somebody else can edit the project meanwhile, and it refuses changes. **Save As…** makes a copy you can edit. This holds until you open another file in that window. A Builder that is too old for this is not started. |
 | **Show in folder** | Opens the folder in Windows Explorer with the file selected. |
 | **Open with the default app** | Opens the file in the program Windows uses for its type. |
 

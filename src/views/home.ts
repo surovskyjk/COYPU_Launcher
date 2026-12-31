@@ -3,7 +3,7 @@ import { api, type Tool } from '../api';
 import { clear, h, icon, toast } from '../dom';
 import { fmt, t } from '../i18n';
 import { NetworkMap } from '../network';
-import { checkUpdates, errorText, launcherUpdate, reducedMotion, statusLabel, store, toolState } from '../state';
+import { builderVersion, checkUpdates, errorText, launcherUpdate, reducedMotion, statusLabel, store, toolState } from '../state';
 import { navigate, type View } from './view';
 
 export function homeView(): View {
@@ -49,6 +49,8 @@ export function homeView(): View {
   const body = h('tbody');
   const row = (tl: Tool) => {
     const s = toolState(tl);
+    const build = builderVersion();
+    const known = build?.state === 'known' ? build.version : '';
     const action = s.canLaunch
       ? h('button', { class: 'btn small', type: 'button', onclick: (e: Event) => { e.stopPropagation(); launch(tl); } }, icon('play', 14), d.tools.launch)
       : s.canInstall
@@ -62,7 +64,7 @@ export function homeView(): View {
       onclick: () => navigate('tools'),
     },
       h('td', null, h('div', { class: 'name' }, icon(tl.id, 20), h('span', null, h('strong', null, tl.name), h('small', null, role(tl))))),
-      h('td', null, s.installed?.version ?? ''),
+      h('td', null, s.installed?.version ?? (tl.id === 'builder' ? known : '')),
       h('td', { class: 'status' }, statusLabel(s)),
       h('td', { class: 'act' }, action));
   };

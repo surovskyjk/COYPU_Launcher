@@ -106,7 +106,8 @@ this; you decide what to make again.
 ## Versions, history and checksums
 
 The table **Versions** lists every recorded version with its state, date, people, note and SHA-256; click the
-checksum to copy it. The folder icon shows the file. **History** lists every change. Nothing in it can be
+checksum to copy it. The folder icon shows the file. For a COYPU Builder project the cube icon opens that version in Builder,
+read-only: the launcher first compares the file with its SHA-256 and makes sure it is marked read-only. **History** lists every change. Nothing in it can be
 changed or deleted in the launcher.
 
 **Check files** compares every recorded file with its SHA-256 in the history. If a file is missing or changed, put it

@@ -231,7 +231,11 @@ function projectView(path: string, selectedId: string | null): View {
     h('td', null, v.person ?? ''),
     h('td', null, v.note),
     h('td', null, h('button', { class: 'link mono', type: 'button', title: v.sha256, 'aria-label': `${t().common.copied}: SHA-256 ${v.revision}`, onclick: () => navigator.clipboard.writeText(v.sha256).then(() => toast(t().common.copied, 'ok', 1500)).catch(err) }, v.sha256.slice(0, 8))),
-    h('td', null, h('button', { class: 'icon-btn', type: 'button', title: `${t().common.reveal} (${fmtBytes(v.bytes)})`, 'aria-label': `${t().common.reveal}: ${v.revision}`, onclick: () => api.containerReveal(path, c.id, v.id).catch(err) }, icon('folder', 15))));
+    h('td', null,
+      c.typeKey === 'coypub'
+        ? h('button', { class: 'icon-btn', type: 'button', disabled: !builderReady(), title: builderReady() ? fmt(t().tools.openRevision, { r: v.revision }) : t().errors.no_checkout, 'aria-label': fmt(t().tools.openRevision, { r: v.revision }), onclick: () => openInBuilder(c, v) }, icon('cube', 15))
+        : null,
+      h('button', { class: 'icon-btn', type: 'button', title: `${t().common.reveal} (${fmtBytes(v.bytes)})`, 'aria-label': `${t().common.reveal}: ${v.revision}`, onclick: () => api.containerReveal(path, c.id, v.id).catch(err) }, icon('folder', 15))));
 
   const renderPanel = () => {
     const keepOpen = panel.querySelector<HTMLDetailsElement>('details.history')?.open ?? false;
@@ -408,10 +412,11 @@ function projectView(path: string, selectedId: string | null): View {
     }
   }
 
-  async function openInBuilder(c: Container) {
+  /** The working file, or a recorded version for reading only */
+  async function openInBuilder(c: Container, v: Version | null = null) {
     try {
-      await api.containerOpenInBuilder(path, c.id);
-      toast(fmt(t().tools.launched, { name: 'COYPU Builder' }), 'ok');
+      await api.containerOpenInBuilder(path, c.id, v?.id ?? null);
+      toast(fmt(v ? t().tools.launchedReading : t().tools.launched, { name: 'COYPU Builder' }), 'ok');
     } catch (e) {
       err(e);
     }
