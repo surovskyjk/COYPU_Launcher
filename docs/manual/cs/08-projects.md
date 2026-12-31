@@ -4,7 +4,7 @@
 
 Obrazovka **Projekty** uchovává soubory projektu v jedné složce, se stavem, revizí a historií. Podporuje práci
 podle ISO 19650. Složka může ležet ve vašem počítači i na sdíleném disku. Není potřeba server ani účet
-a launcher nikam nic neposílá.
+a Launcher nikam nic neposílá.
 
 Launcher jen vede záznam. Neposuzuje, zda vaše organizace nebo projekt normu splňuje.
 
@@ -12,13 +12,13 @@ Launcher jen vede záznam. Neposuzuje, zda vaše organizace nebo projekt normu s
 
 ## Vaše jméno v historii
 
-Před první změnou se launcher zeptá na vaše jméno a zapisuje ho do historie každého projektu, který měníte. Změníte
+Před první změnou se Launcher zeptá na vaše jméno a zapisuje ho do historie každého projektu, který měníte. Změníte
 ho na obrazovce **Projekty** v části **Vaše jméno v historii**; dřívější záznamy si nechají dřívější jméno.
 
 - Jméno si přečte každý, kdo má přístup ke složce projektu, a **později ho nelze odstranit**. Stačí iniciály nebo
   role, například `AB, projektant`.
 - Launcher nemá účty. Jméno je prohlášení, **ne důkaz totožnosti**. Potřebujete-li doložit, kdo co schválil,
-  použijte elektronický podpis mimo launcher.
+  použijte elektronický podpis mimo Launcher.
 
 ## Založení a otevření projektu
 
@@ -40,7 +40,7 @@ Výchozí vzor je `{project}-{discipline}-{type}-{number:4}` a dává názvy jak
 
 - Pole ve složených závorkách přijme písmena bez diakritiky a číslice; `{pole:4}` přesně čtyři znaky. Názvy polí
   pište malými písmeny bez diakritiky.
-- `{project}` je kód projektu. `{number}` přijme číslice a launcher nabídne další volné číslo.
+- `{project}` je kód projektu. `{number}` přijme číslice a Launcher nabídne další volné číslo.
 - Mezi poli stojí `-`, `_` nebo `.`.
 
 Vzor později změníte v **Údaje o projektu…**. Platí pak pro nové soubory; dosavadní názvy zůstanou.
@@ -48,9 +48,9 @@ Vzor později změníte v **Údaje o projektu…**. Platí pak pro nové soubory
 ## Přidání souboru
 
 1. Klikněte na **Přidat soubor…** a vyberte soubor: LandXML, `.coypu`, `.coypuf`, `.coypub`, IFC, CSV, JSON, PDF,
-   DXF, obrázky, Excel, Word a další typy, které launcher zná. Programy a skripty odmítne.
+   DXF, obrázky, Excel, Word a další typy, které Launcher zná. Programy a skripty odmítne.
 2. Vyplňte pole názvu, **Titulek** a **Autor** (osoba odpovědná za obsah).
-3. V části **Vzniklo z** zaškrtněte, z čeho soubor vznikl. U dokumentu COYPU Builder najde launcher podklady, jejichž
+3. V části **Vzniklo z** zaškrtněte, z čeho soubor vznikl. U dokumentu COYPU Builder najde Launcher podklady, jejichž
    obsah zná, a zaškrtne je za vás.
 4. Klikněte na **Přidat do projektu**.
 
@@ -85,7 +85,7 @@ Soubor může být ve více stavech najednou: pracujete na `P02.01` a publikovan
 
 ![Sdílení souboru](../img/cs/21-project-share.png)
 
-Před sdílením a publikováním launcher soubor zkontroluje. Chyba vás zastaví, například když zaznamenaný soubor
+Před sdílením a publikováním Launcher soubor zkontroluje. Chyba vás zastaví, například když zaznamenaný soubor
 neodpovídá svému SHA-256. Upozornění musíte zaškrtnout, pokud ho přijímáte, a uloží se do historie: podklad má novější
 revizi nebo nebyl nikdy sdílen, pracovní soubor má nezaznamenané změny nebo je otevřený v COYPU Builder, nebo projekt
 COYPU Builder odkazuje na soubory mimo sebe. Takové soubory nejprve v COYPU Builder vložte do projektu (**Embed** nebo
@@ -105,7 +105,7 @@ vytvořit znovu, rozhodnete vy.
 ## Verze, historie a kontrolní součty
 
 Tabulka **Verze** vypisuje každou zaznamenanou verzi se stavem, datem, lidmi, poznámkou a SHA-256; kliknutím
-kontrolní součet zkopírujete. Ikona složky ukáže soubor. **Historie** vypisuje každou změnu. V launcheru v ní nelze
+kontrolní součet zkopírujete. Ikona složky ukáže soubor. **Historie** vypisuje každou změnu. V Launcheru v ní nelze
 nic změnit ani smazat.
 
 **Zkontrolovat soubory** porovná každý zaznamenaný soubor s jeho SHA-256 v historii. Když soubor chybí nebo je
@@ -134,7 +134,7 @@ nezavře, nenahradí ho. U ostatních nástrojů se domluvte, kdo na něm pracuj
 souborem s příponou `.lock` vedle něj. Zůstane-li tam z jiného počítače a nikdo tam projekt otevřený nemá, smažte ho.
 
 Složku může synchronizovat i cloudový klient. Změny pak přicházejí později a konflikty jsou pravděpodobnější. Hlásí-li
-launcher, že historie není úplná, počkejte na dokončení synchronizace.
+Launcher, že historie není úplná, počkejte na dokončení synchronizace.
 
 ## Předání souborů
 
@@ -145,7 +145,7 @@ Předání zaznamená, co jste komu dali a proč. Launcher ho připraví a **nic
 1. V části **Předání** klikněte na **Nové předání…**.
 2. Zaškrtněte soubory. Nabízejí se nejnovější sdílené a publikované revize. Vyplňte **Komu** a **Účel**.
 3. Launcher uloží kopie do nové složky se seznamem ke čtení nebo tisku (`transmittal.html`), seznamem pro programy
-   (`transmittal.json`) a, pokud volbu necháte zaškrtnutou, se ZIPem. Seznam je v jazyce, který má launcher právě
+   (`transmittal.json`) a, pokud volbu necháte zaškrtnutou, se ZIPem. Seznam je v jazyce, který má Launcher právě
    nastavený.
 4. **Zobrazit ve složce** vás dovede k ZIPu. Předejte ho sami, například e-mailem.
 5. Až druhá strana převzetí potvrdí, klikněte na **Zapsat potvrzení…**.
@@ -171,11 +171,11 @@ Kontrolní součty ukazují, že soubory dorazily celé. Nedokazují, kdo je pos
 | `coypu-project.json`, `README.txt` | co je tato složka |
 | `history\` | historie, jeden malý soubor pro každou změnu. **Nic v ní neměňte ani nemažte.** |
 | `wip\` | pracovní soubory a rozpracované verze |
-| `shared\`, `published\` | revize, například `KRN-TRK-ALI-0001\P01_5a40e9\`; čitelné i bez launcheru |
+| `shared\`, `published\` | revize, například `KRN-TRK-ALI-0001\P01_5a40e9\`; čitelné i bez Launcheru |
 | `transmittals\` | co jste předali |
 
 Šest znaků na konci názvu složky odděluje kopie dvou lidí. Zaznamenané soubory jsou označené jen pro čtení. Každá verze
-je celá kopie, projekt s velkými soubory proto potřebuje místo. Složku zálohujte jako každou jinou práci; launcher zálohu
+je celá kopie, projekt s velkými soubory proto potřebuje místo. Složku zálohujte jako každou jinou práci; Launcher zálohu
 nedělá.
 
 ## Co zatím není k dispozici

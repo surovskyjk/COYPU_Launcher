@@ -6,8 +6,8 @@ The menu on the left leads to every screen: **Home**, **Tools**, **Projects**, *
 **Data & folders**, and at its lower end **Settings**, **About** and the **Language**. In a window narrower than
 1000 pixels only the drawings stay; point at one and it says its name.
 
-The status bar at the bottom shows when the launcher last checked for updates, your workspace (click it to open the
-folder), which tools are running, and on the right the version of the launcher.
+The status bar at the bottom shows when the Launcher last checked for updates, your workspace (click it to open the
+folder), which tools are running, and on the right the version of the Launcher.
 
 ## The home screen
 
@@ -16,7 +16,7 @@ folder), which tools are running, and on the right the version of the launcher.
 ### The railway map
 
 The map shows the railway lines of Czechia that are in service, and in blue the lines of the projects on this computer.
-It is part of the launcher and works without the internet.
+It is part of the Launcher and works without the internet.
 
 - **All lines** and **My lines** above the map choose what stands out: the whole network, or only the lines of your
   projects, also those abroad.
@@ -31,8 +31,8 @@ It is part of the launcher and works without the internet.
 ![A line without a project](../img/en/02-home-line.png)
 
 The line of a project comes from its files: a LandXML alignment, or else a COYPU Feeder or COYPU Speed project. The
-launcher only reads them. If a line is missing, the panel on the right says why, for example that the project has no
-alignment yet, or that the coordinate system of the file is one the launcher does not know. It knows S-JTSK / Krovak East
+Launcher only reads them. If a line is missing, the panel on the right says why, for example that the project has no
+alignment yet, or that the coordinate system of the file is one the Launcher does not know. It knows S-JTSK / Krovak East
 North (EPSG:5514), UTM on ETRS89 or WGS 84, and geographic coordinates.
 
 The lines, their numbers and the stations come from © OpenStreetMap contributors and are simplified. A number or a name
@@ -61,7 +61,7 @@ COYPU Feeder, COYPU Speed, COYPU Karto and COYPU Builder. **Checks beside the mo
 Designer. **Start** starts a tool, and the name of a tool, **Install** and
 **Update to &lt;version&gt;** lead to it on the **Tools** screen.
 
-If automatic update checks are off and the launcher has no release information yet, the home screen shows
+If automatic update checks are off and the Launcher has no release information yet, the home screen shows
 **Automatic update checks are off.** with a **Check for updates** button.
 
 ## The Tools screen
@@ -71,7 +71,7 @@ If automatic update checks are off and the launcher has no release information y
 The **Tools** screen lists every tool, in the order of the work: **From the map to the model** and
 **Checks beside the model**.
 **Check for updates** at the top right asks GitHub for the newest release of every tool (and of the
-launcher); the status bar shows when that happened.
+Launcher); the status bar shows when that happened.
 
 Every tool is one row: its name and what it does, its state, and the button for what you can do now. The state of an
 installed tool is its version, and when a newer release exists, **Update to &lt;version&gt;** stands under it, so the tool
@@ -80,13 +80,13 @@ can still be started without the update. These states exist:
 | State | Meaning |
 |---|---|
 | **Version &lt;version&gt;** | Installed and ready to start. |
-| **No published checksum** | Installed from a file that the launcher could not compare with a published checksum. |
-| **Running** | The tool is running (started from the launcher). |
+| **No published checksum** | Installed from a file that the Launcher could not compare with a published checksum. |
+| **Running** | The tool is running (started from the Launcher). |
 | **Not installed** | A release exists; click **Install**. |
-| **Not checked** | The launcher has not asked GitHub yet; click **Check**. |
+| **Not checked** | The Launcher has not asked GitHub yet; click **Check**. |
 | **Cannot check now** | Too many requests to GitHub from your network this hour; try later. |
 | **Check failed** | GitHub could not be reached; click **Check** to try again, or see [Troubleshooting](07-troubleshooting.md). |
-| **Not public yet** | The program is private for now; the launcher cannot download it. |
+| **Not public yet** | The program is private for now; the Launcher cannot download it. |
 | **No release yet** | The tool has no published release. |
 | **In development** | No installable release; developers run it from source (COYPU Builder). |
 | **From source code** | COYPU Builder is started from a source checkout you chose. |
@@ -102,11 +102,11 @@ A command that is not available now is grey; rest the pointer on it to see why.
 
 ### Install a tool
 
-1. Click **Check for updates** (once; with automatic checks on, the launcher does this at start).
+1. Click **Check for updates** (once; with automatic checks on, the Launcher does this at start).
 2. Click **Install** next to the tool.
 3. The progress bar shows **Downloading**, **Verifying checksum…** and **Unpacking…**, then **Installed**.
 
-Before unpacking, the launcher compares the SHA-256 checksum of the downloaded package with the checksum
+Before unpacking, the Launcher compares the SHA-256 checksum of the downloaded package with the checksum
 GitHub publishes for that release file. If they differ, or GitHub publishes no checksum, the package is not
 installed. Archives are also checked for entries that would write outside the installation folder.
 
@@ -115,12 +115,12 @@ version.
 
 ### Start a tool
 
-Click **Start**. While a tool is running, its state is **Running**, and the launcher will not update or
+Click **Start**. While a tool is running, its state is **Running**, and the Launcher will not update or
 uninstall it — close the tool first.
 
 - **COYPU Karto** and **COYPU Cadastre** run in a console window: *This tool runs in a console window;
   closing that window stops it.* COYPU Karto then opens its interface in an app window of your browser.
-- The launcher starts COYPU Karto with its data and export folders inside your workspace, and
+- The Launcher starts COYPU Karto with its data and export folders inside your workspace, and
   COYPU Cadastre with its data folder inside your workspace (see [Data and folders](05-data-and-folders.md)).
 
 ### Update a tool
@@ -132,7 +132,7 @@ version.
 
 ### Go back to the previous version
 
-With **Settings → Keep the previous version of each tool, so that you can go back to it** on (the default), the launcher keeps
+With **Settings → Keep the previous version of each tool, so that you can go back to it** on (the default), the Launcher keeps
 the version you updated from. The details of the tool then list **Installed versions**; click **Use this version** next to
 the one you want. Older versions are removed automatically.
 
@@ -144,16 +144,16 @@ the one you want. Older versions are removed automatically.
 program is not public yet, or a computer without internet access.
 
 1. Unfold the details of the tool, click **Install from a downloaded file…** and choose the package (`.zip`, or `COYPU.exe` for COYPU Speed).
-2. The launcher computes the file's SHA-256 checksum and shows one of three results:
+2. The Launcher computes the file's SHA-256 checksum and shows one of three results:
    - *The file matches the checksum GitHub publishes for …* — the package is genuine; click **Install**.
-   - *The launcher cannot compare this file with a published checksum* — there is no release information,
+   - *The Launcher cannot compare this file with a published checksum* — there is no release information,
      or the program is not public. Install it only if you trust where it came from:
      **Install unverified package**. The row of the tool then says **No published checksum**.
    - *The file does NOT match the published checksum.* — the file was changed or damaged. It cannot be
      installed.
-3. The launcher also checks that the file is a package of that tool.
+3. The Launcher also checks that the file is a package of that tool.
 
-`COYPU.exe` does not say its version. If the launcher cannot find it out, the launcher shows a name made from the
+`COYPU.exe` does not say its version. If the Launcher cannot find it out, the Launcher shows a name made from the
 checksum, for example `file-1a2b3c4d`.
 
 ### Uninstall a tool
@@ -168,7 +168,7 @@ it**. The dialog names these folders. If you want to keep them, copy them first 
 ### COYPU Builder from a source checkout
 
 COYPU Builder has no installable release yet. Developers run it from a git checkout of its repository (see
-its manual). To let the launcher start it:
+its manual). To let the Launcher start it:
 
 1. Prepare the checkout as its manual describes, including the Godot editor in `tools\godot`.
 2. In the row of COYPU Builder click **Choose the folder…** (or use **Settings → Source code of COYPU Builder → Change…**) and choose the checkout folder. It must contain `client\project.godot` and the Godot
@@ -188,4 +188,4 @@ listed with **Not released yet**; it will appear as a normal tool when it is rel
 COYPU Cadastre is a tool for railway, tram and road designers: it finds the parcels of the
 Czech cadastre that a construction touches. The program is not public yet, so its state is **Not public
 yet**; a package you received can be installed with **Install from a downloaded file…**. Once it
-is public, the launcher installs and updates it like the other tools.
+is public, the Launcher installs and updates it like the other tools.

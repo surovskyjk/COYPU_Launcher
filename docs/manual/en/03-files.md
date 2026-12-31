@@ -23,7 +23,7 @@ read the workspace again, for example after a tool has saved a new file.
 
 Folders of projects are not listed here; see [Projects](08-projects.md).
 
-The launcher only reads the files. It never changes them.
+The Launcher only reads the files. It never changes them.
 
 ## What the preview shows
 
@@ -73,7 +73,7 @@ The buttons above the preview depend on the type of the file.
 | **Open with the default app** | Opens the file in the program Windows uses for its type. |
 
 For your safety, **Open with the default app** is offered only for documents and data — PDF, images, CSV,
-text, Markdown, HTML, JSON, GeoJSON, XML, LandXML, Excel, Word and DXF. The launcher never opens programs,
+text, Markdown, HTML, JSON, GeoJSON, XML, LandXML, Excel, Word and DXF. The Launcher never opens programs,
 scripts or shortcuts this way.
 
 ## Limits

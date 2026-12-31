@@ -11,7 +11,7 @@ používá a kolik jeho kroků máte hotových.
 
 | Návod | Co uděláte |
 |---|---|
-| **První kroky** | Připravíte launcher, pracovní složku, nástroje a příručky. |
+| **První kroky** | Připravíte Launcher, pracovní složku, nástroje a příručky. |
 | **Z OpenStreetMap do mapy jízdních dob** | Hlavní řetězec: najdete trať v COYPU Feeder, proložíte a exportujete její osu, v COYPU Speed navrhnete převýšení, spočítáte rychlosti a jízdní doby a v COYPU Karto trať vykreslíte do mapy jízdních dob. |
 | **Trať v COYPU Builder** | Otevřete osu nebo projekt COYPU Speed v COYPU Builder a prohlédnete si trať ve 3D. |
 | **Dotčené pozemky v COYPU Cadastre** | Najdete pozemky katastru, kterých se stavba dotýká, a exportujete výsledky; správně naložíte s osobními údaji vlastníků. |
@@ -25,13 +25,13 @@ rozhraní, a nabízí tlačítka pro daný krok:
 - **Spustit …** nebo **Nainstalovat …** — spustí nebo nainstaluje nástroj, který krok potřebuje;
 - **Otevřít …** — otevře podsložku pracovní složky v Průzkumníku Windows;
 - **Příručka: …** — otevře odpovídající kapitolu příručky nástroje na GitHubu;
-- **Otevřít Soubory**, **Otevřít Nástroje**, **Otevřít Nastavení** — přepnou na danou obrazovku launcheru.
+- **Otevřít Soubory**, **Otevřít Nástroje**, **Otevřít Nastavení** — přepnou na danou obrazovku Launcheru.
 
 Modře podložený je první krok, který ještě není hotový. Po dokončení kroku zaškrtněte **Označit jako hotové**; vedle
 něj se objeví znak hotového kroku. Postup se ukládá v tomto počítači (v nastavení
-launcheru), launcher tedy můžete zavřít a pokračovat později. **Začít znovu** zruší zaškrtnutí celého návodu.
+Launcheru), Launcher tedy můžete zavřít a pokračovat později. **Začít znovu** zruší zaškrtnutí celého návodu.
 
-Návody popisují nástroje ve stavu, v jakém byly vydány v době vydání launcheru. Pokud se rozhraní nástroje
+Návody popisují nástroje ve stavu, v jakém byly vydány v době vydání Launcheru. Pokud se rozhraní nástroje
 liší, platí jeho vlastní příručka.
 
 ## Akademie

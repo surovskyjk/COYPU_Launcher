@@ -7,8 +7,8 @@ export const guides: Guide[] = [
     id: 'first-steps',
     title: { cs: 'První kroky', en: 'First steps', de: 'Erste Schritte' },
     summary: {
-      cs: 'Nastavte launcher: jazyk, pracovní složku, nástroje, aktualizace a příručky.',
-      en: 'Set up the launcher: language, workspace, the tools, updates and the manuals.',
+      cs: 'Nastavte Launcher: jazyk, pracovní složku, nástroje, aktualizace a příručky.',
+      en: 'Set up the Launcher: language, workspace, the tools, updates and the manuals.',
       de: 'Den Launcher einrichten: Sprache, Arbeitsordner, Werkzeuge, Updates und Handbücher.',
     },
     tools: ['feeder', 'coypu', 'karto'],
@@ -17,10 +17,10 @@ export const guides: Guide[] = [
         id: 'language-and-workspace',
         title: { cs: 'Zvolte jazyk a pracovní složku', en: 'Choose the language and the workspace', de: 'Sprache und Arbeitsordner wählen' },
         body: {
-          cs: `Při prvním spuštění se otevře dialog **Vítejte v COYPU Launcheru**. V části **Zvolte jazyk** vyberte češtinu, angličtinu nebo němčinu. Rozhodněte, zda má launcher **Při spuštění launcheru automaticky kontrolovat nová vydání** — volba je ve výchozím stavu vypnutá a posílá jen anonymní dotazy na GitHub. V části **Vaše pracovní složka COYPU** ponechte navrženou složku (*Dokumenty\\COYPU*) nebo zvolte jinou: je to jediná složka, kde se potkávají vstupy a výstupy všech nástrojů. Klikněte na **Začít**.
+          cs: `Při prvním spuštění se otevře dialog **Vítejte v COYPU Launcheru**. V části **Zvolte jazyk** vyberte češtinu, angličtinu nebo němčinu. Rozhodněte, zda má Launcher **Při spuštění Launcheru automaticky kontrolovat nová vydání** — volba je ve výchozím stavu vypnutá a posílá jen anonymní dotazy na GitHub. V části **Vaše pracovní složka COYPU** ponechte navrženou složku (*Dokumenty\\COYPU*) nebo zvolte jinou: je to jediná složka, kde se potkávají vstupy a výstupy všech nástrojů. Klikněte na **Začít**.
 
 Vše lze později změnit: jazyk v **Nastavení** › **Jazyk**, pracovní složku v **Data a složky** › **Změnit pracovní složku…**.`,
-          en: `On the first start, the dialog **Welcome to COYPU Launcher** opens. Under **Choose your language**, pick Czech, English or German. Decide whether the launcher may **Check for new releases automatically when the launcher starts** — the option is off by default and only sends anonymous requests to GitHub. Under **Your COYPU workspace**, keep the suggested folder (*Documents\\COYPU*) or choose another one: it is the one folder where the inputs and outputs of all tools meet. Click **Start**.
+          en: `On the first start, the dialog **Welcome to COYPU Launcher** opens. Under **Choose your language**, pick Czech, English or German. Decide whether the Launcher may **Check for new releases automatically when the Launcher starts** — the option is off by default and only sends anonymous requests to GitHub. Under **Your COYPU workspace**, keep the suggested folder (*Documents\\COYPU*) or choose another one: it is the one folder where the inputs and outputs of all tools meet. Click **Start**.
 
 You can change everything later: the language in **Settings** › **Language**, the workspace in **Data & folders** › **Change workspace…**.`,
           de: `Beim ersten Start öffnet sich der Dialog **Willkommen beim COYPU Launcher**. Wählen Sie unter **Sprache wählen** Tschechisch, Englisch oder Deutsch. Entscheiden Sie, ob der Launcher **Beim Start des Launchers automatisch nach neuen Releases suchen** soll — die Option ist anfangs aus und sendet nur anonyme Anfragen an GitHub. Behalten Sie unter **Ihr COYPU-Arbeitsordner** den vorgeschlagenen Ordner (*Dokumente\\COYPU*) oder wählen Sie einen anderen: In diesem einen Ordner treffen sich Ein- und Ausgaben aller Werkzeuge. Klicken Sie auf **Los geht’s**.
@@ -44,7 +44,7 @@ Alles lässt sich später ändern: die Sprache unter **Einstellungen** › **Spr
 - \`TrackDesignUtility\` — uložená katastrální data nástroje COYPU Cadastre.
 
 Zároveň připraví soubor nastavení pro Karto, aby Karto četlo a zapisovalo právě do těchto složek. Ukládejte výstupy nástrojů sem a objeví se na obrazovce **Soubory**.`,
-          en: `Open **Data & folders** and click **Create workspace folders**. The launcher creates one subfolder per hand-over in your workspace:
+          en: `Open **Data & folders** and click **Create workspace folders**. The Launcher creates one subfolder per hand-over in your workspace:
 
 - \`Feeder\` — LandXML alignments, \`.coypuf\` projects and stops CSV from COYPU Feeder,
 - \`COYPU\` — \`.coypu\` projects and reports,
@@ -72,10 +72,10 @@ Außerdem legt er eine Einstellungsdatei für Karto an, damit Karto genau diese 
         id: 'install-tools',
         title: { cs: 'Nainstalujte nástroje', en: 'Install the tools', de: 'Werkzeuge installieren' },
         body: {
-          cs: `Otevřete **Nástroje** a nejprve klikněte na **Zkontrolovat aktualizace**: launcher se zeptá GitHubu na nejnovější vydání. Potom klikněte na **Nainstalovat** u **COYPU Feeder** a **COYPU Speed**. Každý balíček se před rozbalením porovná s kontrolním součtem SHA-256, který GitHub zveřejňuje; balíček, který nesouhlasí, se nenainstaluje. Nástroje se instalují jen pro váš účet Windows, bez práv správce.
+          cs: `Otevřete **Nástroje** a nejprve klikněte na **Zkontrolovat aktualizace**: Launcher se zeptá GitHubu na nejnovější vydání. Potom klikněte na **Nainstalovat** u **COYPU Feeder** a **COYPU Speed**. Každý balíček se před rozbalením porovná s kontrolním součtem SHA-256, který GitHub zveřejňuje; balíček, který nesouhlasí, se nenainstaluje. Nástroje se instalují jen pro váš účet Windows, bez práv správce.
 
 Některé nástroje vyžadují jiný postup. **COYPU Karto** a **COYPU Cadastre** ukazují **Zatím neveřejné**: pokud jste jejich balíček dostali, použijte **Ze souboru…**. **COYPU Builder** nemá vydání a spouští se ze zdrojového kódu (viz jeho vlastní návod). **COYPU Designer** má stav **Zatím nevydán**.`,
-          en: `Open **Tools** and first click **Check for updates**: the launcher asks GitHub for the latest releases. Then click **Install** on **COYPU Feeder** and **COYPU Speed**. Every package is checked against the SHA-256 checksum GitHub publishes before it is unpacked; a package that does not match is not installed. The tools are installed for your Windows account only, without administrator rights.
+          en: `Open **Tools** and first click **Check for updates**: the Launcher asks GitHub for the latest releases. Then click **Install** on **COYPU Feeder** and **COYPU Speed**. Every package is checked against the SHA-256 checksum GitHub publishes before it is unpacked; a package that does not match is not installed. The tools are installed for your Windows account only, without administrator rights.
 
 Some tools need another way in. **COYPU Karto** and **COYPU Cadastre** show **Not public yet**: if you received their package, use **From a file…**. **COYPU Builder** has no release and runs from a source checkout (see its own guide). **COYPU Designer** has the state **Not released yet**.`,
           de: `Öffnen Sie **Werkzeuge** und klicken Sie zuerst auf **Nach Updates suchen**: Der Launcher fragt GitHub nach den neuesten Releases. Klicken Sie dann bei **COYPU Feeder** und **COYPU Speed** auf **Installieren**. Jedes Paket wird vor dem Entpacken mit der SHA-256-Prüfsumme verglichen, die GitHub veröffentlicht; ein abweichendes Paket wird nicht installiert. Die Werkzeuge werden nur für Ihr Windows-Konto installiert, ohne Administratorrechte.
@@ -95,14 +95,14 @@ Manche Werkzeuge brauchen einen anderen Weg. **COYPU Karto** und **COYPU Cadastr
           cs: `**Data a složky** ukazují tři druhy složek:
 
 - **Pracovní složka** — vaše projekty a soubory, které si nástroje předávají. Aktualizace ani odinstalace nástroje na ni nesáhne. Launcher ji jen čte; zapisuje do ní pouze na váš pokyn (vytvoření složek, přidání projektu do Karto).
-- **Nainstalované nástroje** — programové soubory, jedna složka pro každý nástroj a verzi. Lze je smazat: launcher je umí nainstalovat znovu.
+- **Nainstalované nástroje** — programové soubory, jedna složka pro každý nástroj a verzi. Lze je smazat: Launcher je umí nainstalovat znovu.
 - **Data nástrojů** — nastavení a dočasná data, která si nástroje zapisují samy, například katalog vozidel COYPU Speed nebo seznam českých tratí ve Feederu.
 
 Zálohujte pracovní složku; je v ní vše, co je vaše. Karta **Soubory** ukazuje její obsah a každý soubor zobrazí v náhledu.`,
           en: `**Data & folders** lists three kinds of folders:
 
-- **Workspace** — your projects and the files the tools exchange. Updating or uninstalling a tool never touches it. The launcher only reads it; it writes there only when you ask (creating folders, adding a project to Karto).
-- **Installed tools** — the program files, one folder per tool and version. Safe to delete: the launcher can reinstall them.
+- **Workspace** — your projects and the files the tools exchange. Updating or uninstalling a tool never touches it. The Launcher only reads it; it writes there only when you ask (creating folders, adding a project to Karto).
+- **Installed tools** — the program files, one folder per tool and version. Safe to delete: the Launcher can reinstall them.
 - **Tool data** — settings and temporary data the tools write themselves, for example COYPU Speed's vehicle catalogue or Feeder's list of Czech lines.
 
 Back up the workspace; it holds everything that is yours. The **Files** tab shows its content and previews each file.`,
@@ -122,10 +122,10 @@ Sichern Sie den Arbeitsordner; er enthält alles, was Ihnen gehört. Der Bereich
         id: 'updates-and-rollback',
         title: { cs: 'Aktualizace a návrat k předchozí verzi', en: 'Update, and go back if needed', de: 'Aktualisieren und bei Bedarf zurück' },
         body: {
-          cs: `Občas klikněte v **Nástrojích** na **Zkontrolovat aktualizace**, nebo v **Nastavení** zaškrtněte **Při spuštění launcheru kontrolovat nová vydání**. Má-li nástroj nové vydání, launcher u něj nabídne **Aktualizovat na** s číslem verze; nástroj nejprve zavřete a pak klikněte. Každá verze se instaluje do vlastní složky a soubory, které si nástroj drží vedle programu (nastavení a vozidla COYPU Speed, nastavení a data Karto), se do ní přenesou.
+          cs: `Občas klikněte v **Nástrojích** na **Zkontrolovat aktualizace**, nebo v **Nastavení** zaškrtněte **Při spuštění Launcheru kontrolovat nová vydání**. Má-li nástroj nové vydání, Launcher u něj nabídne **Aktualizovat na** s číslem verze; nástroj nejprve zavřete a pak klikněte. Každá verze se instaluje do vlastní složky a soubory, které si nástroj drží vedle programu (nastavení a vozidla COYPU Speed, nastavení a data Karto), se do ní přenesou.
 
 Je-li v **Nastavení** zaškrtnuto **Ponechat předchozí verzi každého nástroje pro návrat** (výchozí stav), zůstane předchozí verze nainstalovaná. Pokud nová nefunguje, jak má, otevřete u nástroje **Nainstalované verze** a klikněte na **Používat tuto verzi**.`,
-          en: `Click **Check for updates** in **Tools** now and then, or tick **Check for new releases when the launcher starts** in **Settings**. When a tool has a new release, the launcher offers **Update to** and the version; close the tool first, then click it. Each version is installed into its own folder, and the files a tool keeps next to its program (COYPU's settings and vehicles, Karto's settings and data) are carried over into it.
+          en: `Click **Check for updates** in **Tools** now and then, or tick **Check for new releases when the Launcher starts** in **Settings**. When a tool has a new release, the Launcher offers **Update to** and the version; close the tool first, then click it. Each version is installed into its own folder, and the files a tool keeps next to its program (COYPU's settings and vehicles, Karto's settings and data) are carried over into it.
 
 With **Keep the previous version of each tool, so that you can go back to it** ticked in **Settings** (the default), the version you had before stays installed. If the new one misbehaves, open **Installed versions** under the tool and click **Use this version**.`,
           de: `Klicken Sie unter **Werkzeuge** ab und zu auf **Nach Updates suchen**, oder aktivieren Sie in den **Einstellungen** **Beim Start des Launchers nach neuen Releases suchen**. Hat ein Werkzeug ein neues Release, bietet der Launcher **Auf … aktualisieren** an; schließen Sie das Werkzeug zuerst und klicken Sie dann darauf. Jede Version wird in einen eigenen Ordner installiert, und die Dateien, die ein Werkzeug neben seinem Programm ablegt (Einstellungen und Fahrzeuge von COYPU Speed, Einstellungen und Daten von Karto), werden übernommen.
@@ -492,14 +492,14 @@ Der Ordner enthält nun die LandXML-1.2-Datei und, wenn es Halte gibt, eine glei
         id: 'files-preview-landxml',
         title: { cs: 'Zkontrolujte LandXML na kartě Soubory', en: 'Check the LandXML in the Files tab', de: 'LandXML im Bereich Dateien prüfen' },
         body: {
-          cs: `Vraťte se do launcheru a otevřete **Soubory**. Export najdete v seznamu **Soubory v pracovní složce** (pokud tam ještě není, klikněte na **Načíst znovu**). Vyberte soubor \`.xml\`. Náhled ukáže:
+          cs: `Vraťte se do Launcheru a otevřete **Soubory**. Export najdete v seznamu **Soubory v pracovní složce** (pokud tam ještě není, klikněte na **Načíst znovu**). Vyberte soubor \`.xml\`. Náhled ukáže:
 
 - **Situace** osy obarvená podle druhu prvků a **Podélný profil (polygon lomových bodů nivelety)**;
 - **Délka**, **Počáteční staničení**, **Nejmenší poloměr** a **Prvky** (počty přímých, přechodnic a oblouků);
 - **Souřadnicový systém** a program v řádku **Vytvořil**.
 
 Ověřte, že souřadnicový systém je EPSG:5514 a že soubor obsahuje podélný profil. CSV zastávek se otevře jako tabulka, projekt \`.coypuf\` s referenční linií z OSM a tečnovým polygonem.`,
-          en: `Back in the launcher, open **Files**. Your export is listed under **Workspace files** (click **Load again** if it is not there yet). Select the \`.xml\` file. The preview shows:
+          en: `Back in the Launcher, open **Files**. Your export is listed under **Workspace files** (click **Load again** if it is not there yet). Select the \`.xml\` file. The preview shows:
 
 - the **Plan view** of the alignment, coloured by element type, and the **Vertical profile (PVI polygon)**;
 - **Length**, **Start chainage**, **Smallest radius** and **Elements** (the numbers of straights, transitions and curves);
@@ -578,7 +578,7 @@ COYPU Speed designs the cant D and the cant deficiency I of every curve and comp
 1. Prüfen Sie bei Bedarf im Reiter **Geometrie**, Gruppe **Konfiguration**, die Entwurfsregeln: **Grenzwerte** und **Ansatz**.
 2. Klicken Sie in der Gruppe **Berechnung** auf **Entwurf** (Strg+G; voller Name *Berechnen u, u_f und Geschwindigkeiten*).
 
-COYPU Speed entwirft in jedem Bogen die Überhöhung und den Überhöhungsfehlbetrag und berechnet die zulässigen Geschwindigkeiten der Profile V100, V130, V150 und VK (Neigetechnik). Die Statusleiste meldet *Geometrie berechnet*, und das Fenster **Gleisgeometrie und Geschwindigkeitsprofil** zeigt Überhöhung, Fehlbetrag und Geschwindigkeiten entlang der Stationierung.`,
+COYPU Speed entwirft in jedem Bogen die Überhöhung und den Überhöhungsfehlbetrag und berechnet die zulässigen Geschwindigkeiten der Profile V100, V130, V150 und VK (Neigetechnik). Die Statusleiste meldet *Geometrie berechnet*, und das Fenster **Gleisgeometrie und Geschwindigkeitsprofil** zeigt Überhöhung, Fehlbetrag und Geschwindigkeiten entlang der Kilometrierung.`,
         },
         actions: [
           {
@@ -698,16 +698,16 @@ Jedes Speichern schreibt auch den Karto-Datensatz in die \`.coypu\`-Datei; einen
         id: 'files-add-to-karto',
         title: { cs: 'Zkontrolujte .coypu a přidejte ho do Karto', en: 'Check the .coypu and add it to Karto', de: '.coypu prüfen und zu Karto hinzufügen' },
         body: {
-          cs: `V launcheru otevřete **Soubory** a vyberte nový soubor \`.coypu\` ze složky \`COYPU\`. Náhled ukáže **Trať**, **Kategorie**, **Zastávky** na schematické mapě a kdy byl soubor **Uloženo**.
+          cs: `V Launcheru otevřete **Soubory** a vyberte nový soubor \`.coypu\` ze složky \`COYPU\`. Náhled ukáže **Trať**, **Kategorie**, **Zastávky** na schematické mapě a kdy byl soubor **Uloženo**.
 
 Hledejte řádek **Obsahuje data pro COYPU Karto**. Pokud náhled hlásí, že data pro Karto chybí, otevřete projekt v COYPU Speed, proveďte výpočet a uložte ho znovu.
 
 Klikněte na **Přidat do COYPU Karto**. Launcher zkopíruje soubor do složky \`Karto/Data/CZ\` a oznámí, kam ho uložil. Originál ve složce \`COYPU\` zůstane beze změny. Karto čte jen soubory \`.coypu\` a nikdy je nemění; po další úpravě v COYPU Speed soubor přidejte znovu.`,
-          en: `In the launcher, open **Files** and select the new \`.coypu\` file from the \`COYPU\` folder. The preview shows the **Line**, its **Category**, the **Stops** on a schematic map and when the file was **Saved**.
+          en: `In the Launcher, open **Files** and select the new \`.coypu\` file from the \`COYPU\` folder. The preview shows the **Line**, its **Category**, the **Stops** on a schematic map and when the file was **Saved**.
 
 Look for the line **Contains the COYPU Karto dataset**. If the preview says there is no Karto dataset, open the project in COYPU Speed, run the calculation and save it again.
 
-Click **Add to COYPU Karto**. The launcher copies the file into \`Karto/Data/CZ\` and tells you where. The original in \`COYPU\` stays as it is. Karto reads only \`.coypu\` files and never changes them; after a further change in COYPU Speed, add the file again.`,
+Click **Add to COYPU Karto**. The Launcher copies the file into \`Karto/Data/CZ\` and tells you where. The original in \`COYPU\` stays as it is. Karto reads only \`.coypu\` files and never changes them; after a further change in COYPU Speed, add the file again.`,
           de: `Öffnen Sie im Launcher **Dateien** und wählen Sie die neue \`.coypu\`-Datei aus dem Ordner \`COYPU\`. Die Vorschau zeigt **Strecke**, **Kategorie**, die **Halte** auf einer schematischen Karte und wann die Datei **Gespeichert** wurde.
 
 Achten Sie auf die Zeile **Enthält den Datensatz für COYPU Karto**. Meldet die Vorschau, dass der Karto-Datensatz fehlt, öffnen Sie das Projekt in COYPU Speed, rechnen Sie und speichern Sie erneut.
@@ -728,7 +728,7 @@ Klicken Sie auf **Zu COYPU Karto hinzufügen**. Der Launcher kopiert die Datei n
 1. Do pole **Hledat trať, stanici nebo obec…** napište číslo trati nebo stanici a vyberte výsledek.
 2. V bočním panelu v části **Scénář** ponechte **Zdroj jízdních dob** na **Matice scénářů**; zvolte vozidlo, **Zastavování**, **Rychlostní profil**, **Jízdní doba** (**Jízdní řád (T_sch)** nebo **Teoretická (T_raw-th)**) a **Směr**.
 3. Najeďte myší na úsek a uvidíte jeho jízdní dobu. Karta **Tratě** ukazuje stav každého souboru (**v pořádku**).`,
-          en: `Start COYPU Karto. It runs in a console window (closing it stops Karto) and opens its studio in an Edge or Chrome window. The launcher points it at \`Karto/Data/CZ\`; files added while it runs are read automatically. The studio starts in Czech: choose **English** in the header.
+          en: `Start COYPU Karto. It runs in a console window (closing it stops Karto) and opens its studio in an Edge or Chrome window. The Launcher points it at \`Karto/Data/CZ\`; files added while it runs are read automatically. The studio starts in Czech: choose **English** in the header.
 
 1. Type a line number or a station into **Search line, station or municipality…** and pick a result.
 2. In the side panel under **Scenario**, keep **Travel time source** on **Scenario matrix**; choose a vehicle, the **Stopping pattern**, the **Speed profile**, the **Travel time** (**Timetable (T_sch)** or **Theoretical (T_raw-th)**) and the **Direction**.
@@ -768,13 +768,13 @@ Klicken Sie auf **Zu COYPU Karto hinzufügen**. Der Launcher kopiert die Datei n
 - **PDF nebo PNG:** otevřete kartu **Tisk a export**, zvolte **Papír** a **Orientace**, případně vyplňte **Nadpis** a **Autor**; tlačítkem **Převzít výřez z mapy** vytisknete výřez z karty **Mapa** místo celé sítě. Klikněte na **Exportovat PDF** nebo **Exportovat PNG** a počkejte, až se **Exportuji…** změní na **Uloženo:** s cestou k souboru.
 - **HTML pro web:** na kartě **HTML pro web** klikněte na **Vygenerovat HTML** a pak na **Zkopírovat kód pro Elementor**; samostatnou mapu vložíte do stránky WordPressu.
 
-Karto spuštěné z launcheru ukládá všechny exporty do složky \`Karto/Exports\` v pracovní složce. PDF a PNG vyžadují Edge, Chrome nebo Chromium.`,
+Karto spuštěné z Launcheru ukládá všechny exporty do složky \`Karto/Exports\` v pracovní složce. PDF a PNG vyžadují Edge, Chrome nebo Chromium.`,
           en: `The exports follow the scenario and the layers chosen in the side panel.
 
 - **PDF or PNG:** open the **Print and export** tab, choose **Paper** and **Orientation**, optionally fill in **Title** and **Author**; **Use the map view extent** prints the area shown on the **Map** tab instead of the whole network. Click **Export PDF** or **Export PNG** and wait until **Exporting…** changes to **Saved:** with the path.
 - **HTML for a website:** on the **HTML for web** tab, click **Generate HTML**, then **Copy code for Elementor** to paste the self-contained map into a WordPress page.
 
-Started from the launcher, Karto writes all exports into the workspace \`Karto/Exports\` folder. PDF and PNG need Edge, Chrome or Chromium.`,
+Started from the Launcher, Karto writes all exports into the workspace \`Karto/Exports\` folder. PDF and PNG need Edge, Chrome or Chromium.`,
           de: `Die Exporte folgen dem Szenario und den Ebenen im Seitenbereich.
 
 - **PDF oder PNG:** Öffnen Sie den Reiter **Print and export**, wählen Sie **Paper** und **Orientation** und füllen Sie bei Bedarf **Title** und **Author** aus; **Use the map view extent** druckt den Ausschnitt des Reiters **Map** statt des ganzen Netzes. Klicken Sie auf **Export PDF** oder **Export PNG** und warten Sie, bis aus **Exporting…** die Meldung **Saved:** mit dem Pfad wird.
@@ -903,14 +903,14 @@ Für spätere Updates schließen Sie Builder, führen \`git pull\` aus und wiede
       },
       {
         id: 'builder-set-checkout',
-        title: { cs: 'Nastavte launcheru složku se zdrojovým kódem', en: 'Point the launcher at the checkout', de: 'Den Launcher auf den Quellcode-Ordner verweisen' },
+        title: { cs: 'Nastavte Launcheru složku se zdrojovým kódem', en: 'Point the Launcher at the checkout', de: 'Den Launcher auf den Quellcode-Ordner verweisen' },
         body: {
           cs: `Otevřete **Nastavení** a v části **Zdrojový kód COYPU Builder** zvolte složku se zdrojovým kódem — tu, která obsahuje složky \`client\` a \`backend\`. Totéž umí tlačítko **Vybrat složku…** u Builderu v **Nástrojích**.
 
-Launcher složku přijme, jen když obsahuje klienta Godot (\`client/project.godot\`), a spouští program Godot, který najde ve složce \`tools\\godot\`. Jakmile je složka nastavená, launcher umí Builder spustit a obrazovka **Soubory** nabídne u souborů LandXML, \`.coypu\` a \`.coypub\` tlačítko **Otevřít v COYPU Builder**.`,
+Launcher složku přijme, jen když obsahuje klienta Godot (\`client/project.godot\`), a spouští program Godot, který najde ve složce \`tools\\godot\`. Jakmile je složka nastavená, Launcher umí Builder spustit a obrazovka **Soubory** nabídne u souborů LandXML, \`.coypu\` a \`.coypub\` tlačítko **Otevřít v COYPU Builder**.`,
           en: `Open **Settings** and, under **Source code of COYPU Builder**, choose the checkout folder — the one that contains the \`client\` and \`backend\` folders. The button **Choose the folder…** next to Builder in **Tools** does the same.
 
-The launcher accepts the folder only if it holds the Godot client (\`client/project.godot\`), and it starts the Godot program it finds in \`tools\\godot\`. Once the folder is set, the launcher can start Builder, and the **Files** screen offers **Open in COYPU Builder** for LandXML, \`.coypu\` and \`.coypub\` files.`,
+The Launcher accepts the folder only if it holds the Godot client (\`client/project.godot\`), and it starts the Godot program it finds in \`tools\\godot\`. Once the folder is set, the Launcher can start Builder, and the **Files** screen offers **Open in COYPU Builder** for LandXML, \`.coypu\` and \`.coypub\` files.`,
           de: `Öffnen Sie die **Einstellungen** und wählen Sie unter **Quellcode-Ordner von COYPU Builder** den Ordner, der die Ordner \`client\` und \`backend\` enthält. Die Schaltfläche **Ordner wählen…** bei Builder unter **Werkzeuge** tut dasselbe.
 
 Der Launcher akzeptiert den Ordner nur, wenn er den Godot-Client enthält (\`client/project.godot\`), und startet das Godot-Programm, das er in \`tools\\godot\` findet. Sobald der Ordner gesetzt ist, kann der Launcher Builder starten, und der Bereich **Dateien** bietet für LandXML-, \`.coypu\`- und \`.coypub\`-Dateien **In COYPU Builder öffnen** an.`,
@@ -1106,9 +1106,9 @@ Unterstützte Formate: **DXF**, **GeoJSON**, **WKT**-Text und **Shapefile** in e
           cs: `Program zatím není veřejný, v **Nástrojích** má proto stav **Zatím neveřejné**. Pokud jste balíček dostali, klikněte u něj na **Ze souboru…**. Launcher ho nemůže porovnat se zveřejněným kontrolním součtem, instalujte ho tedy jen z důvěryhodného zdroje.
 
 Klikněte na **Spustit**. COYPU Cadastre běží v okně konzole — jeho zavřením aplikaci ukončíte — a rozhraní (mapu a boční panel) otevře ve webovém prohlížeči. Launcher mu jako datovou složku předá složku \`TrackDesignUtility\` v pracovní složce; ukládají se tam stažená katastrální data a protokol přístupů. Jazyk přepnete tlačítky **CZ** / **EN** vpravo nahoře.`,
-          en: `The program is not public yet, so its state in **Tools** is **Not public yet**. If you received the package, click **From a file…** in its row. The launcher cannot compare it with a published checksum, so install it only if you trust where it came from.
+          en: `The program is not public yet, so its state in **Tools** is **Not public yet**. If you received the package, click **From a file…** in its row. The Launcher cannot compare it with a published checksum, so install it only if you trust where it came from.
 
-Click **Start**. COYPU Cadastre runs in a console window — closing it stops the application — and opens its interface, a map and a side panel, in your web browser. The launcher passes the workspace folder \`TrackDesignUtility\` as its data folder, so the downloaded cadastral data and the access log are kept there. Switch the language with **CZ** / **EN** in the top right corner.`,
+Click **Start**. COYPU Cadastre runs in a console window — closing it stops the application — and opens its interface, a map and a side panel, in your web browser. The Launcher passes the workspace folder \`TrackDesignUtility\` as its data folder, so the downloaded cadastral data and the access log are kept there. Switch the language with **CZ** / **EN** in the top right corner.`,
           de: `Das Programm ist noch nicht öffentlich, daher steht es unter **Werkzeuge** mit dem Status **Noch nicht öffentlich**. Wenn Sie das Paket erhalten haben, klicken Sie in seiner Zeile auf **Aus Datei…**. Der Launcher kann es mit keiner veröffentlichten Prüfsumme vergleichen; installieren Sie es also nur aus vertrauenswürdiger Quelle.
 
 Klicken Sie auf **Starten**. COYPU Cadastre läuft in einem Konsolenfenster — Schließen beendet die Anwendung — und öffnet seine Oberfläche, Karte und Seitenbereich, im Webbrowser. Der Launcher übergibt den Ordner \`TrackDesignUtility\` des Arbeitsordners als Datenordner; dort liegen die heruntergeladenen Katasterdaten und das Zugriffsprotokoll. Stellen Sie oben rechts mit **EN** auf Englisch um; die folgenden Schritte nennen die englischen Beschriftungen.`,
@@ -1230,14 +1230,14 @@ Betroffene Flurstücke werden in der Karte gelb, benachbarte hellblau; der Berei
 2. Chcete-li podrobné mapy, zvolte **Mapové listy ve zprávě:** a **Podklad map ve zprávě:**.
 3. Klikněte na **PDF**, **Word**, **Excel**, **DXF**, **SHP**, **GeoPackage** nebo **GeoJSON**. Prohlížeč uloží soubor do své složky pro stažené soubory jako \`dotcene_pozemky_<datum>\` (v anglickém rozhraní \`affected_parcels_<datum>\`).
 
-Tlačítkem **Uložit projekt** v horní liště uložíte práci jako soubor \`.tdu.json\`; obrazovka **Soubory** launcheru ho rozpozná. Údaje o vlastnících se do projektu nikdy neukládají.`,
+Tlačítkem **Uložit projekt** v horní liště uložíte práci jako soubor \`.tdu.json\`; obrazovka **Soubory** Launcheru ho rozpozná. Údaje o vlastnících se do projektu nikdy neukládají.`,
           en: `The **Export** section at the bottom of the tab **3 Results** appears after the first analysis.
 
 1. Open **Project details (for the report)**, fill in **Project name** and the other fields and click **Save details**.
 2. For detail maps, choose **Map sheets in report:** and **Report map background:**.
 3. Click **PDF**, **Word**, **Excel**, **DXF**, **SHP**, **GeoPackage** or **GeoJSON**. The browser saves the file into its download folder as \`affected_parcels_<date>\` (\`dotcene_pozemky_<date>\` in the Czech interface).
 
-**Save project** in the top bar keeps your work as a \`.tdu.json\` file, which the launcher's **Files** screen recognises. Owner data are never saved in the project.`,
+**Save project** in the top bar keeps your work as a \`.tdu.json\` file, which the Launcher's **Files** screen recognises. Owner data are never saved in the project.`,
           de: `Der Abschnitt **Export** unten im Reiter **3 Results** erscheint nach der ersten Analyse.
 
 1. Öffnen Sie **Project details (for the report)**, füllen Sie **Project name** und die weiteren Felder aus und klicken Sie auf **Save details**.

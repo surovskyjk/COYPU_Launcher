@@ -71,9 +71,9 @@ Tlačítka nad náhledem závisejí na typu souboru.
 
 Z bezpečnostních důvodů je **Otevřít ve výchozí aplikaci** nabízeno jen pro dokumenty a data — PDF, obrázky,
 CSV, text, Markdown, HTML, JSON, GeoJSON, XML, LandXML, Excel, Word a DXF. Programy, skripty a zástupce
-launcher tímto způsobem nikdy neotevírá.
+Launcher tímto způsobem nikdy neotevírá.
 
 ## Omezení
 
-Velké soubory launcher čte jen v rozsahu, který náhled potřebuje: LandXML do 512 MB, obrázky do 20 MB, prvních
+Velké soubory Launcher čte jen v rozsahu, který náhled potřebuje: LandXML do 512 MB, obrázky do 20 MB, prvních
 256 kB textového souboru. Grafy se prořeďují na 20 000 bodů; tvar zůstává stejný.

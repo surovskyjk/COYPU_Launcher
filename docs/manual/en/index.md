@@ -22,7 +22,7 @@ The interface is in **Czech, English and German**.
 
 ## The COYPU tools
 
-| Tool | What it does | Status in the launcher |
+| Tool | What it does | Status in the Launcher |
 |---|---|---|
 | **COYPU Feeder** | Takes a railway line from OpenStreetMap and fits a continuous alignment; exports LandXML 1.2. | install, update, start |
 | **COYPU Speed** | Cant, permitted speeds and running-time simulation; saves `.coypu` projects. | install, update, start |
@@ -48,7 +48,7 @@ Vltavou – Neratovice). They show the folder paths of the test computer; on Win
 ## Contents
 
 1. [Installation](01-installation.md) — requirements, download and checksum, the first start, where the
-   launcher keeps its data, updating and removing the launcher
+   Launcher keeps its data, updating and removing the Launcher
 2. [Home and tools](02-home-and-tools.md) — the home screen, installing, updating, starting and removing
    tools, installing from a file, rollback, COYPU Builder from a source checkout
 3. [Files](03-files.md) — previews of alignments, projects and tables, passing files on to COYPU Karto and
@@ -58,12 +58,12 @@ Vltavou – Neratovice). They show the folder paths of the test computer; on Win
 5. [Data and folders](05-data-and-folders.md) — the workspace and its folders, installed tools, tool data,
    the downloaded packages
 6. [Settings and privacy](06-settings-and-privacy.md) — language, updates, theme, animations, removing the
-   launcher's data, privacy and compliance
+   Launcher's data, privacy and compliance
 7. [Troubleshooting](07-troubleshooting.md) — messages and what to do about them, reporting a problem
 8. [Projects](08-projects.md) — a project as a folder: states, revisions, check and approval, history, working
    together, what is out of date
 
 ## Important
 
-The launcher installs and starts the tools; it does not check their engineering results. Results of the
+The Launcher installs and starts the tools; it does not check their engineering results. Results of the
 COYPU tools must be checked by a qualified person against the applicable standards and regulations.

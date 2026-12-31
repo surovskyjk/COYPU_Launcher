@@ -106,7 +106,10 @@ the words of the trade. In the Launcher:
 - COYPU alone is the name of the family. The tools are COYPU Speed and COYPU Cadastre, but their ids (`coypu`, `tdu`), their
   programs (`COYPU.exe`, `TrackDesignUtility.exe`) and their folders in the workspace keep the earlier names, because saved
   work depends on them.
-- The German terms still need a check by someone who works with them.
+- The short name of this program is **the Launcher**, Launcher in Czech and German, with a capital letter like Feeder or
+  Speed.
+- German terms nobody has confirmed yet are listed in [`german-terms.md`](german-terms.md), with the other possibilities. A
+  new uncertain word gets a row there.
 
 ## What the manual does not have yet
 
