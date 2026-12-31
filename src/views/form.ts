@@ -43,12 +43,14 @@ export function formDialog(opts: {
   return new Promise((resolve) => {
     const id = `form-title-${++nextId}`;
     const error = h('div', { class: 'form-error', role: 'alert' });
+    const busyText = h('span', { class: 'busy', role: 'status' });
     const ok = h('button', { class: 'btn primary', type: 'submit' }, opts.submitLabel);
     const cancel = h('button', { class: 'btn', type: 'button', onclick: () => done(false) }, t().common.cancel);
     let busy = false;
     // Both buttons keep the focus while the work runs; they only do nothing
     const working = (on: boolean) => {
       busy = on;
+      busyText.textContent = on ? t().common.working : '';
       for (const b of [ok, cancel]) b.setAttribute('aria-disabled', String(on));
     };
     const done = (v: boolean) => {
@@ -80,7 +82,7 @@ export function formDialog(opts: {
           opts.failed?.(err);
         }
       },
-    }, h('div', { class: 'modal-body' }, ...opts.body), error, h('div', { class: 'modal-actions' }, ok, cancel));
+    }, h('div', { class: 'modal-body' }, ...opts.body), error, h('div', { class: 'modal-actions' }, busyText, ok, cancel));
     const dlg = h('dialog', { class: `modal form${opts.wide ? ' wide' : ''}`, 'aria-labelledby': id }, h('h2', { id }, opts.title), form);
     dlg.addEventListener('cancel', (e) => {
       e.preventDefault();

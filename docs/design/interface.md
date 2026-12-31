@@ -83,6 +83,17 @@ tell them apart.
 The articles of the Academy write formulas as code. [`src/formula.ts`](../../src/formula.ts) sets the symbols in italics and
 numbers, units and functions upright. Names from files, such as `railway=halt`, stay as code.
 
+## States
+
+| State | How it looks | Where it comes from |
+|---|---|---|
+| Empty | What is missing, what to do first, and a button for it | `nothing` in `src/dom.ts` |
+| Working | A sentence at the start of the status bar, never a window; an installation has its bar in the row of the tool | `during` in [`src/messages.ts`](../../src/messages.ts) |
+| Done | A sentence at the start of the status bar for a few seconds | `say` |
+| Out of date | A dashed edge, a circular arrow, grey words that say what changed and what to do. The old file stays | `late` in `src/dom.ts`, `lateBox` in `src/views/projects.ts` |
+| Refused | The command keeps its place, is grey, and its tooltip says why | `unless` in `src/dom.ts` |
+| Failed | A red message above the content. It stays until somebody closes it or leaves the screen; in an open window it stands above the buttons | `fail`, `failure` |
+
 ## Texts, numbers and units
 
 [`docs/language.md`](https://github.com/surovskyjk/COYPU_UI/blob/main/docs/language.md) of the manual holds the rules and
@@ -112,11 +123,6 @@ These values and drawings are the Launcher's own until the manual has them:
 **Settings**, **Theme**: same as the system (the default), light or dark. The frame of the window
 follows it. The canvases are drawn again when the theme changes. The manual also has a paper theme, a high-contrast theme,
 four accents and three sets of chart colours. The styles are ready for them; the settings do not offer them yet.
-
-## Not converted yet
-
-The states follow in the next step: an empty list, work in progress, out of date (a dashed edge and a circular arrow, not
-orange), refused and failed.
 
 ## Pictures of the manual
 

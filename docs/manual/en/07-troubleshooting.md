@@ -2,6 +2,10 @@
 
 [Contents](index.md) · Previous: [Settings and privacy](06-settings-and-privacy.md) · Next: [Projects](08-projects.md)
 
+When something does not work, the launcher says so in red above the screen, or above the buttons of an open dialog. The
+message stays until you close it or go to another screen. What the launcher is doing or has just finished stands in the
+status bar at the bottom.
+
 ## Installing and starting the launcher
 
 **Windows protected your PC.** The installer is not code-signed yet. Check the file against `SHA256SUMS`

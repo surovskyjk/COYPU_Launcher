@@ -1,9 +1,10 @@
 // Tools: install, update, start and remove the COYPU tools.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, type Tool } from '../api';
-import { clear, h, modal, redraw, toast, unless } from '../dom';
+import { clear, h, modal, redraw, unless } from '../dom';
 import { fmt, fmtBytes, fmtDate, lang, t } from '../i18n';
 import { badge, icon } from '../icons';
+import { fail, say } from '../messages';
 import { checkUpdates, errorText, manualUrl, openUrl, REPO_URL, saveSettings, statusLabel, store, toolGroups, toolState } from '../state';
 import type { View } from './view';
 
@@ -11,7 +12,7 @@ export function toolsView(params: string[] = []): View {
   const d = t();
   const head = h('header', { class: 'view-head' });
   const lists = h('div');
-  const err = (e: unknown) => toast(errorText(e), 'error');
+  const err = (e: unknown) => fail(errorText(e));
 
   const renderHead = () => {
     const checking = store.checking ? d.tools.checking : null;
@@ -117,7 +118,7 @@ export function toolsView(params: string[] = []): View {
       h('div', { class: 'tool-row' },
         badge(tool.id, 32),
         h('div', { class: 'tool-name' }, h('h3', null, tool.name), h('span', { class: 'role' }, p.role)),
-        h('div', { class: 'tool-state' }, p.progress ?? [h('span', { class: p.s.running ? 'on' : null }, p.state), p.update, p.unverified]),
+        h('div', { class: 'tool-state' }, p.progress ?? [h('span', { class: p.s.running ? 'on' : p.s.key === 'failed' ? 'bad' : null }, p.s.key === 'failed' ? icon('error', 16) : null, p.state), p.update, p.unverified]),
         h('div', { class: 'tool-actions' }, p.next()),
         toggle),
       h('div', { class: 'tool-more', id: more, hidden: !open }, ...(open ? [
@@ -139,7 +140,7 @@ export function toolsView(params: string[] = []): View {
   };
 
   const linkBtn = (ic: SVGSVGElement, label: string, url: string) =>
-    h('button', { class: 'link', type: 'button', onclick: () => openUrl(url, (m) => toast(m, 'error')) }, ic, label);
+    h('button', { class: 'link', type: 'button', onclick: () => openUrl(url, (m) => fail(m)) }, ic, label);
 
   const render = () => {
     const { main, checks } = toolGroups();
@@ -160,7 +161,7 @@ export function toolsView(params: string[] = []): View {
   async function launch(tool: Tool) {
     try {
       await api.launchTool(tool.id);
-      toast(fmt(d.tools.launched, { name: tool.name }), 'ok');
+      say(fmt(d.tools.launched, { name: tool.name }));
     } catch (e) {
       err(e);
     }
@@ -170,11 +171,11 @@ export function toolsView(params: string[] = []): View {
     try {
       await api.installTool(tool.id);
       await refresh();
-      toast(`${tool.name}: ${d.tools.phase.done}`, 'ok');
+      say(`${tool.name}: ${d.tools.phase.done}`);
     } catch (e) {
       store.progress.delete(tool.id);
       render();
-      err(e);
+      fail(`${tool.name}: ${errorText(e)}`);
     }
   }
 
@@ -208,11 +209,11 @@ export function toolsView(params: string[] = []): View {
     try {
       await api.installFromFile(tool.id, path, check.version, check.verdict !== 'verified');
       await refresh();
-      toast(`${tool.name}: ${d.tools.phase.done}`, 'ok');
+      say(`${tool.name}: ${d.tools.phase.done}`);
     } catch (e) {
       store.progress.delete(tool.id);
       render();
-      err(e);
+      fail(`${tool.name}: ${errorText(e)}`);
     }
   }
 

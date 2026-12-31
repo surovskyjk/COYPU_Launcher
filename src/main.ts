@@ -1,9 +1,10 @@
 import './styles/main.css';
 
 import { api } from './api';
-import { clear, h, toast } from './dom';
+import { clear, h } from './dom';
 import { fmt, fmtDate, lang, LANGS, onLangChange, setLang, suggestLang, t, dictFor, type Lang } from './i18n';
 import { icon, logo, type IconName } from './icons';
+import { clearFailures, failure, fail, messageParts, onStatus, statusText } from './messages';
 import { checkUpdates, errorText, lastChecked, notify, pollRunning, reducedMotion, refreshInfo, store, subscribe, tool } from './state';
 import { applyTheme } from './theme';
 import { initTips } from './tip';
@@ -82,30 +83,37 @@ function renderShell() {
     language);
   main = h('main', { id: 'main', class: 'main', tabindex: '-1' });
   status = h('div', { class: 'statusbar-items' });
+  const { failures, spoken } = messageParts();
   app.append(
     h('a', { class: 'skip', href: '#main', onclick: (e: Event) => { e.preventDefault(); main.focus(); } }, d.nav.skip),
     nav,
+    failures,
     main,
-    h('footer', { class: 'statusbar' }, status, h('span', { class: 'version' }, fmt(d.about.version, { v: store.info.version }))),
+    h('footer', { class: 'statusbar' }, status, h('span', { class: 'version' }, fmt(d.about.version, { v: store.info.version })), spoken),
   );
   renderStatus();
   renderRoute();
 }
 
-/** The status bar: the last look for updates, the workspace and the tools that run. */
+/** The status bar: work that runs or what was just done, otherwise the last look for updates, the workspace and the tools that run. */
 function renderStatus() {
   const d = t();
   const running = [...store.running].map((id) => tool(id)?.name ?? id).join(', ');
   const { workspace } = store.info.paths;
   const checked = lastChecked();
-  const text = [store.checking ? d.tools.checking : checked ? fmt(d.statusbar.checked, { t: fmtDate(checked, true) }) : d.statusbar.never, running, workspace].join('|');
+  const now = statusText();
+  const text = [now ? now : store.checking ? d.tools.checking : checked ? fmt(d.statusbar.checked, { t: fmtDate(checked, true) }) : d.statusbar.never, running, workspace].join('|');
   // Asked every few seconds: a button somebody has the focus on is not made again for nothing
   if (status.dataset.text === text && status.childElementCount) return;
   status.dataset.text = text;
   clear(status);
+  if (now) {
+    status.append(h('b', null, now));
+    return;
+  }
   status.append(
     h('b', null, text.split('|')[0]),
-    h('span', { class: 'place' }, `${d.folders.workspace}: `, h('button', { type: 'button', class: 'link', title: d.common.openFolder, onclick: () => api.openFolder(workspace).catch((e) => toast(errorText(e), 'error')) }, workspace)));
+    h('span', { class: 'place' }, `${d.folders.workspace}: `, h('button', { type: 'button', class: 'link', title: d.common.openFolder, onclick: () => api.openFolder(workspace).catch((e) => fail(errorText(e))) }, workspace)));
   if (running) status.append(h('span', { class: 'on' }, fmt(d.statusbar.running, { list: running })));
 }
 
@@ -115,7 +123,7 @@ async function changeLang(l: Lang) {
   try {
     store.info = await api.saveSettings({ ...store.info.settings, language: l });
   } catch (e) {
-    toast(errorText(e), 'error');
+    fail(errorText(e));
   }
 }
 
@@ -126,7 +134,8 @@ function applyAppearance() {
 
 function showFatal(e: unknown) {
   clear(app);
-  app.append(h('div', { class: 'fatal' }, h('h1', null, 'COYPU Launcher'), h('p', null, errorText(e))));
+  app.append(h('div', { class: 'fatal' }, h('h1', null, 'COYPU Launcher'),
+    failure(errorText(e), h('button', { class: 'btn', type: 'button', onclick: () => location.reload() }, t().common.retry))));
 }
 
 async function boot() {
@@ -152,7 +161,8 @@ async function boot() {
     renderStatus();
     current?.update?.();
   });
-  window.addEventListener('hashchange', renderRoute);
+  onStatus(renderStatus);
+  window.addEventListener('hashchange', () => { clearFailures(); renderRoute(); });
   const root = document.documentElement;
   document.addEventListener('keydown', () => { root.dataset.keys = ''; }, true);
   document.addEventListener('pointerdown', () => { delete root.dataset.keys; }, true);
@@ -163,18 +173,18 @@ async function boot() {
     store.progress.set(p.tool, p);
     if (p.phase === 'done') setTimeout(() => { store.progress.delete(p.tool); notify(); }, 1200);
     notify();
-  }).catch((e) => toast(errorText(e), 'error'));
+  }).catch((e) => fail(errorText(e)));
 
   if (store.info.settings.consentVersion < store.info.consentVersion) {
     await showConsent();
   }
   if (store.info.settings.autoCheckUpdates) {
-    checkUpdates().catch((e) => toast(errorText(e), 'error'));
+    checkUpdates().catch((e) => fail(errorText(e)));
   }
   setInterval(() => pollRunning().catch(() => undefined), 3000);
 }
 
-window.addEventListener('error', (e) => toast(errorText(e.error ?? e.message), 'error', 8000));
-window.addEventListener('unhandledrejection', (e) => toast(errorText(e.reason), 'error', 8000));
+window.addEventListener('error', (e) => fail(errorText(e.error ?? e.message)));
+window.addEventListener('unhandledrejection', (e) => fail(errorText(e.reason)));
 
 boot().catch(showFatal);

@@ -1,9 +1,10 @@
 // Transmittals: hand revisions over to somebody, note the confirmation, and check a folder that came from others.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, type ProjectView, type Received, type ReceivedFile, type Transmittal } from '../api';
-import { clear, closeModal, h, modal, toast, unless } from '../dom';
+import { clear, closeModal, h, late, modal, unless } from '../dom';
 import { fmt, fmtDate, lang, plural, t } from '../i18n';
 import { icon } from '../icons';
+import { during, fail, say } from '../messages';
 import { sendable } from '../projects';
 import { errorText, store } from '../state';
 import { addFile, named } from './project-dialogs';
@@ -56,7 +57,7 @@ export async function createTransmittal(p: ProjectView): Promise<{ project: Proj
   if (!after) return null;
   const known = new Set(p.transmittals.map((s) => s.id));
   const made = after.transmittals.find((s) => !known.has(s.id));
-  if (made) toast(fmt(x.form.done, { n: made.number }), 'ok', 6000);
+  if (made) say(fmt(x.form.done, { n: made.number }));
   return { project: after, id: made?.id ?? '' };
 }
 
@@ -73,7 +74,7 @@ async function noteReceipt(p: ProjectView, s: Transmittal): Promise<ProjectView 
     submitLabel: t().projects.form.save,
     submit: async () => { result = await api.transmittalReceipt(p.path, s.id, person.value(), date.value(), note.value()); },
   });
-  if (result) toast(t().projects.form.saved, 'ok', 1500);
+  if (result) say(t().projects.form.saved);
   return result;
 }
 
@@ -81,7 +82,7 @@ async function noteReceipt(p: ProjectView, s: Transmittal): Promise<ProjectView 
 export function transmittalPanel(p: ProjectView, s: Transmittal, act: (change: () => Promise<ProjectView | null>) => void, containerLink: (id: string) => string): HTMLElement[] {
   const d = t().projects;
   const x = d.transmittal;
-  const reveal = () => api.transmittalReveal(p.path, s.id).catch((e) => toast(errorText(e), 'error', 7000));
+  const reveal = () => api.transmittalReveal(p.path, s.id).catch((e) => fail(errorText(e)));
   return [
     h('header', { class: 'preview-head' },
       h('div', null, h('span', { class: 'eyebrow' }, x.one), h('h2', { class: 'mono' }, s.number), h('p', { class: 'container-title' }, s.to))),
@@ -101,7 +102,7 @@ export function transmittalPanel(p: ProjectView, s: Transmittal, act: (change: (
         h('ul', { class: 'plain' }, ...s.items.map((i) => h('li', null,
           p.containers.some((c) => c.id === i.container) ? h('a', { class: 'mono', href: containerLink(i.container) }, i.name) : h('span', { class: 'mono' }, i.name), ' ',
           h('span', { class: 'mono' }, i.revision), ' ', i.title, ' ',
-          i.newer ? h('span', { class: 'pill small warn' }, fmt(d.source.newer, { r: i.newer })) : null))))),
+          i.newer ? late(fmt(d.source.newer, { r: i.newer })) : null))))),
   ];
 }
 
@@ -110,7 +111,7 @@ export async function checkReceived(p: ProjectView): Promise<ProjectView | null>
   const x = t().projects.transmittal.received;
   const folder = await open({ directory: true, multiple: false, title: x.pick, defaultPath: store.info.paths.workspace });
   if (typeof folder !== 'string') return null;
-  const r: Received = await api.transmittalInspect(p.path, folder);
+  const r: Received = await during(t().projects.reading, api.transmittalInspect(p.path, folder));
   let project = p;
   let next: ReceivedFile | null = null;
   const body = h('tbody');
@@ -124,7 +125,7 @@ export async function checkReceived(p: ProjectView): Promise<ProjectView | null>
       const c = project.containers.find((c) => c.id === done.id);
       f.knownAs = c ? `${c.name} ${c.versions[0].revision}` : f.name;
     } catch (e) {
-      toast(errorText(e), 'error', 7000);
+      fail(errorText(e));
     }
   };
   const render = () => {

@@ -1,9 +1,10 @@
 // Projects: the list of projects on this computer, and one project with its files, states and history.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, isAppError, type Container, type HistoryEvent, type ProjectIssue, type ProjectView, type RecentProject, type SourceView, type Transmittal, type Version, type WorkingFile } from '../api';
-import { clear, h, listEntry, listKeys, modal, redraw, toast, unless } from '../dom';
+import { clear, h, late, listEntry, listKeys, modal, nothing, redraw, unless } from '../dom';
 import { fmt, fmtBytes, fmtDate, plural, t } from '../i18n';
 import { icon } from '../icons';
+import { during, fail, failure, say } from '../messages';
 import { latest, STAGES, usedIn } from '../projects';
 import { errorText, store, tool, toolState } from '../state';
 import { typeLabel } from './preview';
@@ -13,7 +14,7 @@ import { navigate, type View } from './view';
 
 /** Types COYPU Builder opens; the Rust side reads the same list from the catalogue. */
 const BUILDER_TYPES = ['landxml', 'coypu', 'coypub'];
-const err = (e: unknown) => toast(errorText(e), 'error', 7000);
+const err = (e: unknown) => fail(errorText(e));
 export const projectLink = (path: string, id?: string) => `projects/${encodeURIComponent(path)}${id ? `/${id}` : ''}`;
 
 export function projectsView(params: string[]): View {
@@ -51,7 +52,10 @@ function listView(): View {
     try {
       const list = await api.projects();
       clear(body);
-      if (!list.length) body.append(h('div', { class: 'empty big' }, h('p', null, d.empty)));
+      if (!list.length) {
+        body.append(nothing(d.empty.title, d.empty.help,
+          h('button', { class: 'btn primary', type: 'button', onclick: create }, d.create), h('button', { class: 'btn', type: 'button', onclick: openFolder }, d.open)));
+      }
       body.append(...list.map(card));
     } catch (e) {
       err(e);
@@ -61,7 +65,7 @@ function listView(): View {
   async function forget(p: RecentProject) {
     try {
       await api.projectForget(p.path);
-      toast(d.forgotten, 'ok');
+      say(d.forgotten);
       load();
     } catch (e) {
       err(e);
@@ -81,7 +85,7 @@ function listView(): View {
   async function create() {
     const p = await createProject();
     if (!p) return;
-    toast(fmt(d.form.created, { p: p.path }), 'ok', 6000);
+    say(fmt(d.form.created, { p: p.path }));
     navigate(projectLink(p.path));
   }
 
@@ -106,6 +110,7 @@ function projectView(path: string, selectedId: string | null): View {
   let selected = selectedId;
   let working: { id: string; file: WorkingFile } | null = null;
   let loading = false;
+  let failed: string | null = null;
   let disposed = false;
 
   const head = h('header', { class: 'view-head' });
@@ -126,7 +131,7 @@ function projectView(path: string, selectedId: string | null): View {
   const renderHead = () => {
     clear(head);
     const p = project;
-    const wait = p ? null : t().common.loading;
+    const wait = p ? null : failed ?? t().common.loading;
     head.append(
       h('div', null,
         h('a', { class: 'back', href: '#/projects' }, `← ${d.back}`),
@@ -157,8 +162,8 @@ function projectView(path: string, selectedId: string | null): View {
 
   const flag = (c: Container) =>
     c.conflict.length ? h('span', { class: 'pill small bad' }, d.conflict)
-      : c.freshness === 'newer' ? h('span', { class: 'pill small warn' }, d.outdated)
-        : c.freshness === 'upstream' ? h('span', { class: 'pill small warn' }, d.upstream) : null;
+      : c.freshness === 'newer' ? late(d.outdated)
+        : c.freshness === 'upstream' ? late(d.upstream) : null;
 
   const renderList = () => {
     clear(list);
@@ -207,7 +212,17 @@ function projectView(path: string, selectedId: string | null): View {
 
   const sourceLine = (s: SourceView) => h('li', null,
     s.name ? h('a', { href: `#/${projectLink(path, s.container)}`, class: 'mono' }, s.name) : h('span', { class: 'mono' }, '?'), ' ', h('span', { class: 'mono' }, s.revision), ' ',
-    h('span', { class: `pill small${s.status === 'current' ? ' good' : ' warn'}` }, fmt(d.source[s.status], { r: s.newer ?? '' })));
+    s.status === 'current' ? h('small', { class: 'muted' }, d.source.current)
+      : s.status === 'missing' ? h('span', { class: 'pill small warn' }, d.source.missing) : late(fmt(d.source[s.status], { r: s.newer ?? '' })));
+
+  /** What changed since this file was made, and what to do about it. The old file stays as it is. */
+  const lateBox = (sources: SourceView[]) => {
+    const x = t().home;
+    const newer = sources.filter((s) => s.status === 'newer');
+    return h('div', { class: 'late-box' }, icon('outdated', 16), h('div', null,
+      ...(newer.length ? newer.map((s) => h('p', null, `${fmt(x.stepNewer, { n: s.name ?? '?', r: s.newer ?? '' })}.`)) : [h('p', null, `${x.stepUpstream}.`)]),
+      h('p', null, d.lateHelp)));
+  };
 
   const eventText = (e: HistoryEvent) => {
     const x = d.event;
@@ -237,7 +252,7 @@ function projectView(path: string, selectedId: string | null): View {
     h('td', null, v.by),
     h('td', null, v.person ?? ''),
     h('td', null, v.note),
-    h('td', null, h('button', { class: 'link mono', type: 'button', title: v.sha256, 'aria-label': `${t().common.copied}: SHA-256 ${v.revision}`, onclick: () => navigator.clipboard.writeText(v.sha256).then(() => toast(t().common.copied, 'ok', 1500)).catch(err) }, v.sha256.slice(0, 8))),
+    h('td', null, h('button', { class: 'link mono', type: 'button', title: v.sha256, 'aria-label': `${t().common.copied}: SHA-256 ${v.revision}`, onclick: () => navigator.clipboard.writeText(v.sha256).then(() => say(t().common.copied)).catch(err) }, v.sha256.slice(0, 8))),
     h('td', null, h('button', { class: 'icon-btn', type: 'button', title: `${t().common.reveal} (${fmtBytes(v.bytes)})`, 'aria-label': `${t().common.reveal}: ${v.revision}`, onclick: () => api.containerReveal(path, c.id, v.id).catch(err) }, icon('open', 15))));
 
   const renderPanel = () => {
@@ -250,7 +265,9 @@ function projectView(path: string, selectedId: string | null): View {
     }
     const c = container();
     if (!c || !project) {
-      panel.append(h('div', { class: 'empty big' }, h('p', null, project?.containers.length === 0 ? d.none : d.nothing)));
+      panel.append(project?.containers.length === 0
+        ? nothing(d.none.title, d.none.help, h('button', { class: 'btn primary', type: 'button', onclick: () => act(add) }, icon('add', 16), d.add))
+        : nothing(d.nothing.title, d.nothing.help));
       return;
     }
     const p = project;
@@ -279,7 +296,7 @@ function projectView(path: string, selectedId: string | null): View {
       h('header', { class: 'preview-head' },
         h('div', null, h('span', { class: 'eyebrow' }, typeLabel(c.typeKey)), h('h2', { class: 'mono' }, c.name), h('p', { class: 'container-title' }, c.title, ' ', flag(c)))),
       h('div', { class: 'preview-body' },
-        c.conflict.length ? conflictBox(c) : null,
+        c.conflict.length ? conflictBox(c) : c.freshness !== 'current' && newest ? lateBox(newest.sources) : null,
         h('div', { class: 'stages' }, ...STAGES.map((s) => stageBox(c, s)),
           h('div', { class: `stage stage-archived${archived ? '' : ' none'}` }, h('span', { class: 'stage-name' }, d.state.archived), h('strong', { class: 'mono' }, archived || '–'),
             h('small', null, archived ? plural(d.replaced, archived) : d.noRevision), h('small', { class: 'muted' }, d.stateHelp.archived))),
@@ -311,7 +328,7 @@ function projectView(path: string, selectedId: string | null): View {
       h('button', { class: 'btn small', ...unless(c.locked ? d.why.locked : null, () => act(async () => {
         if (!store.info.settings.authorName && !(await askName())) return null;
         const p = await api.containerResolve(path, c.id, c.heads, e.id);
-        toast(d.conflictBox.done, 'ok');
+        say(d.conflictBox.done);
         return p;
       })) }, d.conflictBox.choose)))));
 
@@ -356,12 +373,15 @@ function projectView(path: string, selectedId: string | null): View {
       const p = await api.projectLoad(path);
       if (disposed) return;
       project = p;
+      failed = null;
       render();
       loadWorking();
     } catch (e) {
       if (disposed) return;
+      failed = errorText(e);
+      renderHead();
       clear(panel);
-      panel.append(h('p', { class: 'verdict mismatch' }, icon('error', 16), h('span', null, errorText(e))));
+      panel.append(failure(failed, h('button', { class: 'btn', type: 'button', onclick: () => load() }, t().common.retry)));
     } finally {
       loading = false;
     }
@@ -405,9 +425,9 @@ function projectView(path: string, selectedId: string | null): View {
 
   async function verify() {
     try {
-      const r = await api.projectVerify(path);
+      const r = await during(d.verifying, api.projectVerify(path));
       if (!r.problems.length) {
-        toast(plural(d.verified, r.files), 'ok');
+        say(plural(d.verified, r.files));
         return;
       }
       await modal({
@@ -423,7 +443,7 @@ function projectView(path: string, selectedId: string | null): View {
   async function openInBuilder(c: Container) {
     try {
       await api.containerOpenInBuilder(path, c.id);
-      toast(fmt(t().tools.launched, { name: 'COYPU Builder' }), 'ok');
+      say(fmt(t().tools.launched, { name: 'COYPU Builder' }));
     } catch (e) {
       err(e);
     }
@@ -439,7 +459,7 @@ function projectView(path: string, selectedId: string | null): View {
         h('h2', { class: 'section-title' }, d.transmittal.title), sentHead, sent),
       panel));
   renderHead();
-  panel.append(h('p', { class: 'empty' }, t().common.loading));
+  panel.append(h('p', { class: 'wait' }, t().common.loading));
   load();
   return {
     el,

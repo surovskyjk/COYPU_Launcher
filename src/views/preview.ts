@@ -3,6 +3,7 @@ import type { AlignmentPreview, Preview } from '../api';
 import { h } from '../dom';
 import { fmt, fmtBytes, fmtDate, fmtLength, fmtNumber, fmtPlace, fmtUnit, plural, t } from '../i18n';
 import { icon } from '../icons';
+import { failure } from '../messages';
 import { canvasFont, color, onTheme } from '../theme';
 
 /** The elements of an alignment, by their kind in the preview. They differ in form as well as in colour, so that a black-and-white print stays readable. */
@@ -287,6 +288,7 @@ export function renderPreview(p: Preview): HTMLElement {
   switch (p.kind) {
     case 'landXml': {
       body.push(facts([[d.application, p.application], [d.crs, p.coordinateSystem]]));
+      if (!p.alignments.length) body.push(failure(d.noAlignment));
       for (const a of p.alignments) {
         body.push(h('section', { class: 'alignment' },
           h('h4', null, a.name || d.alignment),

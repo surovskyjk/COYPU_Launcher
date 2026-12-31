@@ -2,6 +2,9 @@
 
 [Obsah](index.md) · Předchozí: [Nastavení a soukromí](06-settings-and-privacy.md) · Další: [Projekty](08-projects.md)
 
+Když se něco nepovede, launcher to napíše červeně nad obrazovku, v otevřeném dialogu nad jeho tlačítka. Hlášení zůstane,
+dokud ho nezavřete nebo neodejdete na jinou obrazovku. Co launcher právě dělá nebo dokončil, píše ve stavovém řádku dole.
+
 ## Instalace a spuštění launcheru
 
 **Systém Windows ochránil váš počítač.** Instalátor zatím není digitálně podepsaný. Ověřte soubor podle

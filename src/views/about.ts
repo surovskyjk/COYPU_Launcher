@@ -1,7 +1,8 @@
 // About: version, privacy notice, compliance, third-party components.
-import { h, toast } from '../dom';
+import { h } from '../dom';
 import { fmt, t } from '../i18n';
 import { head, icon } from '../icons';
+import { fail } from '../messages';
 import { launcherUpdate, openUrl, REPO_URL, store } from '../state';
 import type { View } from './view';
 
@@ -21,7 +22,7 @@ export function aboutView(): View {
   const d = t();
   const { owner, repo } = store.info.catalog.launcher;
   const update = launcherUpdate();
-  const link = (url: string, label: string) => h('button', { class: 'link', type: 'button', onclick: () => openUrl(url, (m) => toast(m, 'error')) }, icon('link', 14), label);
+  const link = (url: string, label: string) => h('button', { class: 'link', type: 'button', onclick: () => openUrl(url, (m) => fail(m)) }, icon('link', 14), label);
   const el = h('div', { class: 'view about' },
     h('header', { class: 'view-head' },
       h('div', null,
