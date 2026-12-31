@@ -138,7 +138,7 @@ the one you want. Older versions are removed automatically.
 
 ### Install from a downloaded file
 
-![The unfolded details of a tool](../img/en/04-tools-companions.png)
+![The unfolded details of a tool](../img/en/04-tool-details.png)
 
 **Install from a downloaded file…** installs a package you already have — for example a tool whose
 program is not public yet, or a computer without internet access.
@@ -149,7 +149,7 @@ program is not public yet, or a computer without internet access.
    - *The Launcher cannot compare this file with a published checksum* — there is no release information,
      or the program is not public. Install it only if you trust where it came from:
      **Install unverified package**. The row of the tool then says **No published checksum**.
-   - *The file does NOT match the published checksum.* — the file was changed or damaged. It cannot be
+   - *The file does not match the published checksum.* — the file was changed or damaged. It cannot be
      installed.
 3. The Launcher also checks that the file is a package of that tool.
 

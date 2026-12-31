@@ -15,7 +15,7 @@ používá a kolik jeho kroků máte hotových.
 | **Z OpenStreetMap do mapy jízdních dob** | Hlavní řetězec: najdete trať v COYPU Feeder, proložíte a exportujete její osu, v COYPU Speed navrhnete převýšení, spočítáte rychlosti a jízdní doby a v COYPU Karto trať vykreslíte do mapy jízdních dob. |
 | **Trať v COYPU Builder** | Otevřete osu nebo projekt COYPU Speed v COYPU Builder a prohlédnete si trať ve 3D. |
 | **Dotčené pozemky v COYPU Cadastre** | Najdete pozemky katastru, kterých se stavba dotýká, a exportujete výsledky; správně naložíte s osobními údaji vlastníků. |
-| **COYPU Designer — připravujeme** | Co bude plánovaný nástroj pro železniční spodek a svršek umět. |
+| **COYPU Designer (připravujeme)** | Co bude plánovaný nástroj pro železniční spodek a svršek umět. |
 
 ![Návod krok za krokem](../img/cs/10-guide-osm-to-map.png)
 

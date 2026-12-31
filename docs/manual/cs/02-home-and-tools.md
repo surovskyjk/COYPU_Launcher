@@ -132,7 +132,7 @@ na **Používat tuto verzi**. Starší verze se odstraňují automaticky.
 
 ### Instalace ze staženého souboru
 
-![Rozbalené podrobnosti nástroje](../img/cs/04-tools-companions.png)
+![Rozbalené podrobnosti nástroje](../img/cs/04-tool-details.png)
 
 **Nainstalovat ze staženého souboru…** nainstaluje balíček, který už máte — třeba nástroj, který zatím není veřejný, nebo do počítače bez internetu.
 
@@ -143,7 +143,7 @@ na **Používat tuto verzi**. Starší verze se odstraňují automaticky.
    - *Launcher nemůže soubor porovnat se zveřejněným kontrolním součtem* — chybí informace o vydání nebo
      repozitář není veřejný. Instalujte jej, jen pokud důvěřujete jeho původu: **Nainstalovat neověřený
      balíček**. Řádek nástroje pak uvádí **Bez zveřejněného kontrolního součtu**.
-   - *Soubor NEODPOVÍDÁ zveřejněnému kontrolnímu součtu.* — soubor byl změněn nebo poškozen. Nainstalovat ho
+   - *Soubor neodpovídá zveřejněnému kontrolnímu součtu.* — soubor byl změněn nebo poškozen. Nainstalovat ho
      nelze.
 3. Launcher také ověří, že jde o balíček daného nástroje.
 

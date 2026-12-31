@@ -15,7 +15,7 @@ and how many of its steps you have done.
 | **From OpenStreetMap to a running-time map** | The main chain: find a line in COYPU Feeder, fit and export its alignment, compute cant, speeds and running times in COYPU Speed, and draw the line on a running-time map in COYPU Karto. |
 | **Take the line to COYPU Builder** | Open the alignment or the COYPU Speed project in COYPU Builder and look at the line in 3D. |
 | **Affected land parcels with COYPU Cadastre** | Find the cadastral parcels a construction touches and export the results; handle the owners' personal data correctly. |
-| **COYPU Designer — coming later** | What the planned tool for substructure and superstructure will do. |
+| **COYPU Designer (coming later)** | What the planned tool for substructure and superstructure will do. |
 
 ![A guide, step by step](../img/en/10-guide-osm-to-map.png)
 
