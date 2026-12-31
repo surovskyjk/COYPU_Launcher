@@ -22,6 +22,7 @@ export const de: Dict = {
     open: 'Öffnen',
     close: 'Schließen',
     cancel: 'Abbrechen',
+    keep: 'Behalten',
     continue: 'Weiter',
     back: 'Zurück',
     next: 'Weiter',
@@ -409,6 +410,12 @@ export const de: Dict = {
       resolve: 'Konflikt gelöst',
       accepted: 'Akzeptierte Hinweise: {w}',
     },
+    /** Why a command is not available */
+    why: {
+      conflict: 'Zuerst wählen, welche Änderung gilt.',
+      locked: 'Der Verlauf lässt sich jetzt nicht ändern. Der Grund steht oben auf dem Bildschirm.',
+      notShared: 'Zuerst die Datei teilen.',
+    },
     conflictBox: {
       title: 'Zwei Personen haben diese Datei gleichzeitig geändert',
       help: 'Wählen Sie die Änderung, die gilt. Die Versionen der anderen bleiben erhalten und werden als zurückgestellt markiert.',
@@ -625,6 +632,7 @@ export const de: Dict = {
     autoCheck: 'Beim Start des Launchers nach neuen Releases suchen',
     autoCheckHelp: 'Sendet eine Anfrage an GitHub (api.github.com), ohne Konto, ohne Anmeldung und ohne personenbezogene Daten.',
     keepPrevious: 'Vorherige Version jedes Werkzeugs behalten, um zu ihr zurückkehren zu können',
+    look: 'Darstellung',
     theme: 'Design',
     themeAuto: 'Wie das System',
     themeLight: 'Hell',
@@ -649,6 +657,8 @@ export const de: Dict = {
   about: {
     title: 'Über',
     version: 'Version {v}',
+    role: 'Werkzeuge der COYPU-Familie, Projekte und Dateien an einem Ort',
+    animal: 'Coypu ist der englische Name der Nutria.',
     license: 'COYPU Launcher ist freie Software unter der MIT-Lizenz.',
     privacyTitle: 'Datenschutzhinweis',
     privacy: [

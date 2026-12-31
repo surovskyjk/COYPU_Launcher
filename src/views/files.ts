@@ -2,7 +2,7 @@
 import { open } from '@tauri-apps/plugin-dialog';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { api, type Preview, type WorkspaceFile } from '../api';
-import { clear, h, toast } from '../dom';
+import { clear, h, listEntry, listKeys, redraw, toast, unless } from '../dom';
 import { fmt, fmtBytes, fmtDate, fmtNumber, t } from '../i18n';
 import { icon } from '../icons';
 import { errorText, store, tool, toolState } from '../state';
@@ -34,14 +34,17 @@ export function filesView(params: string[]): View {
   const list = h('div', { class: 'file-list', role: 'listbox', 'aria-label': d.files.workspace });
   const chips = h('div', { class: 'chips', role: 'group' });
   const panel = h('section', { class: 'preview-panel', 'aria-live': 'polite' });
+  listKeys(list);
   const drop = h('div', { class: 'dropzone' }, icon('import', 16), h('span', null, d.files.drop));
 
+  const side = h('div', null, chips, list);
+  const drawList = () => redraw(side, renderList);
   const renderList = () => {
     clear(list);
     clear(chips);
     const types = [...new Set(files.map((f) => f.typeKey))].sort();
     for (const k of ['all', ...types]) {
-      chips.append(h('button', { type: 'button', class: `chip${filter === k ? ' active' : ''}`, 'aria-pressed': filter === k ? 'true' : 'false', onclick: () => { filter = k; renderList(); } },
+      chips.append(h('button', { type: 'button', class: `chip${filter === k ? ' active' : ''}`, 'aria-pressed': filter === k ? 'true' : 'false', onclick: () => { filter = k; drawList(); } },
         k === 'all' ? d.files.filterAll : typeLabel(k), h('small', null, fmtNumber(k === 'all' ? files.length : files.filter((f) => f.typeKey === k).length))));
     }
     const shown = files.filter((f) => filter === 'all' || f.typeKey === filter);
@@ -60,6 +63,7 @@ export function filesView(params: string[]): View {
         h('span', { class: 'ftype' }, shortType(f)),
         h('span', { class: 'fname' }, h('strong', null, f.name), h('small', null, `${f.folder}, ${fmtBytes(f.bytes)}, ${fmtDate(f.modified)}`))));
     }
+    listEntry(list);
   };
 
   const renderPanel = (loading = false, error: string | null = null) => {
@@ -87,13 +91,12 @@ export function filesView(params: string[]): View {
     if (builder && BUILDER_TYPES.includes(key)) {
       const s = toolState(builder);
       actions.push(h('button', {
-        class: 'btn', type: 'button', disabled: !s.canLaunch, title: s.canLaunch ? null : d.errors.no_checkout,
-        onclick: () => openInBuilder(p.info.path),
+        class: 'btn', ...unless(s.canLaunch ? null : d.errors.no_checkout, () => openInBuilder(p.info.path)),
       }, icon('model', 16), fmt(d.tools.openWith, { name: builder.name })));
     }
-    actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => api.revealFile(p.info.path).catch(err) }, icon('open', 16), d.common.reveal));
+    actions.push(h('button', { class: 'btn', type: 'button', onclick: () => api.revealFile(p.info.path).catch(err) }, icon('open', 16), d.common.reveal));
     if (OPENABLE.includes(ext)) {
-      actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => api.openFile(p.info.path).catch(err) }, icon('link', 16), d.files.openDefault));
+      actions.push(h('button', { class: 'btn', type: 'button', onclick: () => api.openFile(p.info.path).catch(err) }, icon('link', 16), d.files.openDefault));
     }
     panel.append(
       h('header', { class: 'preview-head' },
@@ -105,7 +108,7 @@ export function filesView(params: string[]): View {
 
   async function show(path: string) {
     lastPath = path;
-    renderList();
+    drawList();
     renderPanel(true);
     try {
       current = await api.previewFile(path);
@@ -150,14 +153,14 @@ export function filesView(params: string[]): View {
 
   async function rescan() {
     scanning = true;
-    renderList();
+    drawList();
     try {
       files = await api.scanWorkspace();
     } catch (e) {
       err(e);
     }
     scanning = false;
-    renderList();
+    drawList();
   }
 
   // Files dropped on the window are previewed
@@ -182,8 +185,7 @@ export function filesView(params: string[]): View {
         h('div', { class: 'side-head' }, h('h2', { class: 'section-title' }, d.files.workspace),
           h('button', { class: 'icon-btn', type: 'button', title: d.files.rescan, 'aria-label': d.files.rescan, onclick: rescan }, icon('refresh', 16))),
         drop,
-        chips,
-        list),
+        side),
       panel),
   );
 

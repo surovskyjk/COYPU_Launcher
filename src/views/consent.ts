@@ -36,7 +36,7 @@ export function showConsent(): Promise<void> {
           h('h3', null, d.consent.workspaceTitle),
           h('p', null, d.consent.workspaceHelp),
           h('div', { class: 'path-row' }, wsLabel,
-            h('button', { type: 'button', class: 'btn ghost', onclick: async () => {
+            h('button', { type: 'button', class: 'btn', onclick: async () => {
               const picked = await open({ directory: true, multiple: false, defaultPath: workspace ?? store.info.paths.workspace });
               if (typeof picked === 'string') { workspace = picked; wsLabel.textContent = picked; }
             } }, d.common.change))),

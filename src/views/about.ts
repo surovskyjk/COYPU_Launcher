@@ -1,7 +1,7 @@
 // About: version, privacy notice, compliance, third-party components.
 import { h, toast } from '../dom';
 import { fmt, t } from '../i18n';
-import { icon } from '../icons';
+import { head, icon } from '../icons';
 import { launcherUpdate, openUrl, REPO_URL, store } from '../state';
 import type { View } from './view';
 
@@ -14,6 +14,9 @@ const THIRD_PARTY: [string, string, string][] = [
   ['Natural Earth — country border, simplified', 'Public domain', 'https://www.naturalearthdata.com/'],
 ];
 
+/** What the letters stand for; the same in every language and in every app of the family */
+const LETTERS = ['Cant', 'Optimizer for', 'Yielding', 'Potential and', 'Utilization'];
+
 export function aboutView(): View {
   const d = t();
   const { owner, repo } = store.info.catalog.launcher;
@@ -23,9 +26,16 @@ export function aboutView(): View {
     h('header', { class: 'view-head' },
       h('div', null,
         h('h1', null, d.about.title),
-        h('p', { class: 'lead' }, `${fmt(d.about.version, { v: store.info.version })}. ${d.about.license}`)),
+        h('p', { class: 'lead' }, fmt(d.about.version, { v: store.info.version }))),
       h('div', { class: 'head-links' }, link(REPO_URL(owner, repo), d.about.sourceCode))),
     update ? h('div', { class: 'banners' }, h('div', { class: 'banner news' }, icon('import'), h('span', null, fmt(d.home.launcherUpdate, { v: update.version })), link(update.htmlUrl, d.common.releasePage))) : null,
+    h('section', { class: 'who' },
+      head(144),
+      h('div', null,
+        h('h2', null, h('strong', null, 'COYPU'), ' Launcher'),
+        h('p', null, d.about.role),
+        h('ul', { class: 'letters', lang: 'en' }, ...LETTERS.map((x) => h('li', null, h('b', null, x[0]), ' ', x))),
+        h('p', { class: 'muted' }, `${d.about.animal} ${d.about.license}`))),
     h('section', { class: 'card', id: 'privacy' },
       h('h2', null, d.about.privacyTitle),
       h('ul', { class: 'bullets' }, ...d.about.privacy.map((x) => h('li', null, x)))),

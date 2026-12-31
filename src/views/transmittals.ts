@@ -1,7 +1,7 @@
 // Transmittals: hand revisions over to somebody, note the confirmation, and check a folder that came from others.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, type ProjectView, type Received, type ReceivedFile, type Transmittal } from '../api';
-import { clear, h, modal, toast } from '../dom';
+import { clear, closeModal, h, modal, toast, unless } from '../dom';
 import { fmt, fmtDate, lang, plural, t } from '../i18n';
 import { icon } from '../icons';
 import { sendable } from '../projects';
@@ -88,7 +88,7 @@ export function transmittalPanel(p: ProjectView, s: Transmittal, act: (change: (
     h('div', { class: 'preview-body' },
       h('div', { class: 'actions' },
         h('button', { class: 'btn', type: 'button', onclick: reveal }, icon('open', 16), t().common.reveal),
-        h('button', { class: 'btn', type: 'button', disabled: s.locked, onclick: () => act(() => noteReceipt(p, s)) }, icon('check', 16), x.receipt.add)),
+        h('button', { class: 'btn', ...unless(s.locked ? d.why.locked : null, () => act(() => noteReceipt(p, s))) }, icon('check', 16), x.receipt.add)),
       h('p', { class: 'muted' }, x.handOver),
       h('dl', { class: 'facts' },
         h('dt', null, x.purpose), h('dd', null, s.purpose),
@@ -112,6 +112,7 @@ export async function checkReceived(p: ProjectView): Promise<ProjectView | null>
   if (typeof folder !== 'string') return null;
   const r: Received = await api.transmittalInspect(p.path, folder);
   let project = p;
+  let next: ReceivedFile | null = null;
   const body = h('tbody');
   const mark = { ok: 'good', changed: 'bad', missing: 'bad', unreadable: 'warn', refused: 'bad' } as const;
 
@@ -122,7 +123,6 @@ export async function checkReceived(p: ProjectView): Promise<ProjectView | null>
       project = done.project;
       const c = project.containers.find((c) => c.id === done.id);
       f.knownAs = c ? `${c.name} ${c.versions[0].revision}` : f.name;
-      render();
     } catch (e) {
       toast(errorText(e), 'error', 7000);
     }
@@ -134,14 +134,13 @@ export async function checkReceived(p: ProjectView): Promise<ProjectView | null>
       h('td', { class: 'mono' }, f.revision, h('br'), h('small', { class: 'muted' }, f.suitability)),
       h('td', null, h('span', { class: `pill small ${mark[f.status]}` }, x.status[f.status])),
       h('td', null, f.knownAs ? h('small', null, fmt(x.known, { n: f.knownAs }))
-        : f.path ? h('button', { class: 'btn small', type: 'button', onclick: () => add(f) }, icon('add', 14), x.add) : null))));
+        : f.path ? h('button', { class: 'btn small', type: 'button', onclick: (e: Event) => { next = f; closeModal(e.currentTarget as HTMLElement); } }, icon('add', 14), x.add) : null))));
   };
-  render();
   const unreadable = r.files.filter((f) => f.status === 'unreadable').length;
   const bad = r.files.filter((f) => f.status !== 'ok').length - unreadable;
   const extra = r.extra.join(', ');
   const col = t().projects.col;
-  await modal({
+  const show = () => modal({
     title: fmt(x.title, { n: `${r.code} ${r.number}`.trim() }),
     wide: true,
     body: [
@@ -156,7 +155,15 @@ export async function checkReceived(p: ProjectView): Promise<ProjectView | null>
       r.extra.length ? h('p', { class: 'muted' }, fmt(x.extra, { l: r.extraMore ? fmt(x.more, { l: extra, n: r.extraMore }) : extra })) : '',
       h('p', { class: 'muted' }, x.help),
     ],
-    buttons: [{ value: 'ok', label: t().common.close, kind: 'primary' }],
+    buttons: [{ value: 'ok', label: t().common.close }],
   });
+  // One window at a time: this one closes while a file is added, and comes back with its new state
+  for (;;) {
+    next = null;
+    render();
+    await show();
+    if (!next) break;
+    await add(next);
+  }
   return project === p ? null : project;
 }

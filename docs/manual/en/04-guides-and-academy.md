@@ -15,7 +15,7 @@ and how many of its steps you have done.
 | **From OpenStreetMap to a running-time map** | The main chain: find a line in COYPU Feeder, fit and export its alignment, compute cant, speeds and running times in COYPU Speed, and draw the line on a running-time map in COYPU Karto. |
 | **Take the line to COYPU Builder** | Open the alignment or the COYPU Speed project in COYPU Builder and look at the line in 3D. |
 | **Affected land parcels with COYPU Cadastre** | Find the cadastral parcels a construction touches and export the results; handle the owners' personal data correctly. |
-| **COYPU Designer — coming later** | What the planned substructure tool will do. |
+| **COYPU Designer — coming later** | What the planned tool for substructure and superstructure will do. |
 
 ![A guide, step by step](../img/en/10-guide-osm-to-map.png)
 
@@ -27,7 +27,8 @@ interface, and offers buttons for the step:
 - **Manual: …** — opens the matching chapter of the tool's manual on GitHub;
 - **Open Files**, **Open Tools**, **Open Settings** — switch to that screen of the launcher.
 
-Tick **Mark as done** when you have finished a step. Your progress is kept on this computer (in the
+The step with a blue ground is the first one that is not done yet. Tick **Mark as done** when you have finished a step;
+the mark of a finished step appears beside it. Your progress is kept on this computer (in the
 launcher's settings), so you can close the launcher and continue later. **Start over** clears the ticks of
 the guide.
 

@@ -13,10 +13,12 @@ export function settingsView(): View {
   const err = (e: unknown) => toast(errorText(e), 'error');
   const save = (patch: Partial<Settings>) => saveSettings(patch).then(() => toast(d.settings.saved, 'ok', 1200)).catch(err);
 
-  const radio = <T extends string>(name: string, value: T, options: [T, string][], onPick: (v: T) => void) =>
-    h('div', { class: 'radios', role: 'radiogroup' }, ...options.map(([v, label]) =>
+  const choice = <T extends string>(label: string, name: string, value: T, options: [T, string][], onPick: (v: T) => void) => [
+    h('span', { id: `set-${name}` }, label),
+    h('div', { class: 'radios', role: 'radiogroup', 'aria-labelledby': `set-${name}` }, ...options.map(([v, text]) =>
       h('label', { class: 'radio' },
-        h('input', { type: 'radio', name, value: v, checked: v === value, onchange: () => onPick(v) }), h('span', null, label))));
+        h('input', { type: 'radio', name, value: v, checked: v === value, onchange: () => onPick(v) }), h('span', null, text)))),
+  ];
 
   const check = (label: string, help: string | null, checked: boolean, onChange: (v: boolean) => void) =>
     h('label', { class: 'check' },
@@ -33,7 +35,7 @@ export function settingsView(): View {
         h('p', null, d.settings.resetConfirm),
         check(d.settings.resetAlsoTools, d.settings.resetAlsoToolsHelp, false, (v) => { removeTools = v; }),
       ],
-      buttons: [{ value: 'no', label: d.common.cancel, kind: 'primary' }, { value: 'yes', label: d.settings.resetButton.replace('…', ''), kind: 'danger' }],
+      buttons: [{ value: 'yes', label: d.settings.resetButton.replace('…', ''), kind: 'loss' }, { value: 'no', label: d.common.keep }],
     });
     if (answer !== 'yes') return;
     try {
@@ -48,21 +50,18 @@ export function settingsView(): View {
   const el = h('div', { class: 'view settings' },
     h('header', { class: 'view-head' }, h('div', null, h('h1', null, d.settings.title))),
     h('section', { class: 'card' },
-      h('h2', null, d.settings.language),
-      radio('lang', (s.language || 'en') as Lang, LANGS.map((l) => [l, dictFor(l).langName] as [Lang, string]), (l) => {
-        setLang(l);
-        save({ language: l });
-      })),
+      h('h2', null, d.settings.look),
+      h('div', { class: 'look' },
+        ...choice(d.settings.language, 'lang', (s.language || 'en') as Lang, LANGS.map((l) => [l, dictFor(l).langName] as [Lang, string]), (l) => {
+          setLang(l);
+          save({ language: l });
+        }),
+        ...choice(d.settings.theme, 'theme', s.theme, [['auto', d.settings.themeAuto], ['light', d.settings.themeLight], ['dark', d.settings.themeDark]], (v) => save({ theme: v })),
+        ...choice(d.settings.motion, 'motion', s.motion, [['auto', d.settings.motionAuto], ['reduced', d.settings.motionReduced], ['off', d.settings.motionOff]], (v) => save({ motion: v })))),
     h('section', { class: 'card' },
       h('h2', null, d.settings.updates),
       check(d.settings.autoCheck, d.settings.autoCheckHelp, s.autoCheckUpdates, (v) => save({ autoCheckUpdates: v })),
       check(d.settings.keepPrevious, null, s.keepPreviousVersion, (v) => save({ keepPreviousVersion: v }))),
-    h('section', { class: 'card' },
-      h('h2', null, d.settings.theme),
-      radio('theme', s.theme, [['auto', d.settings.themeAuto], ['light', d.settings.themeLight], ['dark', d.settings.themeDark]], (v) => save({ theme: v }))),
-    h('section', { class: 'card' },
-      h('h2', null, d.settings.motion),
-      radio('motion', s.motion, [['auto', d.settings.motionAuto], ['reduced', d.settings.motionReduced], ['off', d.settings.motionOff]], (v) => save({ motion: v }))),
     h('section', { class: 'card' },
       h('h2', null, d.settings.builder),
       h('p', { class: 'muted' }, d.settings.builderHelp),
@@ -80,10 +79,10 @@ export function settingsView(): View {
     h('section', { class: 'card' },
       h('h2', null, d.settings.privacy),
       h('a', { class: 'btn', href: '#/about' }, icon('verify', 16), d.settings.privacyOpen)),
-    h('section', { class: 'card danger-zone' },
+    h('section', { class: 'card' },
       h('h2', null, d.settings.resetTitle),
       h('p', { class: 'muted' }, d.settings.resetHelp),
-      h('button', { class: 'btn danger', type: 'button', onclick: reset }, icon('delete', 16), d.settings.resetButton)),
+      h('button', { class: 'btn', type: 'button', onclick: reset }, icon('delete', 16), d.settings.resetButton)),
   );
 
   return { el };

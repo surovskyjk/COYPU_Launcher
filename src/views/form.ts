@@ -9,11 +9,11 @@ export interface Field { el: HTMLElement; input: HTMLInputElement | HTMLTextArea
 let nextId = 0;
 
 export function field(label: string, opts: {
-  value?: string; help?: string; max?: number; multiline?: boolean; required?: boolean; suggestions?: string[] | [string, string][]; mono?: boolean; disabled?: boolean; type?: 'text' | 'date'; onInput?: (v: string) => void;
+  value?: string; help?: string; max?: number; multiline?: boolean; required?: boolean; suggestions?: string[] | [string, string][]; mono?: boolean; fixed?: boolean; type?: 'text' | 'date'; onInput?: (v: string) => void;
 } = {}): Field {
   const id = `f${++nextId}`;
   const attrs = {
-    id, maxlength: opts.max ?? 200, required: opts.required, disabled: opts.disabled, class: opts.mono ? 'mono' : null, spellcheck: opts.mono ? 'false' : null,
+    id, maxlength: opts.max ?? 200, required: opts.required, readonly: opts.fixed, class: opts.mono ? 'mono' : null, spellcheck: opts.mono ? 'false' : null,
     'aria-describedby': opts.help ? `${id}-help` : null, oninput: () => opts.onInput?.(input.value),
   };
   const input: HTMLInputElement | HTMLTextAreaElement = opts.multiline
@@ -44,8 +44,13 @@ export function formDialog(opts: {
     const id = `form-title-${++nextId}`;
     const error = h('div', { class: 'form-error', role: 'alert' });
     const ok = h('button', { class: 'btn primary', type: 'submit' }, opts.submitLabel);
-    const cancel = h('button', { class: 'btn ghost', type: 'button', onclick: () => done(false) }, t().common.cancel);
+    const cancel = h('button', { class: 'btn', type: 'button', onclick: () => done(false) }, t().common.cancel);
     let busy = false;
+    // Both buttons keep the focus while the work runs; they only do nothing
+    const working = (on: boolean) => {
+      busy = on;
+      for (const b of [ok, cancel]) b.setAttribute('aria-disabled', String(on));
+    };
     const done = (v: boolean) => {
       if (busy) return;
       dlg.close();
@@ -64,18 +69,18 @@ export function formDialog(opts: {
           missing.focus();
           return;
         }
-        busy = ok.disabled = cancel.disabled = true;
+        working(true);
         try {
           await opts.submit();
-          busy = false;
+          working(false);
           done(true);
         } catch (err) {
-          busy = ok.disabled = cancel.disabled = false;
+          working(false);
           error.append(icon('error', 16), h('span', null, errorText(err)));
           opts.failed?.(err);
         }
       },
-    }, h('div', { class: 'modal-body' }, ...opts.body), error, h('div', { class: 'modal-actions' }, cancel, ok));
+    }, h('div', { class: 'modal-body' }, ...opts.body), error, h('div', { class: 'modal-actions' }, ok, cancel));
     const dlg = h('dialog', { class: `modal form${opts.wide ? ' wide' : ''}`, 'aria-labelledby': id }, h('h2', { id }, opts.title), form);
     dlg.addEventListener('cancel', (e) => {
       e.preventDefault();
@@ -83,6 +88,6 @@ export function formDialog(opts: {
     });
     document.body.append(dlg);
     dlg.showModal();
-    form.querySelector<HTMLElement>('input:not([disabled]), textarea')?.focus();
+    form.querySelector<HTMLElement>('input:not([readonly]), textarea')?.focus();
   });
 }

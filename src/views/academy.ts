@@ -53,7 +53,7 @@ function articleView(a: Article): View {
           h('h1', null, loc(a.title)),
           h('p', { class: 'lead' }, loc(a.summary)),
           h('small', { class: 'muted' }, fmt(d.academy.readTime, { n: a.minutes }))),
-        md(loc(a.body)),
+        md(loc(a.body), true),
         a.sources.length ? h('section', { class: 'article-sources' }, h('h2', null, d.academy.sources), ...a.sources.map(sourceButton)) : null,
         h('p', { class: 'disclaimer' }, icon('info', 15), h('span', null, d.academy.disclaimer)),
         next ? h('a', { class: 'next-article', href: `#/academy/article/${next.id}` }, h('small', null, d.common.next), h('strong', null, loc(next.title)), icon('right', 18)) : null)),
