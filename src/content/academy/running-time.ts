@@ -47,7 +47,7 @@ Každé zastavení přidá brzdění, pobyt a rozjezd. Výsledkem simulace je **
 
 ## Proč dobrá osa šetří minuty
 
-Čas se ztrácí hlavně tam, kde vlak jede pomaleji, než by mohl. Jeden kilometr trvá při 160 km/h 22,5 s, při 100 km/h však 36 s – omezení ze 160 na 100 km/h v délce 2 km tedy stojí nejméně 27 s, k čemuž se přidá ztráta brzděním a opětovným rozjezdem. Větší poloměry, delší přechodnice a vhodně zvolené převýšení zvyšují rychlost v obloucích; plynulý průběh rychlosti omezuje opakované brzdění a rozjezdy; mírné sklony udrží těžké vlaky v rychlosti. Právě tyto veličiny COYPU čte z osy koleje, když počítá dovolené rychlosti a jízdní doby.`,
+Čas se ztrácí hlavně tam, kde vlak jede pomaleji, než by mohl. Jeden kilometr trvá při 160 km/h 22,5 s, při 100 km/h však 36 s – omezení ze 160 na 100 km/h v délce 2 km tedy stojí nejméně 27 s, k čemuž se přidá ztráta brzděním a opětovným rozjezdem. Větší poloměry, delší přechodnice a vhodně zvolené převýšení zvyšují rychlost v obloucích; plynulý průběh rychlosti omezuje opakované brzdění a rozjezdy; mírné sklony udrží těžké vlaky v rychlosti. Právě tyto veličiny COYPU Speed čte z osy koleje, když počítá dovolené rychlosti a jízdní doby.`,
     en: `## The equation of motion
 
 A running-time calculation simulates a train step by step along the line. At each step, Newton's second law decides whether the train accelerates, holds its speed or brakes:
@@ -80,7 +80,7 @@ Each stop adds braking, a dwell time and an acceleration phase. The result of th
 
 ## Why a good alignment saves minutes
 
-Time is lost mainly where a train runs slower than it could. One kilometre takes 22.5 s at 160 km/h but 36 s at 100 km/h – a 2 km restriction from 160 to 100 km/h therefore costs at least 27 s, plus the time lost braking and accelerating again. Larger radii, longer transitions and well-chosen cant raise curve speeds; a smooth speed profile avoids repeated braking and acceleration; moderate gradients keep heavy trains at speed. These are exactly the quantities COYPU reads from the alignment when it computes permissible speeds and running times.`,
+Time is lost mainly where a train runs slower than it could. One kilometre takes 22.5 s at 160 km/h but 36 s at 100 km/h – a 2 km restriction from 160 to 100 km/h therefore costs at least 27 s, plus the time lost braking and accelerating again. Larger radii, longer transitions and well-chosen cant raise curve speeds; a smooth speed profile avoids repeated braking and acceleration; moderate gradients keep heavy trains at speed. These are exactly the quantities COYPU Speed reads from the alignment when it computes permitted speeds and running times.`,
     de: `## Die Bewegungsgleichung
 
 Eine Fahrzeitrechnung simuliert die Fahrt eines Zuges Schritt für Schritt entlang der Strecke. In jedem Schritt entscheidet das zweite Newtonsche Gesetz, ob der Zug beschleunigt, die Geschwindigkeit hält oder bremst:
@@ -113,7 +113,7 @@ Jeder Halt bringt Bremsen, Haltezeit und Anfahren mit sich. Ergebnis der Simulat
 
 ## Warum eine gute Trassierung Minuten spart
 
-Zeit geht vor allem dort verloren, wo der Zug langsamer fährt, als er könnte. Ein Kilometer dauert bei 160 km/h 22,5 s, bei 100 km/h aber 36 s – eine 2 km lange Beschränkung von 160 auf 100 km/h kostet also mindestens 27 s, dazu kommen die Verluste durch Bremsen und erneutes Beschleunigen. Größere Radien, längere Übergangsbögen und gut gewählte Überhöhungen heben die Bogengeschwindigkeiten; ein gleichmäßiger Geschwindigkeitsverlauf vermeidet wiederholtes Bremsen und Beschleunigen; mäßige Neigungen halten schwere Züge auf Geschwindigkeit. Genau diese Größen liest COYPU aus der Achse, wenn es zulässige Geschwindigkeiten und Fahrzeiten berechnet.`,
+Zeit geht vor allem dort verloren, wo der Zug langsamer fährt, als er könnte. Ein Kilometer dauert bei 160 km/h 22,5 s, bei 100 km/h aber 36 s – eine 2 km lange Beschränkung von 160 auf 100 km/h kostet also mindestens 27 s, dazu kommen die Verluste durch Bremsen und erneutes Beschleunigen. Größere Radien, längere Übergangsbögen und gut gewählte Überhöhungen heben die Bogengeschwindigkeiten; ein gleichmäßiger Geschwindigkeitsverlauf vermeidet wiederholtes Bremsen und Beschleunigen; mäßige Neigungen halten schwere Züge auf Geschwindigkeit. Genau diese Größen liest COYPU Speed aus der Achse, wenn es zulässige Geschwindigkeiten und Fahrzeiten berechnet.`,
   },
   sources: [spravaZeleznic, era],
 };

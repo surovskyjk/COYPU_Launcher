@@ -12,9 +12,9 @@ používá a kolik jeho kroků máte hotových.
 | Návod | Co uděláte |
 |---|---|
 | **První kroky** | Připravíte launcher, pracovní složku, nástroje a příručky. |
-| **Z OpenStreetMap do mapy jízdních dob** | Hlavní řetězec: najdete trať v COYPU Feeder, proložíte a exportujete její osu, v COYPU navrhnete převýšení, spočítáte rychlosti a jízdní doby a v COYPU Karto trať vykreslíte do mapy jízdních dob. |
-| **Trať v COYPU Builder** | Otevřete osu nebo projekt COYPU v COYPU Builder a prohlédnete si trať ve 3D. |
-| **Dotčené pozemky v TrackDesignUtility** | Najdete pozemky katastru, kterých se stavba dotýká, a exportujete výsledky; správně naložíte s osobními údaji vlastníků. |
+| **Z OpenStreetMap do mapy jízdních dob** | Hlavní řetězec: najdete trať v COYPU Feeder, proložíte a exportujete její osu, v COYPU Speed navrhnete převýšení, spočítáte rychlosti a jízdní doby a v COYPU Karto trať vykreslíte do mapy jízdních dob. |
+| **Trať v COYPU Builder** | Otevřete osu nebo projekt COYPU Speed v COYPU Builder a prohlédnete si trať ve 3D. |
+| **Dotčené pozemky v COYPU Cadastre** | Najdete pozemky katastru, kterých se stavba dotýká, a exportujete výsledky; správně naložíte s osobními údaji vlastníků. |
 | **COYPU Designer — připravujeme** | Co bude plánovaný nástroj pro železniční spodek umět. |
 
 ![Návod krok za krokem](../img/cs/10-guide-osm-to-map.png)
@@ -72,9 +72,9 @@ Osm krátkých článků, u každého doba čtení:
 
 ![Příručky všech nástrojů](../img/cs/15-academy-manuals.png)
 
-Každý nástroj COYPU má ve svém repozitáři podrobnou příručku v češtině a angličtině. Tlačítka **česky**
-a **anglicky** ji otevřou na GitHubu ve vašem prohlížeči. U repozitáře, který zatím není veřejný, seznam uvádí
-**Repozitář zatím není veřejný** a příručku nelze otevřít, dokud veřejný nebude.
+Každý nástroj COYPU má podrobnou příručku v češtině a angličtině. Tlačítka **česky**
+a **anglicky** ji otevřou na GitHubu ve vašem prohlížeči. U nástroje, který zatím není veřejný, seznam uvádí
+**Zatím neveřejné** a příručku nelze otevřít, dokud veřejný nebude.
 
 ### Zdroje
 

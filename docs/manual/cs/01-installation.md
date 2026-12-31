@@ -64,11 +64,11 @@ Při prvním spuštění launcher zobrazí uvítací okno. Dokud jej nepotvrdít
 | Nastavení (`settings.json`) | `%APPDATA%\COYPU Launcher` |
 | Nainstalované nástroje, jedna složka pro každý nástroj a verzi | `%LOCALAPPDATA%\COYPU Launcher\Tools` |
 | Seznam nainstalovaných nástrojů (`installed.json`), uložené informace o vydáních (`releases.json`) | `%LOCALAPPDATA%\COYPU Launcher` |
-| Mezipaměť stahování | `%LOCALAPPDATA%\COYPU Launcher\Downloads` |
+| Stažené balíčky | `%LOCALAPPDATA%\COYPU Launcher\Downloads` |
 | Data okna vestavěného webového zobrazení | `%LOCALAPPDATA%\io.github.surovskyjk.coypu-launcher` |
 | Vaše práce | pracovní složka, výchozí `Dokumenty\COYPU` |
 
-Pracovní složku, nainstalované nástroje a mezipaměť stahování najdete i s velikostí na obrazovce **Data a složky**.
+Pracovní složku, nainstalované nástroje a stažené balíčky najdete i s velikostí na obrazovce **Data a složky**.
 
 ## Aktualizace launcheru
 
@@ -79,7 +79,7 @@ nástroje i pracovní složka zůstanou, jak jsou.
 
 ## Odebrání launcheru
 
-Odinstalátor Windows odebere jen programové soubory. Nainstalované nástroje, nastavení a mezipaměti launcheru
+Odinstalátor Windows odebere jen programové soubory. Nainstalované nástroje, nastavení a dočasná data launcheru
 i vaše pracovní složka zůstanou na disku. Chcete-li odstranit vše, co launcher uložil:
 
 1. V launcheru otevřete **Nastavení** a klikněte na **Odstranit data launcheru…**. V dialogu zaškrtněte

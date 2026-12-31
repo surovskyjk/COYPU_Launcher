@@ -5,7 +5,7 @@
 One desktop app for the whole COYPU railway toolchain: it **installs and updates** the tools, **starts** them,
 **passes files between them** with built-in previews, keeps the files of a **project** with states, revisions and
 a history, walks you through the chain from OpenStreetMap to
-a travel-time map and a 3D model with **step-by-step guides**, and teaches the railway engineering behind it
+a running-time map and a 3D model with **step-by-step guides**, and teaches the railway engineering behind it
 in the **Academy**. Czech, English and German.
 
 ![COYPU Launcher home screen](docs/manual/img/en/01-home.png)
@@ -13,11 +13,11 @@ in the **Academy**. Czech, English and German.
 | Tool | What it does | In the launcher |
 |---|---|---|
 | **COYPU Feeder** | OpenStreetMap railway line → C1-continuous alignment, exported as LandXML 1.2 | install, update, start |
-| **COYPU** | Cant, permissible speeds and running-time simulation; `.coypu` projects | install, update, start |
-| **COYPU Karto** | Travel-time maps of the Czech network (PDF, PNG, HTML) | install, update, start; “Add to COYPU Karto” |
+| **COYPU Speed** | Cant, permitted speeds and running-time simulation; `.coypu` projects | install, update, start |
+| **COYPU Karto** | Running-time maps of the Czech network (PDF, PNG, HTML) | install, update, start; “Add to COYPU Karto” |
 | **COYPU Builder** | 3D model and open BIM (IFC 4.3) — early development | start from a source checkout; “Open in COYPU Builder” |
-| **COYPU Designer** | Substructure design and analysis | announced: the repository exists, a program does not yet |
-| **TrackDesignUtility** | Companion tool: affected land parcels from the Czech cadastre | install, update, start |
+| **COYPU Designer** | Railway substructure and superstructure | announced, no program to download yet |
+| **COYPU Cadastre** | Companion tool: affected land parcels from the Czech cadastre | install, update, start |
 
 **Projects** supports work by ISO 19650 on your own computer or a shared folder, without a server or an account: files
 are work in progress, shared, published or archived, each with a revision, a check, an approval and a SHA-256, and the
@@ -96,11 +96,11 @@ na kterém nástroje stojí. Česky, anglicky a německy.
 | Nástroj | Co dělá | V launcheru |
 |---|---|---|
 | **COYPU Feeder** | železniční trať z OpenStreetMap → spojitá osa (C1), export do LandXML 1.2 | instalace, aktualizace, spuštění |
-| **COYPU** | převýšení, dovolené rychlosti a simulace jízdních dob; projekty `.coypu` | instalace, aktualizace, spuštění |
+| **COYPU Speed** | převýšení, dovolené rychlosti a simulace jízdních dob; projekty `.coypu` | instalace, aktualizace, spuštění |
 | **COYPU Karto** | mapy cestovních dob po české síti (PDF, PNG, HTML) | instalace, aktualizace, spuštění; „Přidat do COYPU Karto“ |
 | **COYPU Builder** | 3D model a otevřený BIM (IFC 4.3) — v rané fázi vývoje | spuštění ze zdrojového kódu; „Otevřít v COYPU Builder“ |
-| **COYPU Designer** | návrh a posouzení železničního spodku | ohlášen: repozitář existuje, program zatím ne |
-| **TrackDesignUtility** | doprovodný nástroj: dotčené pozemky z katastru nemovitostí | instalace, aktualizace, spuštění |
+| **COYPU Designer** | železniční spodek a svršek | ohlášen, program ke stažení zatím není |
+| **COYPU Cadastre** | doprovodný nástroj: dotčené pozemky z katastru nemovitostí | instalace, aktualizace, spuštění |
 
 **Projekty** podporují práci podle ISO 19650 ve vašem počítači nebo ve sdílené složce, bez serveru a bez účtu: soubory
 jsou rozpracované, sdílené, publikované nebo archivované, každý s revizí, kontrolou, schválením a SHA-256, a launcher

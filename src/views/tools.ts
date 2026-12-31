@@ -115,7 +115,7 @@ export function toolsView(): View {
   const progressBar = (phase: string, received: number, total: number) => {
     const pct = total > 0 ? Math.min(100, (received / total) * 100) : 0;
     const label = phase === 'download'
-      ? fmt(d.tools.phase.download, { p: total > 0 ? `${fmtBytes(received)} / ${fmtBytes(total)}` : fmtBytes(received) })
+      ? fmt(d.tools.phase.download, { p: total > 0 ? `${fmtBytes(received)} ${d.common.of} ${fmtBytes(total)}` : fmtBytes(received) })
       : (d.tools.phase as Record<string, string>)[phase];
     return h('div', { class: `progress phase-${phase}` },
       h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(pct)), 'aria-label': label },

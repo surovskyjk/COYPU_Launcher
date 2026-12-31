@@ -12,9 +12,9 @@ and how many of its steps you have done.
 | Guide | What you do |
 |---|---|
 | **First steps** | Set up the launcher, the workspace, the tools and the manuals. |
-| **From OpenStreetMap to a travel-time map** | The main chain: find a line in COYPU Feeder, fit and export its alignment, compute cant, speeds and running times in COYPU, and draw the line on a travel-time map in COYPU Karto. |
-| **Take the line to COYPU Builder** | Open the alignment or the COYPU project in COYPU Builder and look at the line in 3D. |
-| **Affected land parcels with TrackDesignUtility** | Find the cadastral parcels a construction touches and export the results; handle the owners' personal data correctly. |
+| **From OpenStreetMap to a running-time map** | The main chain: find a line in COYPU Feeder, fit and export its alignment, compute cant, speeds and running times in COYPU Speed, and draw the line on a running-time map in COYPU Karto. |
+| **Take the line to COYPU Builder** | Open the alignment or the COYPU Speed project in COYPU Builder and look at the line in 3D. |
+| **Affected land parcels with COYPU Cadastre** | Find the cadastral parcels a construction touches and export the results; handle the owners' personal data correctly. |
 | **COYPU Designer — coming later** | What the planned substructure tool will do. |
 
 ![A guide, step by step](../img/en/10-guide-osm-to-map.png)
@@ -73,9 +73,9 @@ Type into **Search the glossary…** to search all three languages at once; diac
 
 ![The manuals of all tools](../img/en/15-academy-manuals.png)
 
-Every COYPU tool has a step-by-step manual in English and Czech in its repository. **English** and **Czech**
-open it on GitHub in your browser. For a repository that is not public yet, the list says
-**Repository not public yet** and the manual cannot be opened until it is.
+Every COYPU tool has a step-by-step manual in English and Czech. **English** and **Czech**
+open it on GitHub in your browser. For a tool that is not public yet, the list says
+**Not public yet** and the manual cannot be opened until it is.
 
 ### Sources
 

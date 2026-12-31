@@ -118,7 +118,7 @@ zůstat viset, a nikdo nepřepíše záznam druhého:
 - Změnil-li někdo soubor od chvíle, kdy jste ho načetli, vaše změna se odmítne a ukáže se nejnovější stav. Zkuste to
   znovu.
 - Přijdou-li dvě změny ve stejnou chvíli nebo ze dvou počítačů, které nebyly propojené, soubor se označí
-  **Konflikt**. Ukážou se obě změny a oba soubory zůstanou. Zvolte **Platí tato**; verze z druhé změny se označí jako
+  **Konflikt**. Ukážou se obě změny a oba soubory zůstanou. Zvolte **Použít tuto změnu**; verze z druhé změny se označí jako
   **odložená**.
 
 ![Konflikt](../img/cs/22-project-conflict.png)

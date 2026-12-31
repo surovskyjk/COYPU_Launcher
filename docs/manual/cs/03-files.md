@@ -16,9 +16,9 @@ Soubor otevřete třemi způsoby:
 - vyberte ho v seznamu **Soubory v pracovní složce**.
 
 **Soubory v pracovní složce** vypisuje soubory v pracovní složce a jejích podsložkách, nejnovější nahoře.
-Tlačítka nad seznamem ho filtrují podle typu (**Vše**, **Projekt COYPU**, **Tabulka CSV**,
+Tlačítka nad seznamem ho filtrují podle typu (**Vše**, **Projekt COYPU Speed**, **Tabulka CSV**,
 **Osa v LandXML** atd.); každé ukazuje počet souborů daného typu. Šipky v záhlaví panelu
-(**Znovu načíst**) projdou pracovní složku znovu, například když nástroj uložil nový soubor.
+(**Načíst znovu**) projdou pracovní složku znovu, například když nástroj uložil nový soubor.
 
 Složky projektů tu nejsou; viz [Projekty](08-projects.md).
 
@@ -29,7 +29,7 @@ Launcher soubory jen čte. Nikdy je nemění.
 | Soubor | Náhled |
 |---|---|
 | Osa v LandXML (`.xml`) | Program, který soubor vytvořil, souřadnicový systém; pro každou osu délka, počáteční staničení, počet přímých, přechodnic a oblouků, nejmenší poloměr, **situace** a **podélný profil** |
-| Projekt COYPU (`.coypu`) | Verze COYPU, verze formátu, kdy byl uložen, vlastnosti projektu (název, datum, norma, souřadnicový systém…), zda obsahuje data pro COYPU Karto, a trať s délkou, zastávkami a schematickou mapou |
+| Projekt COYPU Speed (`.coypu`) | Verze COYPU Speed, verze formátu, kdy byl uložen, vlastnosti projektu (název, datum, norma, souřadnicový systém…), zda obsahuje data pro COYPU Karto, a trať s délkou, zastávkami a schematickou mapou |
 | Projekt COYPU Feeder (`.coypuf`) | Název projektu, verze Feederu, verze formátu, pracovní souřadnicový systém, krok, ve kterém byl uložen, referenční linie z OSM s tečnovým polygonem |
 | Tabulka CSV (například zastávky z COYPU Feeder) | První řádky jako tabulka a počet řádků |
 | JSON, text | Shrnutí a začátek textu |
@@ -46,14 +46,14 @@ Dole pod každým náhledem rozbalíte název souboru na velikost, datum a úpln
 plná tečka značí začátek osy, prázdná její konec. Přechodnice jsou kresleny schematicky přes svůj vrchol — situace slouží k orientaci, ne
 k měření. **Podélný profil** ukazuje polygon lomových bodů nivelety s výškou a staničením na osách.
 
-### Projekt COYPU
+### Projekt COYPU Speed
 
-![Projekt COYPU](../img/cs/07-files-coypu.png)
+![Projekt COYPU Speed](../img/cs/07-files-coypu.png)
 
-Projekt COYPU uložený ve formátu 2 nese data pro COYPU Karto. Náhled pak uvádí **Obsahuje data pro COYPU
-Karto**, jinak radí projekt otevřít v COYPU a po výpočtu ho znovu uložit.
+Projekt COYPU Speed uložený ve formátu 2 nese data pro COYPU Karto. Náhled pak uvádí **Obsahuje data pro COYPU
+Karto**, jinak radí projekt otevřít v COYPU Speed a po výpočtu ho znovu uložit.
 
-![Trať projektu COYPU](../img/cs/08-files-coypu-map.png)
+![Trať projektu COYPU Speed](../img/cs/08-files-coypu-map.png)
 
 Mapa trati je schematická (WGS 84, bez podkladové mapy) a ukazuje zastávky; **Zastávky** rozbalí jejich seznam
 s kilometry.
@@ -76,4 +76,4 @@ launcher tímto způsobem nikdy neotevírá.
 ## Omezení
 
 Velké soubory launcher čte jen v rozsahu, který náhled potřebuje: LandXML do 512 MB, obrázky do 20 MB, prvních
-256 kB textového souboru. Grafy se prořeďují na 20 000 bodů; tvar zůstává stejný.
+256 kB textového souboru. Grafy se prořeďují na 20 000 bodů; tvar zůstává stejný.

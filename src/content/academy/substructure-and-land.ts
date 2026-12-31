@@ -41,7 +41,7 @@ Každá nová nebo přeložená trať potřebuje pozemky. V Česku se evidují v
 - V rámci katastrálního území se pozemky člení na **parcely** s čísly jako 1234/5. Rozlišují se stavební parcely a pozemkové parcely.
 - Vlastnictví se zapisuje na **list vlastnictví** (LV): uvádí vlastníky a jejich podíly, nemovitosti a omezení, například věcná břemena.
 
-Pro zjištění dotčených parcel se koridor kolem osy – například půdorys zemního tělesa – protne s katastrální mapou. Rozlišuje se trvalý zábor (pozemky potřebné natrvalo) a dočasný zábor (pozemky využívané jen během stavby). S tímto krokem pomáhá TrackDesignUtility.
+Pro zjištění dotčených parcel se koridor kolem osy – například půdorys zemního tělesa – protne s katastrální mapou. Rozlišuje se trvalý zábor (pozemky potřebné natrvalo) a dočasný zábor (pozemky využívané jen během stavby). S tímto krokem pomáhá COYPU Cadastre.
 
 ## Údaje o vlastnících jsou osobní údaje
 
@@ -72,7 +72,7 @@ Every new or realigned railway needs land. In Czechia, land is recorded in the *
 - Within a cadastral area, land is divided into **parcels** with numbers such as 1234/5. Building parcels (stavební parcely) are distinguished from land parcels (pozemkové parcely).
 - Ownership is recorded on the **title deed** (list vlastnictví, LV): it lists the owners and their shares, the properties and encumbrances such as easements (věcná břemena).
 
-To find the affected parcels, a corridor around the alignment – for example the footprint of the earthworks – is intersected with the cadastral map. Land needed permanently (permanent land take) is distinguished from land used only during construction (temporary land take). TrackDesignUtility helps with this step.
+To find the affected parcels, a corridor around the alignment – for example the footprint of the earthworks – is intersected with the cadastral map. Land needed permanently (permanent land take) is distinguished from land used only during construction (temporary land take). COYPU Cadastre helps with this step.
 
 ## Owner data are personal data
 
@@ -103,7 +103,7 @@ Jede neue oder neu trassierte Bahn braucht Grund. In Tschechien werden Grundstü
 - Innerhalb einer Katastralgemeinde ist der Boden in **Parzellen** mit Nummern wie 1234/5 aufgeteilt. Bauparzellen (stavební parcely) werden von Grundparzellen (pozemkové parcely) unterschieden.
 - Das Eigentum wird auf dem **Eigentumsblatt** (list vlastnictví, LV) eingetragen: Es nennt die Eigentümer und ihre Anteile, die Liegenschaften und Belastungen wie Dienstbarkeiten (věcná břemena).
 
-Um die betroffenen Parzellen zu ermitteln, wird ein Korridor um die Achse – etwa die Grundfläche des Erdkörpers – mit der Katasterkarte verschnitten. Dauerhaft benötigte Flächen (dauerhafte Inanspruchnahme) werden von nur während des Baus genutzten Flächen (vorübergehende Inanspruchnahme) unterschieden. TrackDesignUtility unterstützt diesen Schritt.
+Um die betroffenen Parzellen zu ermitteln, wird ein Korridor um die Achse – etwa die Grundfläche des Erdkörpers – mit der Katasterkarte verschnitten. Dauerhaft benötigte Flächen (dauerhafte Inanspruchnahme) werden von nur während des Baus genutzten Flächen (vorübergehende Inanspruchnahme) unterschieden. COYPU Cadastre unterstützt diesen Schritt.
 
 ## Eigentümerdaten sind personenbezogene Daten
 

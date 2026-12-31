@@ -279,9 +279,9 @@ export const glossaryEntries: GlossaryEntry[] = [
     en: 'track gauge',
     de: 'Spurweite',
     note: {
-      cs: 'Normální rozchod je 1435 mm, měřený mezi vnitřními hranami hlav kolejnic.',
-      en: 'Standard gauge is 1435 mm, measured between the inner faces of the rail heads.',
-      de: 'Die Normalspur beträgt 1435 mm, gemessen zwischen den Innenkanten der Schienenköpfe.',
+      cs: 'Normální rozchod je 1 435 mm, měřený mezi vnitřními hranami hlav kolejnic.',
+      en: 'Standard gauge is 1,435 mm, measured between the inner faces of the rail heads.',
+      de: 'Die Normalspur beträgt 1 435 mm, gemessen zwischen den Innenkanten der Schienenköpfe.',
     },
   },
   {
@@ -299,9 +299,9 @@ export const glossaryEntries: GlossaryEntry[] = [
     en: 'gradient',
     de: 'Längsneigung',
     note: {
-      cs: 'Udává se v promilích: metry výškového rozdílu na 1000 m délky.',
-      en: 'Given in per mille: metres of height difference per 1000 m of length.',
-      de: 'In Promille angegeben: Meter Höhenunterschied je 1000 m Länge.',
+      cs: 'Udává se v promilích: metry výškového rozdílu na 1 000 m délky.',
+      en: 'Given in per mille: metres of height difference per 1,000 m of length.',
+      de: 'In Promille angegeben: Meter Höhenunterschied je 1 000 m Länge.',
     },
   },
   { cs: 'směrové řešení', en: 'horizontal alignment', de: 'Trassierung im Lageplan' },

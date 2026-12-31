@@ -63,11 +63,11 @@ At the first start the launcher shows a welcome dialog. Nothing is sent anywhere
 | Settings (`settings.json`) | `%APPDATA%\COYPU Launcher` |
 | Installed tools, one folder per tool and version | `%LOCALAPPDATA%\COYPU Launcher\Tools` |
 | List of installed tools (`installed.json`), cached release information (`releases.json`) | `%LOCALAPPDATA%\COYPU Launcher` |
-| Download cache | `%LOCALAPPDATA%\COYPU Launcher\Downloads` |
+| Downloaded packages | `%LOCALAPPDATA%\COYPU Launcher\Downloads` |
 | Window data of the built-in web view | `%LOCALAPPDATA%\io.github.surovskyjk.coypu-launcher` |
 | Your work | the workspace, by default `Documents\COYPU` |
 
-The workspace, the installed tools and the download cache are listed, with their sizes, on the **Data & folders** screen.
+The workspace, the installed tools and the downloaded packages are listed, with their sizes, on the **Data & folders** screen.
 
 ## Updating the launcher
 
@@ -78,7 +78,7 @@ installed tools and the workspace stay as they are.
 
 ## Removing the launcher
 
-The Windows uninstaller removes only the program files. Installed tools, the launcher's settings and caches
+The Windows uninstaller removes only the program files. Installed tools, the launcher's settings and temporary data
 and your workspace stay on the disk. To remove everything the launcher stored:
 
 1. In the launcher, open **Settings** and click **Remove launcher data…**. In the dialog, tick **Also

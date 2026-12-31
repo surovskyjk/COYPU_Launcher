@@ -59,7 +59,7 @@ The authors of the launcher receive no personal data, so there is no controller�
 data flow under the GDPR (Regulation (EU) 2016/679) or Czech Act No. 110/2019 Coll. The design follows
 data protection by design and by default (Art. 25 GDPR). If you enter names of other people in a project,
 you or your organisation are responsible for them. The tools you start through the launcher are
-separate programs with their own documentation; in particular TrackDesignUtility can process data about
+separate programs with their own documentation; in particular COYPU Cadastre can process data about
 owners of land parcels — see its manual.
 
 Questions about this notice: open an issue in the [COYPU_Launcher repository](https://github.com/surovskyjk/COYPU_Launcher/issues).
@@ -125,7 +125,7 @@ Autoři launcheru žádné osobní údaje nedostávají, nevzniká proto tok úd
 podle GDPR (nařízení (EU) 2016/679) ani zákona č. 110/2019 Sb. Návrh vychází z principu ochrany údajů
 již od návrhu a standardně (čl. 25 GDPR). Zadáte-li do projektu jména dalších lidí,
 odpovídáte za ně vy nebo vaše organizace. Nástroje spouštěné z launcheru jsou samostatné programy s vlastní
-dokumentací; zejména TrackDesignUtility může zpracovávat údaje o vlastnících pozemků — viz jeho příručku.
+dokumentací; zejména COYPU Cadastre může zpracovávat údaje o vlastnících pozemků — viz jeho příručku.
 
 Dotazy k těmto zásadám: založte issue v [repozitáři COYPU_Launcher](https://github.com/surovskyjk/COYPU_Launcher/issues).
 Dozorovým úřadem v ČR je Úřad pro ochranu osobních údajů (www.uoou.gov.cz).

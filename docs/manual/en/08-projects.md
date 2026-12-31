@@ -120,7 +120,7 @@ could stay behind, and nobody overwrites anybody's record:
 - If somebody changed the file since you loaded it, your change is refused and the newest state is shown. Try
   again.
 - If two changes arrive at the same moment, or from two computers that were not connected, the file is marked
-  **Conflict**. Both changes are shown and both files are kept. Choose **This one counts**; the versions of the
+  **Conflict**. Both changes are shown and both files are kept. Choose **Use this change**; the versions of the
   other are marked **set aside**.
 
 ![A conflict](../img/en/22-project-conflict.png)

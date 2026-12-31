@@ -16,20 +16,20 @@ manuals of the tools exist in English and Czech; with German, the launcher opens
 - **Check for new releases when the launcher starts** — off by default. When it is on, the launcher asks
   GitHub for the newest releases at every start. When it is off, it asks only when you click **Check for
   updates**.
-- **Keep the previous version of each tool for rollback** — on by default. After an update, the version you
+- **Keep the previous version of each tool, so that you can go back to it** — on by default. After an update, the version you
   updated from stays installed and you can switch back to it on the **Tools** screen (**Use this version**).
 
-**Theme** — **System default (auto)**, **Always light** or **Always dark**, as in COYPU. The default follows the
+**Theme** — **Same as the system**, **Light** or **Dark**, as in COYPU Speed. The default follows the
 app mode of Windows (**Settings → Personalisation → Colours**).
 
 ![The home screen in the dark theme](../img/en/01-home-dark.png)
 
-**Animations** — **Follow the system setting** (default), **Reduced** or **Off**. Affects the trains and the
+**Animations** — **Same as the system** (default), **Reduced** or **Off**. Affects the trains and the
 drawing of the network map.
 
-**COYPU Builder source checkout** — the folder of a COYPU Builder git checkout the launcher starts Builder
+**Source code of COYPU Builder** — the folder of a COYPU Builder git checkout the launcher starts Builder
 from (see [Home and tools](02-home-and-tools.md#coypu-builder-from-a-source-checkout)). **Change…** chooses
-it, **Forget checkout** removes the link.
+it, **Forget the folder** removes the link.
 
 **Privacy** — **Read the privacy notice** opens the **About** screen.
 
@@ -40,10 +40,9 @@ it, **Forget checkout** removes the link.
    well.
 3. Confirm with **Remove launcher data**.
 
-The launcher deletes its settings, the list of recent projects, the cached release information and the download
-cache (and, if you ticked it, the installed tools and their list), then starts like the first time. Your workspace
+The launcher deletes its settings, the list of recent projects, the cached release information and the downloaded packages (and, if you ticked it, the installed tools and their list), then starts like the first time. Your workspace
 and your projects are never touched, and neither is the data the tools keep themselves. The one exception is
-described in [Data and folders](05-data-and-folders.md#tool-data): what COYPU and COYPU Karto keep in their
+described in [Data and folders](05-data-and-folders.md#tool-data): what COYPU Speed and COYPU Karto keep in their
 installation goes with the tools. If the tools stay, the launcher also remembers the tools folder you chose.
 
 ## Privacy
@@ -61,7 +60,7 @@ The **About** screen holds the full privacy notice. In short:
   address; GitHub's own privacy statement applies to that. The launcher sends no token, no key and no
   identifier.
 - Update checks are off until you turn them on.
-- Settings, the list of installed tools and the caches are stored only on this computer, in your user
+- Settings, the list of installed tools and temporary data are stored only on this computer, in your user
   profile. **Remove launcher data** deletes them.
 - The interface of the launcher loads nothing from the internet: pictures, texts and the font are part of the
   application. A strict Content Security Policy enforces that.
@@ -75,7 +74,7 @@ The launcher's privacy notice is also in [PRIVACY.md](../../../PRIVACY.md) in it
 
 The tools the launcher installs are separate programs with their own network access, described in their own
 manuals. Two examples: COYPU Feeder downloads OpenStreetMap data from public Overpass servers, and
-TrackDesignUtility processes data of the Czech cadastre, which can include owners' personal data — its manual
+COYPU Cadastre processes data of the Czech cadastre, which can include owners' personal data — its manual
 explains how to handle that data under the GDPR.
 
 ## Compliance

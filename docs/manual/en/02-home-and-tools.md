@@ -18,7 +18,7 @@ The commands at the top right lead to the most common tasks:
 
 - **Install tools** opens the **Tools** screen,
 - **Preview a file** opens the **Files** screen,
-- **Follow the guide** opens the guide *From OpenStreetMap to a travel-time map*.
+- **Follow the guide** opens the guide *From OpenStreetMap to a running-time map*.
 
 ### Tools
 
@@ -32,12 +32,12 @@ with the tool:
 | **Running** | The tool is running (started from the launcher). |
 | **Not installed** | A release exists; click **Install**. |
 | **Not checked** | The launcher has not asked GitHub yet; click **Check for updates**. |
-| **GitHub limit reached** | Too many anonymous requests from your network this hour; try later. |
+| **Cannot check now** | Too many requests to GitHub from your network this hour; try later. |
 | **Check failed** | GitHub could not be reached; see [Troubleshooting](07-troubleshooting.md). |
-| **Not public yet** | The repository is private for now; the launcher cannot download it. |
-| **No release yet** | The repository has no published release. |
+| **Not public yet** | The program is private for now; the launcher cannot download it. |
+| **No release yet** | The tool has no published release. |
 | **In development** | No installable release; developers run it from source (COYPU Builder). |
-| **Source checkout** | COYPU Builder is started from a source checkout you chose. |
+| **From source code** | COYPU Builder is started from a source checkout you chose. |
 | **Coming soon** | Announced, not available (COYPU Designer). |
 
 **Start** starts the tool; **Install** and a click on a row open the **Tools** screen.
@@ -47,18 +47,17 @@ with the tool:
 ![What COYPU Karto does to the network](../img/en/02-home-network.png)
 
 The map shows the main lines of the Czech railway network with running trains. Point at a tool, in the table or in
-the chain below, and the map shows what that tool does to a line: COYPU Karto, for example, draws travel times from
+the chain below, and the map shows what that tool does to a line: COYPU Karto, for example, draws running times from
 Praha. Move the pointer over the map to see the names of the stations; click a station to send a train from it.
 
-If animations bother you, choose **Reduced** or **Off** under **Settings → Animations**. With **Follow the
-system setting** the launcher reduces them when Windows has *Animation effects* turned off
+If animations bother you, choose **Reduced** or **Off** under **Settings → Animations**. With **Same as the system** the launcher reduces them when Windows has *Animation effects* turned off
 (**Settings → Accessibility → Visual effects**).
 
 ### The chain
 
 **From OpenStreetMap to a map and a 3D model** shows how the tools hand data to each other: OSM data → COYPU
-Feeder → LandXML → COYPU → `.coypu` → COYPU Karto → map, with COYPU Builder (3D model), COYPU Designer
-(substructure) and TrackDesignUtility (land parcels) branching off. Click a tool in the chain to open the **Tools**
+Feeder → LandXML → COYPU Speed → `.coypu` → COYPU Karto → map, with COYPU Builder (3D model), COYPU Designer
+(substructure and superstructure) and COYPU Cadastre (land parcels) branching off. Click a tool in the chain to open the **Tools**
 screen.
 
 If automatic update checks are off and the launcher has no release information yet, the home screen shows
@@ -96,21 +95,21 @@ version.
 Click **Start**. While a tool is running, its state is **Running**, and the launcher will not update or
 uninstall it — close the tool first.
 
-- **COYPU Karto** and **TrackDesignUtility** run in a console window: *This tool runs in a console window;
+- **COYPU Karto** and **COYPU Cadastre** run in a console window: *This tool runs in a console window;
   closing that window stops it.* COYPU Karto then opens its interface in an app window of your browser.
 - The launcher starts COYPU Karto with its data and export folders inside your workspace, and
-  TrackDesignUtility with its data folder inside your workspace (see [Data and folders](05-data-and-folders.md)).
+  COYPU Cadastre with its data folder inside your workspace (see [Data and folders](05-data-and-folders.md)).
 
 ### Update a tool
 
 When a newer release exists, the home screen and the **Tools** screen show **Update &lt;version&gt;**. Click
-**Update to &lt;version&gt;**. The new version is installed next to the old one and becomes active. COYPU's own
+**Update to &lt;version&gt;**. The new version is installed next to the old one and becomes active. COYPU Speed's own
 `config` and `vehicles` folders and COYPU Karto's local configuration and data are carried over to the new
 version.
 
 ### Go back to the previous version
 
-With **Settings → Keep the previous version of each tool for rollback** on (the default), the launcher keeps
+With **Settings → Keep the previous version of each tool, so that you can go back to it** on (the default), the launcher keeps
 the version you updated from. The **Tools** screen then lists **Installed versions**; click **Use this version** next to
 the one you want. Older versions are removed automatically.
 
@@ -119,13 +118,13 @@ the one you want. Older versions are removed automatically.
 ![Companion tools and tools without a public release](../img/en/04-tools-companions.png)
 
 **Install from a downloaded file…** installs a package you already have — for example a tool whose
-repository is not public yet, or a computer without internet access.
+program is not public yet, or a computer without internet access.
 
-1. Click **Install from a downloaded file…** and choose the package (`.zip`, or `COYPU.exe` for COYPU).
+1. Click **Install from a downloaded file…** and choose the package (`.zip`, or `COYPU.exe` for COYPU Speed).
 2. The launcher computes the file's SHA-256 checksum and shows one of three results:
    - *The file matches the checksum GitHub publishes for …* — the package is genuine; click **Install**.
    - *The launcher cannot compare this file with a published checksum* — there is no release information,
-     or the repository is not public. Install it only if you trust where it came from:
+     or the program is not public. Install it only if you trust where it came from:
      **Install unverified package**. The **Tools** screen then says **installed without a published checksum**.
    - *The file does NOT match the published checksum.* — the file was changed or damaged. It cannot be
      installed.
@@ -140,7 +139,7 @@ Click **Uninstall** under the tool and confirm. The program files are deleted; *
 stay where they are*. Settings the tool keeps itself (for example COYPU Feeder's settings in
 `%APPDATA%\COYPU Feeder`) stay too; they are listed on the **Data & folders** screen.
 
-COYPU keeps its presets, shortcuts and vehicle catalogue in its installation folder, so **they are deleted with
+COYPU Speed keeps its presets, shortcuts and vehicle catalogue in its installation folder, so **they are deleted with
 it**. The dialog names these folders. If you want to keep them, copy them first (**Installation folder**).
 
 ### COYPU Builder from a source checkout
@@ -149,22 +148,21 @@ COYPU Builder has no installable release yet. Developers run it from a git check
 its manual). To let the launcher start it:
 
 1. Prepare the checkout as its manual describes, including the Godot editor in `tools\godot`.
-2. Next to COYPU Builder click **Use source checkout…** (or use **Settings → COYPU Builder source
-   checkout → Change…**) and choose the checkout folder. It must contain `client\project.godot` and the Godot
+2. Next to COYPU Builder click **Use a source code folder…** (or use **Settings → Source code of COYPU Builder → Change…**) and choose the checkout folder. It must contain `client\project.godot` and the Godot
    editor (`tools\godot\Godot_v…_win64.exe`); otherwise **Start** reports that no usable checkout is set.
 3. **Start** now runs the Builder client from that folder, and **Open in COYPU Builder** on the **Files**
    screen opens LandXML, `.coypu` and `.coypub` files in it.
 
-**Forget checkout** removes the link; the folder itself is not touched.
+**Forget the folder** removes the link; the folder itself is not touched.
 
 ### COYPU Designer
 
-COYPU Designer, the tool for designing and analysing the railway substructure, is being prepared. It is
+COYPU Designer, the tool for the design and assessment of the railway substructure and superstructure, is being prepared. It is
 listed with **Coming soon**; it will appear as a normal tool when it is released.
 
-### TrackDesignUtility
+### COYPU Cadastre
 
-TrackDesignUtility is a companion tool for railway, tram and road designers: it finds the parcels of the
-Czech cadastre that a construction touches. Its repository is not public yet, so its state is **Not public
-yet**; a package you received can be installed with **Install from a downloaded file…**. Once the repository
+COYPU Cadastre is a companion tool for railway, tram and road designers: it finds the parcels of the
+Czech cadastre that a construction touches. The program is not public yet, so its state is **Not public
+yet**; a package you received can be installed with **Install from a downloaded file…**. Once it
 is public, the launcher installs and updates it like the other tools.

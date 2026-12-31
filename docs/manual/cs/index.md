@@ -9,8 +9,8 @@ COYPU Launcher je jedna desktopová aplikace pro celý řetězec nástrojů COYP
 - **instaluje a aktualizuje** nástroje COYPU z jejich vydání na GitHubu, každý balíček ověří proti
   kontrolnímu součtu SHA-256, který GitHub zveřejňuje, a ponechává předchozí verzi pro návrat;
 - nástroje **spouští** a ukazuje, které z nich běží;
-- zobrazuje **náhledy** souborů, které si nástroje předávají (osy v LandXML, projekty COYPU, projekty
-  COYPU Feeder, tabulky, obrázky), a **posílá je dál**: projekt COYPU do COYPU Karto, osu do COYPU Builder;
+- zobrazuje **náhledy** souborů, které si nástroje předávají (osy v LandXML, projekty COYPU Speed, projekty
+  COYPU Feeder, tabulky, obrázky), a **posílá je dál**: projekt COYPU Speed do COYPU Karto, osu do COYPU Builder;
 - spravuje jednu **pracovní složku**, kde se potkávají vstupy a výstupy všech nástrojů;
 - uchovává soubory **projektu** v jedné složce se stavy, revizemi a historií; podporuje práci podle ISO 19650,
   bez serveru a bez účtu;
@@ -25,14 +25,17 @@ Rozhraní je **česky, anglicky a německy**.
 | Nástroj | Co dělá | Stav v launcheru |
 |---|---|---|
 | **COYPU Feeder** | Z trati v OpenStreetMap proloží spojitou osu; exportuje LandXML 1.2. | instalace, aktualizace, spuštění |
-| **COYPU** | Převýšení, dovolené rychlosti a simulace jízdních dob; ukládá projekty `.coypu`. | instalace, aktualizace, spuštění |
+| **COYPU Speed** | Převýšení, dovolené rychlosti a simulace jízdních dob; ukládá projekty `.coypu`. | instalace, aktualizace, spuštění |
 | **COYPU Karto** | Z projektů `.coypu` kreslí mapy jízdních dob po české síti. | instalace, aktualizace, spuštění |
 | **COYPU Builder** | 3D model a otevřený BIM (IFC 4.3). V rané fázi vývoje. | spuštění ze zdrojového kódu |
-| **COYPU Designer** | Návrh a posouzení železničního spodku. | ohlášen: repozitář existuje, program zatím ne |
-| **TrackDesignUtility** | Doprovodný nástroj: pozemky katastru nemovitostí dotčené stavbou. | instalace, aktualizace, spuštění |
+| **COYPU Designer** | Železniční spodek a svršek. | ohlášen, program ke stažení zatím není |
+| **COYPU Cadastre** | Doprovodný nástroj: pozemky katastru nemovitostí dotčené stavbou. | instalace, aktualizace, spuštění |
 
-Nástroj, jehož repozitář zatím není veřejný, je označen **Zatím neveřejné**. Pokud jste jeho balíček
+Nástroj, který zatím není veřejný, je označen **Zatím neveřejné**. Pokud jste jeho balíček
 dostali, nainstalujete jej přes **Nainstalovat ze staženého souboru…** (viz [Úvod a nástroje](02-home-and-tools.md)).
+
+Složky a soubory si ponechávají dřívější názvy, aby nic uloženého nepřestalo fungovat: COYPU Speed je program
+`COYPU.exe` a složka `COYPU`, COYPU Cadastre je program `TrackDesignUtility.exe` a složka `TrackDesignUtility`.
 
 ## O této příručce
 
@@ -50,7 +53,7 @@ Ukazují cesty ke složkám testovacího počítače; ve Windows vypadají vaše
 3. [Soubory](03-files.md) — náhledy os, projektů a tabulek, předání souborů do COYPU Karto a COYPU Builder
 4. [Návody a Akademie](04-guides-and-academy.md) — návody krok za krokem, články, slovník, příručky a zdroje
 5. [Data a složky](05-data-and-folders.md) — pracovní složka a její podsložky, nainstalované nástroje, data
-   nástrojů, mezipaměť stahování
+   nástrojů, stažené balíčky
 6. [Nastavení a soukromí](06-settings-and-privacy.md) — jazyk, aktualizace, motiv, animace, odstranění dat
    launcheru, ochrana soukromí a soulad s předpisy
 7. [Řešení potíží](07-troubleshooting.md) — hlášení a co s nimi, jak nahlásit problém

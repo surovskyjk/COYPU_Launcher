@@ -64,3 +64,37 @@ describe('fold', () => {
     expect(fold('Přechodnice').includes(fold('prechod'))).toBe(true);
   });
 });
+
+describe('numbers', () => {
+  it('are written the way of each language, with a real minus and the unit', async () => {
+    const { fmtBytes, fmtLength, fmtNumber, fmtPlace, fmtUnit, setLang } = await import('./index');
+    setLang('cs');
+    expect(fmtNumber(1650)).toBe('1\u202f650');
+    expect(fmtNumber(-12.5, 1)).toBe('\u221212,5');
+    expect(fmtNumber(-0.01, 1)).toBe('0,0');
+    expect(fmtPlace(6424)).toBe('km\u00a06,424');
+    expect(fmtLength(18185)).toBe('18,185\u00a0km');
+    expect(fmtUnit(300, 'm')).toBe('300\u00a0m');
+    expect(fmtBytes(1536 * 1024)).toBe('1,5\u00a0MB');
+    setLang('de');
+    expect(fmtNumber(1650.5, 1)).toBe('1\u202f650,5');
+    setLang('en');
+    expect(fmtNumber(1650.5, 1)).toBe('1,650.5');
+  });
+});
+
+describe('the language of the COYPU design manual', () => {
+  const texts = [['cs', cs], ['en', en], ['de', de]].flatMap(([l, d]) => [...leaves(d)].map(([k, v]) => [`${l} ${k}`, v] as const));
+  it('uses the names of the tools: COYPU alone is the family', () => {
+    for (const [k, v] of texts) {
+      expect(v, k).not.toMatch(/TrackDesignUtility/);
+      expect(v, k).not.toMatch(/(projekt|project|v|in|pro|for|für|von) COYPU(?=[.,: ]|$)(?! (Feeder|Speed|Karto|Builder|Designer|Cadastre|Launcher|project|chain|tool))/i);
+    }
+  });
+  it('shouts nowhere and keeps to the signs of the font', () => {
+    for (const [k, v] of texts) {
+      expect(v, k).not.toMatch(/\b(NOT|NICHT|NEODPOVÍDÁ|POZOR|WARNING|ACHTUNG)\b/);
+      expect(v, k).not.toMatch(/[⌀≐▲▼▸]|\.\.\./);
+    }
+  });
+});

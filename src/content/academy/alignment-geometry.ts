@@ -92,7 +92,7 @@ The sequence straight → clothoid → arc → clothoid → straight is C2-conti
 
 A railway in OpenStreetMap is a polyline: straight segments between points (nodes). Every node is a small kink, so the line is only C0 and all its curvature sits in the vertices – a polyline has no radius, no transition and no defined stationing. Node spacing depends on whoever drew the line.
 
-A fitted alignment replaces hundreds of nodes with a few elements with explicit parameters (radius, transition length, length, station). Fitting is a compromise: the elements should stay close to the reference polyline (measured as maximum and mean deviation or RMSE), yet be few and form a smooth, plausible railway geometry. Only such a geometry can be used to compute cant, permissible speed and running time.`,
+A fitted alignment replaces hundreds of nodes with a few elements with explicit parameters (radius, transition length, length, station). Fitting is a compromise: the elements should stay close to the reference polyline (measured as maximum and mean deviation or RMSE), yet be few and form a smooth, plausible railway geometry. Only such a geometry can be used to compute cant, permitted speed and running time.`,
     de: `## Drei Grundelemente
 
 Die Trassierung einer Eisenbahn im Lageplan – die Gleisachse von oben gesehen – setzt sich aus nur drei Elementtypen zusammen:

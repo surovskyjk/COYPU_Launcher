@@ -1,7 +1,7 @@
 // Previews of the files the tools exchange: plan and profile drawings, project facts, tables and text.
 import type { AlignmentPreview, Preview } from '../api';
 import { h } from '../dom';
-import { fmt, fmtBytes, fmtDate, fmtNumber, plural, t } from '../i18n';
+import { fmt, fmtBytes, fmtDate, fmtLength, fmtNumber, fmtPlace, fmtUnit, plural, t } from '../i18n';
 import { icon } from '../icons';
 import { canvasFont, color, onTheme } from '../theme';
 
@@ -97,7 +97,7 @@ function planCanvas(a: AlignmentPreview): HTMLElement {
 }
 
 /** Margins of the profile, with room for the figures of the grid */
-const PROFILE = { pad: 16, left: 62, bottom: 34 };
+const PROFILE = { pad: 28, left: 58, bottom: 52 };
 
 function profileCanvas(a: AlignmentPreview): HTMLElement {
   const canvas = h('canvas', { class: 'plot profile', role: 'img', 'aria-label': t().files.profile });
@@ -123,7 +123,7 @@ function profileCanvas(a: AlignmentPreview): HTMLElement {
     for (const z of heights) {
       const y = Math.round(map([s0, z])[1]) + 0.5;
       line(PROFILE.left, y, w - PROFILE.pad, y);
-      ctx.fillText(`${fmtNumber(z, digits)} m`, PROFILE.left - 8, y);
+      ctx.fillText(fmtNumber(z, digits), PROFILE.left - 8, y);
     }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
@@ -132,8 +132,11 @@ function profileCanvas(a: AlignmentPreview): HTMLElement {
     for (const k of stations) {
       const x = Math.round(map([k * 1000, zs[0]])[0]) + 0.5;
       line(x, PROFILE.pad, x, hgt - PROFILE.bottom + 8);
-      ctx.fillText(`km ${fmtNumber(k, kmDigits)}`, x, hgt - 8);
+      ctx.fillText(fmtNumber(k, kmDigits), x, hgt - 28);
     }
+    ctx.fillText(`${t().files.chainage} [${t().units.km}]`, (PROFILE.left + w - PROFILE.pad) / 2, hgt - 8);
+    ctx.textAlign = 'left';
+    ctx.fillText(`${t().files.elevation} [${t().units.m}]`, 8, 14);
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(...map(p)) : ctx.moveTo(...map(p))));
     ctx.strokeStyle = color('series-1');
@@ -248,8 +251,6 @@ function legend(): HTMLElement {
     ...[d.legendLine, d.legendSpiral, d.legendCurve].map((l, i) => h('span', null, h('i', { class: KINDS[i].name }), l)));
 }
 
-const km = (m: number | null) => (m === null ? null : `${fmtNumber(m / 1000, 3)} ${t().units.km}`);
-
 /** Line categories COYPU stores as codes (`project_metadata.LINE_CATEGORY_CODES`). */
 function categoryLabel(code: string): string {
   const labels: Record<string, string> = t().files.lineCategories;
@@ -290,10 +291,10 @@ export function renderPreview(p: Preview): HTMLElement {
         body.push(h('section', { class: 'alignment' },
           h('h4', null, a.name || d.alignment),
           facts([
-            [d.length, km(a.length)],
-            [d.staStart, a.staStart === null ? null : `${fmtNumber(a.staStart, 3)} ${t().units.m}`],
+            [d.length, a.length === null ? null : fmtLength(a.length)],
+            [d.staStart, a.staStart === null ? null : fmtPlace(a.staStart)],
             [d.elements, [plural(d.straights, a.counts.lines), plural(d.transitions, a.counts.spirals), plural(d.curves, a.counts.curves)].join(', ')],
-            [d.minRadius, a.minRadius === null ? null : `${fmtNumber(a.minRadius, 0)} ${t().units.m}`],
+            [d.minRadius, a.minRadius === null ? null : fmtUnit(a.minRadius, t().units.m)],
           ]),
           a.plan.length > 1 ? h('figure', null, h('figcaption', null, d.plan), planCanvas(a), legend(), a.counts.spirals ? h('small', { class: 'muted' }, d.schematic) : null) : h('p', { class: 'muted' }, d.noGeometry),
           a.profile.length > 1 ? h('figure', null, h('figcaption', null, d.profile, a.profileName ? `: ${a.profileName}` : ''), profileCanvas(a)) : h('p', { class: 'muted' }, d.noProfile)));
@@ -312,11 +313,11 @@ export function renderPreview(p: Preview): HTMLElement {
       if (line) {
         body.push(h('section', { class: 'alignment' },
           h('h4', null, [line.number, line.name].filter(Boolean).join(', ') || d.line),
-          facts([[d.category, line.category ? categoryLabel(line.category) : null], [d.length, line.lengthKm === null ? null : `${fmtNumber(line.lengthKm, 3)} ${t().units.km}`], [d.stops, String(line.stops.length)]]),
+          facts([[d.category, line.category ? categoryLabel(line.category) : null], [d.length, line.lengthKm === null ? null : fmtLength(line.lengthKm * 1000)], [d.stops, fmtNumber(line.stops.length)]]),
           line.latLon.length > 1 ? h('figure', null, latLonCanvas(line.latLon, line.stops), h('small', { class: 'muted' }, d.mapNote)) : null,
           line.stops.length
             ? h('details', { class: 'stops' }, h('summary', null, `${d.stops} (${line.stops.length})`),
-                h('ol', null, ...line.stops.map((s) => h('li', null, s.name, s.km !== null ? h('small', { class: 'muted' }, ` km ${fmtNumber(s.km, 3)}`) : ''))))
+                h('ol', null, ...line.stops.map((s) => h('li', null, s.name, s.km !== null ? h('small', { class: 'muted' }, ` ${fmtPlace(s.km * 1000)}`) : ''))))
             : null));
       }
       break;
@@ -330,7 +331,7 @@ export function renderPreview(p: Preview): HTMLElement {
       break;
     }
     case 'table': {
-      body.push(h('p', { class: 'muted' }, plural(d.rows, p.totalRows), p.rows.length < p.totalRows ? `, ${fmt(d.showingRows, { n: p.rows.length })}` : ''));
+      body.push(h('p', { class: 'muted' }, plural(d.rows, p.totalRows), p.rows.length < p.totalRows ? `, ${fmt(d.showingRows, { n: fmtNumber(p.rows.length) })}` : ''));
       body.push(h('div', { class: 'table-wrap' }, h('table', { class: 'data' },
         h('thead', null, h('tr', null, ...p.headers.map((x) => h('th', null, x)))),
         h('tbody', null, ...p.rows.map((r) => h('tr', null, ...r.map((c) => h('td', null, c))))))));
