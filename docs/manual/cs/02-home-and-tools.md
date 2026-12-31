@@ -63,32 +63,36 @@ obrazovka **Automatická kontrola aktualizací je vypnutá.** s tlačítkem **Zk
 
 ![Obrazovka Nástroje](../img/cs/03-tools.png)
 
-Obrazovka **Nástroje** vypisuje všechny nástroje, ve dvou skupinách: **Řetězec COYPU** a **Doprovodné
-nástroje**. **Zkontrolovat aktualizace** vpravo nahoře se zeptá GitHubu na nejnovější vydání všech nástrojů
+Obrazovka **Nástroje** vypisuje všechny nástroje, v pořadí práce: **Od mapy k modelu** a
+**Kontroly vedle modelu**. **Zkontrolovat aktualizace** vpravo nahoře se zeptá GitHubu na nejnovější vydání všech nástrojů
 (i launcheru); stavový řádek ukazuje kdy.
 
-U každého nástroje je vlevo popis, uprostřed stav s nainstalovanou verzí (**Nainstalováno 1.3.0, kontrolní součet
-ověřen**) a nejnovějším vydáním (**Nejnovější 1.3.0, vydáno 10. 10. 2026**) a vpravo tlačítko pro to, co lze právě
-udělat. Stavy jsou tyto:
+Každý nástroj má jeden řádek: název a k čemu slouží, stav a tlačítko pro to, co lze právě udělat. Stavem
+nainstalovaného nástroje je jeho verze. Existuje-li novější vydání, je pod ní **Aktualizovat na &lt;verze&gt;**; nástroj
+lze spustit i bez aktualizace. Stavy jsou tyto:
 
 | Stav | Význam |
 |---|---|
-| **Připraven** | Nainstalováno a připraveno ke spuštění. |
-| **Aktualizace &lt;verze&gt;** | Je k dispozici novější vydání. |
+| **Verze &lt;verze&gt;** | Nainstalováno a připraveno ke spuštění. |
+| **Bez zveřejněného kontrolního součtu** | Nainstalováno ze souboru, který launcher nemohl porovnat se zveřejněným součtem. |
 | **Spuštěno** | Nástroj běží (spuštěný z launcheru). |
 | **Nenainstalováno** | Vydání existuje; klikněte na **Nainstalovat**. |
-| **Neověřeno** | Launcher se GitHubu ještě nezeptal; klikněte na **Zkontrolovat aktualizace**. |
+| **Neověřeno** | Launcher se GitHubu ještě nezeptal; klikněte na **Zkontrolovat**. |
 | **Teď nelze ověřit** | Příliš mnoho dotazů na GitHub z vaší sítě za poslední hodinu; zkuste to později. |
-| **Kontrola selhala** | GitHub nebyl dostupný; viz [Řešení potíží](07-troubleshooting.md). |
+| **Kontrola selhala** | GitHub nebyl dostupný; klikněte na **Zkontrolovat** a zkuste to znovu, nebo viz [Řešení potíží](07-troubleshooting.md). |
 | **Zatím neveřejné** | Program je zatím soukromý; launcher ho nemůže stáhnout. |
 | **Zatím bez vydání** | Nástroj nemá zveřejněné vydání. |
 | **Ve vývoji** | Bez instalovatelného vydání; vývojáři ho spouštějí ze zdrojového kódu (COYPU Builder). |
 | **Ze zdrojového kódu** | COYPU Builder se spouští ze zvolené složky se zdrojovým kódem. |
 | **Zatím nevydán** | Ohlášeno, zatím není k dispozici (COYPU Designer). |
 
-Pod popisem jsou odkazy: **Příručka** (příručka nástroje na GitHubu, česky nebo anglicky podle jazyka
+Šipka na konci řádku rozbalí podrobnosti: co nástroj dělá, nainstalovanou verzi a nejnovější vydání s datem
+a kontrolním součtem a méně časté příkazy: **Příručka** (příručka nástroje na GitHubu, česky nebo anglicky podle jazyka
 rozhraní), **Zdrojový kód**, **Stránka vydání**, **Nainstalovat ze staženého souboru…**, **Instalační složka**
-a **Odinstalovat**. **Poznámky k vydání** rozbalí poznámky k nejnovějšímu vydání.
+a **Odinstalovat**. **Poznámky k vydání** rozbalí poznámky k nejnovějšímu vydání. Podrobnosti
+mohou být rozbalené u více nástrojů najednou.
+
+Příkaz, který teď není k dispozici, je šedý; důvod ukáže nápověda po najetí myší.
 
 ### Instalace nástroje
 
@@ -116,29 +120,29 @@ neodinstaluje — nejprve ho ukončete.
 
 ### Aktualizace nástroje
 
-Existuje-li novější vydání, ukáže úvodní obrazovka i obrazovka **Nástroje** stav **Aktualizace &lt;verze&gt;**. Klikněte na
-**Aktualizovat na &lt;verze&gt;**. Nová verze se nainstaluje vedle staré a stane se aktivní. Vlastní složky
+Existuje-li novější vydání, ukáže ho úvodní obrazovka i obrazovka **Nástroje**. Na obrazovce **Nástroje** klikněte
+pod verzí na **Aktualizovat na &lt;verze&gt;**. Nová verze se nainstaluje vedle staré a stane se aktivní. Vlastní složky
 `config` a `vehicles` programu COYPU Speed a místní konfigurace a data COYPU Karto se do nové verze přenesou.
 
 ### Návrat k předchozí verzi
 
 Se zapnutou volbou **Nastavení → Ponechat předchozí verzi každého nástroje pro návrat** (výchozí) launcher
-ponechá verzi, ze které jste aktualizovali. Obrazovka **Nástroje** pak ukazuje **Nainstalované verze**; u požadované klikněte
+ponechá verzi, ze které jste aktualizovali. Podrobnosti nástroje pak ukazují **Nainstalované verze**; u požadované klikněte
 na **Používat tuto verzi**. Starší verze se odstraňují automaticky.
 
 ### Instalace ze staženého souboru
 
-![Doprovodné nástroje a nástroje bez veřejného vydání](../img/cs/04-tools-companions.png)
+![Rozbalené podrobnosti nástroje](../img/cs/04-tools-companions.png)
 
 **Nainstalovat ze staženého souboru…** nainstaluje balíček, který už máte — třeba nástroj, který zatím není veřejný, nebo do počítače bez internetu.
 
-1. Klikněte na **Nainstalovat ze staženého souboru…** a vyberte balíček (`.zip`, u COYPU Speed soubor `COYPU.exe`).
+1. Rozbalte podrobnosti nástroje, klikněte na **Nainstalovat ze staženého souboru…** a vyberte balíček (`.zip`, u COYPU Speed soubor `COYPU.exe`).
 2. Launcher spočítá kontrolní součet SHA-256 souboru a ukáže jeden ze tří výsledků:
    - *Soubor odpovídá kontrolnímu součtu, který GitHub zveřejňuje pro …* — balíček je pravý; klikněte na
      **Nainstalovat**.
    - *Launcher nemůže soubor porovnat se zveřejněným kontrolním součtem* — chybí informace o vydání nebo
      repozitář není veřejný. Instalujte jej, jen pokud důvěřujete jeho původu: **Nainstalovat neověřený
-     balíček**. Obrazovka **Nástroje** pak uvádí **nainstalováno bez zveřejněného kontrolního součtu**.
+     balíček**. Řádek nástroje pak uvádí **Bez zveřejněného kontrolního součtu**.
    - *Soubor NEODPOVÍDÁ zveřejněnému kontrolnímu součtu.* — soubor byl změněn nebo poškozen. Nainstalovat ho
      nelze.
 3. Launcher také ověří, že jde o balíček daného nástroje.
@@ -148,7 +152,7 @@ z kontrolního součtu, například `file-1a2b3c4d`.
 
 ### Odinstalace nástroje
 
-Pod nástrojem klikněte na **Odinstalovat** a potvrďte. Programové soubory se smažou; *vaše projekty v pracovní
+Rozbalte podrobnosti nástroje, klikněte na **Odinstalovat** a potvrďte. Programové soubory se smažou; *vaše projekty v pracovní
 složce zůstanou, kde jsou*. Zůstane i nastavení, které si nástroj ukládá sám (například nastavení COYPU Feeder
 v `%APPDATA%\COYPU Feeder`); najdete ho na obrazovce **Data a složky**.
 
@@ -161,13 +165,13 @@ COYPU Builder zatím nemá instalovatelné vydání. Vývojáři ho spouštějí
 Aby ho mohl spouštět launcher:
 
 1. Připravte si repozitář podle jeho příručky, včetně editoru Godot ve složce `tools\godot`.
-2. U nástroje COYPU Builder klikněte na **Použít složku se zdrojovým kódem…** (nebo v **Nastavení → Zdrojový
+2. V řádku COYPU Builder klikněte na **Vybrat složku…** (nebo v **Nastavení → Zdrojový
    kód COYPU Builder → Změnit…**) a vyberte složku repozitáře. Musí obsahovat `client\project.godot` a editor
    Godot (`tools\godot\Godot_v…_win64.exe`); jinak **Spustit** ohlásí, že použitelná složka není nastavena.
 3. **Spustit** teď spustí klienta Builderu z této složky a **Otevřít v COYPU Builder** na obrazovce
    **Soubory** v něm otevře soubory LandXML, `.coypu` a `.coypub`.
 
-**Zapomenout složku** vazbu zruší; samotné složky se nedotkne.
+**Zapomenout složku** v podrobnostech vazbu zruší; samotné složky se nedotkne.
 
 ### COYPU Designer
 
@@ -176,7 +180,7 @@ COYPU Designer, nástroj pro návrh a posouzení železničního spodku a svršk
 
 ### COYPU Cadastre
 
-COYPU Cadastre je doprovodný nástroj pro projektanty železnic, tramvají a silnic: najde pozemky katastru
+COYPU Cadastre je nástroj pro projektanty železnic, tramvají a silnic: najde pozemky katastru
 nemovitostí, kterých se stavba dotýká. Program zatím není veřejný, proto má stav **Zatím
 neveřejné**; balíček, který jste dostali, nainstalujete přes **Nainstalovat ze staženého souboru…**. Jakmile
 veřejný bude, bude ho launcher instalovat a aktualizovat jako ostatní nástroje.

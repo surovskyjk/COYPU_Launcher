@@ -156,6 +156,12 @@ export function tool(id: string): Tool | undefined {
   return store.info.catalog.tools.find((x) => x.id === id);
 }
 
+/** The tools in the order in which they hand data to each other, and the checks that stand beside the model. */
+export function toolGroups(): { main: Tool[]; checks: Tool[] } {
+  const checks = ['tdu', 'designer'].map(tool).filter((x) => x !== undefined);
+  return { main: store.info.catalog.tools.filter((x) => !checks.includes(x)).sort((a, b) => a.stage - b.stage), checks };
+}
+
 /** Join a workspace-relative folder (`Karto/Data/CZ`) to the workspace path with the platform separator. */
 export function workspacePath(rel = ''): string {
   const ws = store.info.paths.workspace;

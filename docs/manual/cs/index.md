@@ -29,7 +29,7 @@ Rozhraní je **česky, anglicky a německy**.
 | **COYPU Karto** | Z projektů `.coypu` kreslí mapy jízdních dob po české síti. | instalace, aktualizace, spuštění |
 | **COYPU Builder** | 3D model a otevřený BIM (IFC 4.3). V rané fázi vývoje. | spuštění ze zdrojového kódu |
 | **COYPU Designer** | Železniční spodek a svršek. | ohlášen, program ke stažení zatím není |
-| **COYPU Cadastre** | Doprovodný nástroj: pozemky katastru nemovitostí dotčené stavbou. | instalace, aktualizace, spuštění |
+| **COYPU Cadastre** | Kontrola vedle modelu: pozemky katastru nemovitostí dotčené stavbou. | instalace, aktualizace, spuštění |
 
 Nástroj, který zatím není veřejný, je označen **Zatím neveřejné**. Pokud jste jeho balíček
 dostali, nainstalujete jej přes **Nainstalovat ze staženého souboru…** (viz [Úvod a nástroje](02-home-and-tools.md)).

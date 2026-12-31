@@ -82,7 +82,7 @@ export const de: Dict = {
     },
     tdu: {
       role: 'Betroffene Grundstücke und Flächenbedarf',
-      summary: 'Begleitwerkzeug für Planer von Eisenbahn, Straßenbahn und Straße: findet die Flurstücke des tschechischen Katasters, die ein Bauvorhaben berührt, mit Flächen nach Kategorie und Bauwerk, Berichten und Exporten.',
+      summary: 'Für Planer von Eisenbahn, Straßenbahn und Straße: findet die Flurstücke des tschechischen Katasters, die ein Bauvorhaben berührt, mit Flächen nach Kategorie und Bauwerk, Berichten und Exporten.',
     },
   },
   statusbar: {
@@ -167,8 +167,6 @@ export const de: Dict = {
   tools: {
     title: 'Werkzeuge',
     lead: 'COYPU-Werkzeuge installieren, aktualisieren und starten. Jedes Paket wird vor dem Entpacken gegen die SHA-256-Prüfsumme geprüft, die GitHub veröffentlicht.',
-    chain: 'COYPU-Kette',
-    companion: 'Begleitwerkzeuge',
     checkUpdates: 'Nach Updates suchen',
     checking: 'Neue Versionen werden gesucht…',
     install: 'Installieren',
@@ -185,6 +183,11 @@ export const de: Dict = {
     versions: 'Installierte Versionen',
     activate: 'Diese Version verwenden',
     active: 'aktiv',
+    check: 'Prüfen',
+    details: 'Details',
+    fromFile: 'Aus Datei…',
+    chooseFolder: 'Ordner wählen…',
+    unverified: 'Ohne veröffentlichte Prüfsumme',
     folder: 'Installationsordner',
     phase: {
       download: 'Herunterladen {p}',

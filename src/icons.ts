@@ -6,6 +6,7 @@ import check from './coypu/icons/check.svg?raw';
 import close from './coypu/icons/close.svg?raw';
 import copy from './coypu/icons/copy.svg?raw';
 import del from './coypu/icons/delete.svg?raw';
+import down from './coypu/icons/down.svg?raw';
 import edit from './coypu/icons/edit.svg?raw';
 import exportIcon from './coypu/icons/export.svg?raw';
 import file from './coypu/icons/file.svg?raw';
@@ -50,7 +51,7 @@ import logoDark from './coypu/logo/icon-window-on-dark/launcher.svg';
 const own = (path: string) => `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>`;
 
 const ICONS = {
-  academy, add, alignment, check, close, copy, delete: del, edit, export: exportIcon, file, fit: fitIcon, guide, help, home,
+  academy, add, alignment, check, close, copy, delete: del, down, edit, export: exportIcon, file, fit: fitIcon, guide, help, home,
   import: importIcon, layers, link, model, open, play, project, remove, right, search, settings, tools,
   code: own('M8 7l-5 5 5 5M16 7l5 5-5 5'),
   info: own('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16v-5M12 8h.01'),

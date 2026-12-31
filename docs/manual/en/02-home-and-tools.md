@@ -68,32 +68,37 @@ If automatic update checks are off and the launcher has no release information y
 
 ![The Tools screen](../img/en/03-tools.png)
 
-The **Tools** screen lists every tool, in two groups: **COYPU chain** and **Companion tools**.
+The **Tools** screen lists every tool, in the order of the work: **From the map to the model** and
+**Checks beside the model**.
 **Check for updates** at the top right asks GitHub for the newest release of every tool (and of the
 launcher); the status bar shows when that happened.
 
-Every tool has what it does on the left, its state in the middle, with the installed version (**Installed 1.3.0,
-checksum verified**) and the newest release (**Latest 1.3.0, published 10 Oct 2026**), and the button for what you
-can do now on the right. These states exist:
+Every tool is one row: its name and what it does, its state, and the button for what you can do now. The state of an
+installed tool is its version, and when a newer release exists, **Update to &lt;version&gt;** stands under it, so the tool
+can still be started without the update. These states exist:
 
 | State | Meaning |
 |---|---|
-| **Ready** | Installed and ready to start. |
-| **Update &lt;version&gt;** | A newer release is available. |
+| **Version &lt;version&gt;** | Installed and ready to start. |
+| **No published checksum** | Installed from a file that the launcher could not compare with a published checksum. |
 | **Running** | The tool is running (started from the launcher). |
 | **Not installed** | A release exists; click **Install**. |
-| **Not checked** | The launcher has not asked GitHub yet; click **Check for updates**. |
+| **Not checked** | The launcher has not asked GitHub yet; click **Check**. |
 | **Cannot check now** | Too many requests to GitHub from your network this hour; try later. |
-| **Check failed** | GitHub could not be reached; see [Troubleshooting](07-troubleshooting.md). |
+| **Check failed** | GitHub could not be reached; click **Check** to try again, or see [Troubleshooting](07-troubleshooting.md). |
 | **Not public yet** | The program is private for now; the launcher cannot download it. |
 | **No release yet** | The tool has no published release. |
 | **In development** | No installable release; developers run it from source (COYPU Builder). |
 | **From source code** | COYPU Builder is started from a source checkout you chose. |
 | **Not released yet** | Announced, not available (COYPU Designer). |
 
-Under the description are links: **Manual** (the tool's manual on GitHub, in English or
+The arrow at the end of a row unfolds the details: what the tool does, the installed version and the newest release
+with their dates and checksum, and the less frequent commands: **Manual** (the tool's manual on GitHub, in English or
 Czech according to the interface language), **Source code**, **Release page**, **Install from a downloaded file…**,
-**Installation folder** and **Uninstall**. **Release notes** unfold the notes of the newest release.
+**Installation folder** and **Uninstall**. **Release notes** unfold the notes of the newest release. The details of
+several tools can be open at once.
+
+A command that is not available now is grey; rest the pointer on it to see why.
 
 ### Install a tool
 
@@ -120,30 +125,30 @@ uninstall it — close the tool first.
 
 ### Update a tool
 
-When a newer release exists, the home screen and the **Tools** screen show **Update &lt;version&gt;**. Click
-**Update to &lt;version&gt;**. The new version is installed next to the old one and becomes active. COYPU Speed's own
+When a newer release exists, the home screen and the **Tools** screen show it. On the **Tools** screen click
+**Update to &lt;version&gt;** under the version. The new version is installed next to the old one and becomes active. COYPU Speed's own
 `config` and `vehicles` folders and COYPU Karto's local configuration and data are carried over to the new
 version.
 
 ### Go back to the previous version
 
 With **Settings → Keep the previous version of each tool, so that you can go back to it** on (the default), the launcher keeps
-the version you updated from. The **Tools** screen then lists **Installed versions**; click **Use this version** next to
+the version you updated from. The details of the tool then list **Installed versions**; click **Use this version** next to
 the one you want. Older versions are removed automatically.
 
 ### Install from a downloaded file
 
-![Companion tools and tools without a public release](../img/en/04-tools-companions.png)
+![The unfolded details of a tool](../img/en/04-tools-companions.png)
 
 **Install from a downloaded file…** installs a package you already have — for example a tool whose
 program is not public yet, or a computer without internet access.
 
-1. Click **Install from a downloaded file…** and choose the package (`.zip`, or `COYPU.exe` for COYPU Speed).
+1. Unfold the details of the tool, click **Install from a downloaded file…** and choose the package (`.zip`, or `COYPU.exe` for COYPU Speed).
 2. The launcher computes the file's SHA-256 checksum and shows one of three results:
    - *The file matches the checksum GitHub publishes for …* — the package is genuine; click **Install**.
    - *The launcher cannot compare this file with a published checksum* — there is no release information,
      or the program is not public. Install it only if you trust where it came from:
-     **Install unverified package**. The **Tools** screen then says **installed without a published checksum**.
+     **Install unverified package**. The row of the tool then says **No published checksum**.
    - *The file does NOT match the published checksum.* — the file was changed or damaged. It cannot be
      installed.
 3. The launcher also checks that the file is a package of that tool.
@@ -153,7 +158,7 @@ checksum, for example `file-1a2b3c4d`.
 
 ### Uninstall a tool
 
-Click **Uninstall** under the tool and confirm. The program files are deleted; *your projects in the workspace
+Unfold the details of the tool, click **Uninstall** and confirm. The program files are deleted; *your projects in the workspace
 stay where they are*. Settings the tool keeps itself (for example COYPU Feeder's settings in
 `%APPDATA%\COYPU Feeder`) stay too; they are listed on the **Data & folders** screen.
 
@@ -166,12 +171,12 @@ COYPU Builder has no installable release yet. Developers run it from a git check
 its manual). To let the launcher start it:
 
 1. Prepare the checkout as its manual describes, including the Godot editor in `tools\godot`.
-2. Next to COYPU Builder click **Use a source code folder…** (or use **Settings → Source code of COYPU Builder → Change…**) and choose the checkout folder. It must contain `client\project.godot` and the Godot
+2. In the row of COYPU Builder click **Choose the folder…** (or use **Settings → Source code of COYPU Builder → Change…**) and choose the checkout folder. It must contain `client\project.godot` and the Godot
    editor (`tools\godot\Godot_v…_win64.exe`); otherwise **Start** reports that no usable checkout is set.
 3. **Start** now runs the Builder client from that folder, and **Open in COYPU Builder** on the **Files**
    screen opens LandXML, `.coypu` and `.coypub` files in it.
 
-**Forget the folder** removes the link; the folder itself is not touched.
+**Forget the folder** in its details removes the link; the folder itself is not touched.
 
 ### COYPU Designer
 
@@ -180,7 +185,7 @@ listed with **Not released yet**; it will appear as a normal tool when it is rel
 
 ### COYPU Cadastre
 
-COYPU Cadastre is a companion tool for railway, tram and road designers: it finds the parcels of the
+COYPU Cadastre is a tool for railway, tram and road designers: it finds the parcels of the
 Czech cadastre that a construction touches. The program is not public yet, so its state is **Not public
 yet**; a package you received can be installed with **Install from a downloaded file…**. Once it
 is public, the launcher installs and updates it like the other tools.
