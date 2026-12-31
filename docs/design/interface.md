@@ -13,6 +13,9 @@ title bars and the station label, and the speed colours of the network map in [`
 - Below it are docked panels, edge to edge, each with a header bar. Lists are rows with thin lines, not cards.
 - The status bar shows the workspace, the last check for updates, running tools, the language and the version.
 - Dialogs have a dark title bar, and their buttons stand at the bottom right.
+- The first window is 1400 × 880, or smaller where the screen without the taskbar is smaller (`preventOverflow` in
+  [`tauri.conf.json`](../../src-tauri/tauri.conf.json)). Every screen and dialog must work at 900 × 440, the smallest
+  size: Full HD at 200 % leaves about 960 × 460.
 
 ## Rules
 

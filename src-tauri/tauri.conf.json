@@ -17,8 +17,9 @@
         "title": "COYPU Launcher",
         "width": 1400,
         "height": 880,
-        "minWidth": 1100,
-        "minHeight": 700,
+        "minWidth": 900,
+        "minHeight": 440,
+        "preventOverflow": { "width": 32, "height": 64 },
         "center": true,
         "dragDropEnabled": true
       }
