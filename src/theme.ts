@@ -30,5 +30,8 @@ export function color(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
 }
 
-/** The interface font, for text on a canvas. */
-export const canvasFont = (size: number, weight = 400) => `${weight} ${size}px ${color('font')}`;
+/** The font of the interface in one of its sizes (`--size-note` and so on), for text on a canvas. */
+export function canvasFont(size: 'note' | 'label', weight = 400): string {
+  const px = parseFloat(color(`size-${size}`)) * parseFloat(getComputedStyle(document.documentElement).fontSize);
+  return `${weight} ${px}px ${color('font-ui')}`;
+}

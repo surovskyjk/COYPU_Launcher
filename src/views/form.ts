@@ -1,6 +1,7 @@
 // A dialog with a form: stays open until the work succeeds, and shows an error where the user is looking.
-import { clear, h, icon } from '../dom';
+import { clear, h } from '../dom';
 import { t } from '../i18n';
+import { icon } from '../icons';
 import { errorText } from '../state';
 
 export interface Field { el: HTMLElement; input: HTMLInputElement | HTMLTextAreaElement; value(): string }
@@ -59,7 +60,7 @@ export function formDialog(opts: {
         clear(error);
         const missing = Array.from(form.querySelectorAll<HTMLInputElement>('[required]')).find((i) => !i.value.trim());
         if (missing) {
-          error.append(icon('warn', 16), h('span', null, t().errors.text_missing));
+          error.append(icon('error', 16), h('span', null, t().errors.text_missing));
           missing.focus();
           return;
         }
@@ -70,7 +71,7 @@ export function formDialog(opts: {
           done(true);
         } catch (err) {
           busy = ok.disabled = cancel.disabled = false;
-          error.append(icon('warn', 16), h('span', null, errorText(err)));
+          error.append(icon('error', 16), h('span', null, errorText(err)));
           opts.failed?.(err);
         }
       },

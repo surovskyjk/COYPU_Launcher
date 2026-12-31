@@ -600,7 +600,7 @@ export const de: Dict = {
       'Wenn Sie mit Projekten arbeiten, wird der Name, den Sie für den Verlauf angeben, in den Einstellungen gespeichert und in den Projektordner geschrieben. Dort können ihn alle lesen, die Zugriff auf den Ordner haben. Der Launcher sendet ihn nirgendwohin.',
       'Netzwerkzugriffe erfolgen nur für Update-Prüfungen und Downloads: anonyme HTTPS-Anfragen an GitHub (api.github.com, github.com und dessen Download-Speicher). Wie jeder Webserver erhält GitHub dabei Ihre IP-Adresse; es gilt dessen eigene Datenschutzerklärung. Automatische Prüfungen sind aus, bis Sie sie einschalten.',
       'Einstellungen, die Liste installierter Werkzeuge und Caches werden nur auf diesem Computer in Ihrem Benutzerprofil gespeichert. Sie können sie jederzeit unter Einstellungen → Launcher-Daten entfernen löschen.',
-      'Die Oberfläche des Launchers lädt nichts aus dem Internet: Bilder und Texte sind Teil der Anwendung, die Schriften sind die des Systems.',
+      'Die Oberfläche des Launchers lädt nichts aus dem Internet: Bilder, Texte und die Schrift sind Teil der Anwendung.',
     ],
     legalTitle: 'Rechtliches',
     legal: [

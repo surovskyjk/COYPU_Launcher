@@ -1,8 +1,9 @@
 // Settings: language, updates, theme, animations, the Builder checkout, and removing the launcher's data.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, type Settings } from '../api';
-import { h, icon, modal, toast } from '../dom';
+import { h, modal, toast } from '../dom';
 import { dictFor, LANGS, setLang, t, type Lang } from '../i18n';
+import { icon } from '../icons';
 import { errorText, saveSettings, store } from '../state';
 import type { View } from './view';
 
@@ -78,11 +79,11 @@ export function settingsView(): View {
         } }, d.tools.devCheckoutClear) : null)),
     h('section', { class: 'card' },
       h('h2', null, d.settings.privacy),
-      h('a', { class: 'btn', href: '#/about' }, icon('shield', 16), d.settings.privacyOpen)),
+      h('a', { class: 'btn', href: '#/about' }, icon('verify', 16), d.settings.privacyOpen)),
     h('section', { class: 'card danger-zone' },
       h('h2', null, d.settings.resetTitle),
       h('p', { class: 'muted' }, d.settings.resetHelp),
-      h('button', { class: 'btn danger', type: 'button', onclick: reset }, icon('trash', 16), d.settings.resetButton)),
+      h('button', { class: 'btn danger', type: 'button', onclick: reset }, icon('delete', 16), d.settings.resetButton)),
   );
 
   return { el };

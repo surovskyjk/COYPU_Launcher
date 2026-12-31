@@ -2,8 +2,9 @@
 import { api } from '../api';
 import { guides } from '../content/guides';
 import type { Guide, GuideAction } from '../content/types';
-import { clear, h, icon, md, toast } from '../dom';
+import { clear, h, md, toast } from '../dom';
 import { fmt, lang, loc, plural, t } from '../i18n';
+import { icon } from '../icons';
 import { errorText, manualUrl, openUrl, saveSettings, store, tool, toolState, workspacePath } from '../state';
 import { navigate, type View } from './view';
 
@@ -74,7 +75,7 @@ function guideDetail(g: Guide): View {
     switch (a.kind) {
       case 'install': {
         const tl = tool(a.tool);
-        return tl ? h('a', { class: 'btn small', href: '#/tools' }, icon('download', 14), fmt(d.guides.actionInstall, { name: tl.name })) : null;
+        return tl ? h('a', { class: 'btn small', href: '#/tools' }, icon('import', 14), fmt(d.guides.actionInstall, { name: tl.name })) : null;
       }
       case 'launch': {
         const tl = tool(a.tool);
@@ -96,13 +97,13 @@ function guideDetail(g: Guide): View {
               err(e);
             }
           },
-        }, icon('folder', 14), fmt(d.guides.actionFolder, { folder: a.folder }));
+        }, icon('open', 14), fmt(d.guides.actionFolder, { folder: a.folder }));
       case 'manual': {
         const url = manualUrl(a.ref.tool, lang(), a.ref.file);
-        return url ? h('button', { class: 'btn small ghost', type: 'button', onclick: () => openUrl(url, (m) => toast(m, 'error')) }, icon('book', 14), fmt(d.guides.actionManual, { chapter: loc(a.ref.label) })) : null;
+        return url ? h('button', { class: 'btn small ghost', type: 'button', onclick: () => openUrl(url, (m) => toast(m, 'error')) }, icon('guide', 14), fmt(d.guides.actionManual, { chapter: loc(a.ref.label) })) : null;
       }
       case 'files':
-        return h('a', { class: 'btn small ghost', href: '#/files' }, icon('files', 14), d.guides.actionFiles);
+        return h('a', { class: 'btn small ghost', href: '#/files' }, icon('file', 14), d.guides.actionFiles);
       case 'tools':
         return h('a', { class: 'btn small ghost', href: '#/tools' }, icon('tools', 14), d.guides.actionTools);
       case 'settings':

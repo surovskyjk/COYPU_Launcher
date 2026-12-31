@@ -1,40 +1,42 @@
 # The interface: design rules
 
-The Launcher should look like a member of the COYPU family. The light theme takes the colours of COYPU Builder's
-Engineering theme, the dark one those of COYPU's dark theme. The values are the custom properties at the top of
-[`src/styles/main.css`](../../src/styles/main.css); elsewhere there are only the white on filled buttons,
-title bars and the station label, and the speed colours of the network map in [`src/network.ts`](../../src/network.ts).
+The Launcher follows the [COYPU design manual](https://github.com/surovskyjk/COYPU_UI), version 1.0.0, like every COYPU
+app. The rules are there; this page says only how the Launcher takes them over and where it still differs.
 
-## Frame
+## Where the look comes from
 
-- The screens are text tabs at the top; **Settings** and **About** stand at the right.
-- Each screen has one command bar: the title and one sentence at the left, flat commands (icon over label) at the
-  right. No command there is filled.
-- Below it are docked panels, edge to edge, each with a header bar. Lists are rows with thin lines, not cards.
-- The status bar shows the workspace, the last check for updates, running tools, the language and the version.
-- Dialogs have a dark title bar, and their buttons stand at the bottom right.
-
-## Rules
-
-| Subject | Rule |
+| What | Where |
 |---|---|
-| Accent | One blue. It marks what is selected, a link, or the one main action of a row, panel or dialog. |
-| Green, amber, red | Only for states and messages. A state always has a word too. |
-| Type | Segoe UI, as in COYPU; Consolas for paths, codes and checksums. 14 px text, 12 to 13 px notes, 18 px titles. |
-| Corners | 4 px or less. A shadow only on dialogs and messages. |
-| Contrast | Text at least 4.5 : 1 on its background, in both themes. |
-| Motion | Only the trains and the effects on the network map, and a message that fades out; nothing if the settings say so. |
-| Drawings | Straight blue, transition curve orange, circular curve purple, as on COYPU's map. |
-| Texts | Say what a thing is or does. No slogans, no invented figures. |
+| Colours, sizes, spacing | [`src/coypu/coypu.css`](../../src/coypu/coypu.css), a copy from the manual |
+| Font | IBM Plex Sans in `src/coypu/fonts/`, part of the app, with its licence |
+| Icons, signs of a state, badges of the tools | [`src/icons.ts`](../../src/icons.ts), from `src/coypu/` |
+| Layout and parts | [`src/styles/main.css`](../../src/styles/main.css) |
+| Colours in drawings | [`src/theme.ts`](../../src/theme.ts) reads the same values |
 
-Not used: gradients, glow, blur, large rounded cards, coloured bars beside a heading, small capitals above a
-heading, movement on hover, a fade when a screen opens, pictures that only decorate.
+Nobody edits the copies. [`src/coypu/README.md`](../../src/coypu/README.md) says how to bring in a newer version. A test
+(`src/look.test.ts`) refuses a colour or a font size written anywhere else.
+
+The program icon in `src-tauri/icons/` is made from the logo of the Launcher: 16 px from `logo/icon-16`, 24 and 32 px from
+`logo/icon-small`, bigger ones from `logo/icon`.
+
+## What the manual does not have yet
+
+These values and drawings are the Launcher's own until the manual has them:
+
+- a font with letters of equal width for paths, codes and checksums: Consolas,
+- the colour that covers the screen under an open window,
+- the icons `code`, `info`, `lock`, `map`, `refresh` and `verify`.
 
 ## Theme
 
-**Settings**, **Theme**: automatic (the default, follows Windows), always light, always dark, in COYPU's words. The
-frame of the window follows it. The canvases read the same custom properties, so they are drawn again when the theme
-changes ([`src/theme.ts`](../../src/theme.ts)).
+**Settings**, **Theme**: automatic (the default, follows Windows), always light, always dark. The frame of the window
+follows it. The canvases are drawn again when the theme changes. The manual also has a paper theme, a high-contrast theme,
+four accents and three sets of chart colours. The styles are ready for them; the settings do not offer them yet.
+
+## Not converted yet
+
+The layout is still the older one: tabs at the top, a bar of commands on every screen, several filled buttons on **Tools**.
+It changes screen by screen. The schematic network on the home screen goes away with the new main screen.
 
 ## Pictures of the manual
 

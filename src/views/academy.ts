@@ -1,8 +1,9 @@
 // Academy: short articles on railway engineering, a three-language glossary, the manuals and sources.
 import { articles, glossary, sourceGroups } from '../content/academy';
 import type { Article, Source } from '../content/types';
-import { clear, h, icon, md, toast } from '../dom';
+import { clear, h, md, toast } from '../dom';
 import { fmt, fold, lang, loc, t } from '../i18n';
+import { badge, icon } from '../icons';
 import { manualUrl, openUrl, store } from '../state';
 import type { View } from './view';
 
@@ -38,7 +39,7 @@ function articlesTab(): HTMLElement {
 function sourceButton(s: Source): HTMLElement {
   const host = s.url.replace(/^https:\/\//, '').split('/')[0];
   return h('button', { type: 'button', class: 'source', onclick: () => openUrl(s.url, (m) => toast(m, 'error')) },
-    icon('external', 15), h('span', null, loc(s.label)), h('small', null, host));
+    icon('link', 15), h('span', null, loc(s.label)), h('small', null, host));
 }
 
 function articleView(a: Article): View {
@@ -55,7 +56,7 @@ function articleView(a: Article): View {
         md(loc(a.body)),
         a.sources.length ? h('section', { class: 'article-sources' }, h('h2', null, d.academy.sources), ...a.sources.map(sourceButton)) : null,
         h('p', { class: 'disclaimer' }, icon('info', 15), h('span', null, d.academy.disclaimer)),
-        next ? h('a', { class: 'next-article', href: `#/academy/article/${next.id}` }, h('small', null, d.common.next), h('strong', null, loc(next.title)), icon('arrow', 18)) : null)),
+        next ? h('a', { class: 'next-article', href: `#/academy/article/${next.id}` }, h('small', null, d.common.next), h('strong', null, loc(next.title)), icon('right', 18)) : null)),
   };
 }
 
@@ -93,13 +94,13 @@ function manualsTab(): HTMLElement {
       const notPublic = store.releases[tl.id]?.status?.state === 'notPublic';
       const roles = d.tool as Record<string, { role: string }>;
       return h('article', { class: 'manual' },
-        icon(tl.id, 20),
+        badge(tl.id, 24),
         h('div', null, h('h3', null, tl.name), h('small', null, notPublic ? `${roles[tl.id].role}. ${d.academy.privateRepo}.` : roles[tl.id].role)),
         h('div', { class: 'actions' },
           ...(['en', 'cs'] as const).map((l) => {
             const url = manualUrl(tl.id, l);
             return url ? h('button', { class: 'btn small', type: 'button', onclick: () => openUrl(url, (m) => toast(m, 'error')) },
-              icon('book', 14), l === 'cs' ? d.common.czech : d.common.english) : null;
+              icon('guide', 14), l === 'cs' ? d.common.czech : d.common.english) : null;
           })));
     }));
 }

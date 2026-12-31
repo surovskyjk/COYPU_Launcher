@@ -1,7 +1,8 @@
 // Home: the tools with their state, the railway network, and the way of the data from OSM to the 3D model.
 import { api, type Tool } from '../api';
-import { clear, h, icon, toast } from '../dom';
+import { clear, h, toast } from '../dom';
 import { fmt, t } from '../i18n';
+import { badge, icon } from '../icons';
 import { NetworkMap } from '../network';
 import { checkUpdates, errorText, launcherUpdate, reducedMotion, statusLabel, store, toolState } from '../state';
 import { navigate, type View } from './view';
@@ -20,7 +21,7 @@ export function homeView(): View {
   let network: NetworkMap | null = null;
   requestAnimationFrame(() => {
     if (!canvas.isConnected) return;
-    network = new NetworkMap(canvas, { reducedMotion: reducedMotion(), accent: (id) => tools.find((x) => x.id === id)!.accent });
+    network = new NetworkMap(canvas, { reducedMotion: reducedMotion() });
   });
   const show = (tl: Tool | null) => {
     network?.setMode(tl?.id ?? null);
@@ -34,7 +35,7 @@ export function homeView(): View {
     clear(banners);
     const lu = launcherUpdate();
     if (lu) {
-      banners.append(h('div', { class: 'banner news' }, icon('download', 16),
+      banners.append(h('div', { class: 'banner news' }, icon('import', 16),
         h('span', null, fmt(d.home.launcherUpdate, { v: lu.version })),
         h('button', { class: 'btn small', type: 'button', onclick: () => api.openUrl(lu.htmlUrl).catch(err) }, d.common.releasePage)));
     }
@@ -52,7 +53,7 @@ export function homeView(): View {
     const action = s.canLaunch
       ? h('button', { class: 'btn small', type: 'button', onclick: (e: Event) => { e.stopPropagation(); launch(tl); } }, icon('play', 14), d.tools.launch)
       : s.canInstall
-        ? h('a', { class: 'btn small', href: '#/tools' }, icon('download', 14), d.tools.install)
+        ? h('a', { class: 'btn small', href: '#/tools' }, icon('import', 14), d.tools.install)
         : null;
     return h('tr', {
       class: `s-${s.key}${s.running ? ' running' : ''}`,
@@ -61,7 +62,7 @@ export function homeView(): View {
       onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter' && e.target === e.currentTarget) navigate('tools'); },
       onclick: () => navigate('tools'),
     },
-      h('td', null, h('div', { class: 'name' }, icon(tl.id, 20), h('span', null, h('strong', null, tl.name), h('small', null, role(tl))))),
+      h('td', null, h('div', { class: 'name' }, badge(tl.id, 24), h('span', null, h('strong', null, tl.name), h('small', null, role(tl))))),
       h('td', null, s.installed?.version ?? ''),
       h('td', { class: 'status' }, statusLabel(s)),
       h('td', { class: 'act' }, action));
@@ -84,11 +85,11 @@ export function homeView(): View {
   const o = d.home.outputs;
   const node = (id: string) => {
     const tl = tools.find((x) => x.id === id)!;
-    return h('a', { class: 'btn', href: '#/tools', ...showing(tl) }, icon(tl.id, 16), tl.name.replace('COYPU ', ''));
+    return h('a', { class: 'btn', href: '#/tools', ...showing(tl) }, badge(tl.id, 16), tl.name.replace('COYPU ', ''));
   };
   const data = (label: string, cls: string | null = null) => h('span', { class: cls }, label);
   const arrow = () => {
-    const a = icon('arrow', 16);
+    const a = icon('right', 16);
     a.classList.add('arrow');
     return a;
   };
@@ -105,9 +106,9 @@ export function homeView(): View {
     h('header', { class: 'view-head' },
       h('div', null, h('h1', null, d.app.name), h('p', { class: 'lead' }, d.home.lead)),
       h('div', { class: 'head-actions' },
-        h('a', { class: 'btn', href: '#/tools' }, icon('download'), d.home.ctaTools),
-        h('a', { class: 'btn', href: '#/files' }, icon('files'), d.home.ctaFiles),
-        h('a', { class: 'btn', href: '#/guides/osm-to-map' }, icon('guides'), d.home.ctaGuide))),
+        h('a', { class: 'btn', href: '#/tools' }, icon('import'), d.home.ctaTools),
+        h('a', { class: 'btn', href: '#/files' }, icon('file'), d.home.ctaFiles),
+        h('a', { class: 'btn', href: '#/guides/osm-to-map' }, icon('guide'), d.home.ctaGuide))),
     banners,
     h('div', { class: 'home-grid' },
       h('section', { class: 'dock' },

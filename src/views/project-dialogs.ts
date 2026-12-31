@@ -1,8 +1,9 @@
 // The dialogs of a project: create, add a file, record a version, share and publish.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, isAppError, type Container, type FileFacts, type Finding, type ProjectInfo, type ProjectView, type SourcePick, type Stage, type WorkingFile } from '../api';
-import { clear, h, icon, toast, visible } from '../dom';
+import { clear, h, toast, visible } from '../dom';
 import { fmt, fmtBytes, fmtDate, t } from '../i18n';
+import { icon } from '../icons';
 import { DEFAULT_PATTERN, exampleName, latest, nextNumber, nextRevision, previewName, sourceCandidates, usedValues } from '../projects';
 import { saveSettings, store, workspacePath } from '../state';
 import { field, formDialog } from './form';
@@ -55,7 +56,7 @@ export async function createProject(): Promise<ProjectView | null> {
           h('button', { class: 'btn small', type: 'button', onclick: async () => {
             const dir = await open({ directory: true, multiple: false, defaultPath: store.info.paths.workspace });
             if (typeof dir === 'string') place.textContent = parent = dir;
-          } }, icon('folder', 14), t().common.change))),
+          } }, icon('open', 14), t().common.change))),
     ],
     submitLabel: d.createSubmit,
     submit: async () => { created = await api.projectCreate(parent, fields.value()); },
@@ -86,7 +87,7 @@ function sourcePicker(p: ProjectView, own: string | null, chosen: SourcePick[], 
   const el = h('fieldset', { class: 'sources' },
     h('legend', null, d.register.sources),
     h('small', { class: 'muted' }, list.length ? d.register.sourcesHelp : d.register.noCandidates),
-    found ? h('small', { class: 'meta ok' }, icon('check', 14), d.register.sourcesFound) : null,
+    found ? h('small', { class: 'meta ok' }, icon('ok', 14), d.register.sourcesFound) : null,
     list.length ? h('div', { class: 'source-picks' }, ...list.map(({ container: c, version: v, older }) =>
       h('label', { class: 'check small' },
         h('input', { type: 'checkbox', checked: picked.has(v.id), onchange: (e: Event) => { if ((e.target as HTMLInputElement).checked) picked.add(v.id); else picked.delete(v.id); } }),
@@ -163,7 +164,7 @@ export async function addFile(p: ProjectView, from?: { file: string; title: stri
     wide: true,
     body: [
       h('p', null, h('span', { class: 'pill' }, typeLabel(facts.typeKey)), ' ', h('small', { class: 'muted' }, fmtBytes(facts.bytes)), h('br'), fmt(d.register.help, { f: facts.name })),
-      facts.knownAs ? h('p', { class: 'verdict unknown' }, icon('warn', 18), h('span', null, fmt(d.register.known, { n: facts.knownAs }))) : null,
+      facts.knownAs ? h('p', { class: 'verdict unknown' }, icon('warning', 18), h('span', null, fmt(d.register.known, { n: facts.knownAs }))) : null,
       ...name.body,
       h('div', { class: 'field-row' }, title.el, author.el),
       description.el,
@@ -235,7 +236,7 @@ export async function recordVersion(p: ProjectView, c: Container, working: Worki
             } catch (e) {
               toast(isAppError(e) ? fmt((t().errors as Record<string, string>)[e.code] ?? t().errors.generic, { d: e.detail }) : String(e), 'error');
             }
-          } }, icon('files', 14), d.record.fromFile)),
+          } }, icon('file', 14), d.record.fromFile)),
         h('small', { class: 'muted' }, d.record.fileHelp)),
       place,
       note.el,
@@ -270,19 +271,19 @@ export async function moveOn(p: ProjectView, c: Container, to: Exclude<Stage, 'w
     clear(list);
     const warnings = findings.filter((f) => !f.error);
     list.append(
-      ...findings.filter((f) => f.error).map((f) => h('p', { class: 'verdict mismatch' }, icon('x', 18), h('span', null, findingText(f.code, f.detail)))),
+      ...findings.filter((f) => f.error).map((f) => h('p', { class: 'verdict mismatch' }, icon('error', 18), h('span', null, findingText(f.code, f.detail)))),
       ...(warnings.length ? [h('small', { class: 'muted' }, m.accept)] : []),
       ...warnings.map((f) => h('label', { class: 'verdict unknown' },
         h('input', { type: 'checkbox', checked: accepted.has(f.code), onchange: (e: Event) => { if ((e.target as HTMLInputElement).checked) accepted.add(f.code); else accepted.delete(f.code); } }),
         h('span', null, findingText(f.code, f.detail)))),
-      ...(findings.length ? [] : [h('p', { class: 'verdict verified' }, icon('shield', 18), h('span', null, m.clean))]));
+      ...(findings.length ? [] : [h('p', { class: 'verdict verified' }, icon('ok', 18), h('span', null, m.clean))]));
   };
   const check = async (person: string) => {
     try {
       show(await api.containerCheck(p.path, c.id, to, person));
     } catch (e) {
       clear(list);
-      list.append(h('p', { class: 'verdict mismatch' }, icon('x', 18), h('span', null, String(isAppError(e) ? (t().errors as Record<string, string>)[e.code] ?? e.code : e))));
+      list.append(h('p', { class: 'verdict mismatch' }, icon('error', 18), h('span', null, String(isAppError(e) ? (t().errors as Record<string, string>)[e.code] ?? e.code : e))));
     }
   };
   const codes = Object.entries(d.suit).filter(([k]) => (share ? k.startsWith('S') : !k.startsWith('S')));

@@ -1,8 +1,9 @@
 // Projects: the list of projects on this computer, and one project with its files, states and history.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, isAppError, type Container, type HistoryEvent, type ProjectIssue, type ProjectView, type RecentProject, type SourceView, type Transmittal, type Version, type WorkingFile } from '../api';
-import { clear, h, icon, modal, toast } from '../dom';
+import { clear, h, modal, toast } from '../dom';
 import { fmt, fmtBytes, fmtDate, plural, t } from '../i18n';
+import { icon } from '../icons';
 import { latest, STAGES, usedIn } from '../projects';
 import { errorText, store, tool, toolState } from '../state';
 import { typeLabel } from './preview';
@@ -43,8 +44,8 @@ function listView(): View {
       h('small', { class: 'muted' }, fmt(d.opened, { d: fmtDate(p.openedAt, true) }))),
     h('div', { class: 'actions' },
       h('button', { class: 'btn primary', type: 'button', onclick: () => navigate(link(p.path)) }, t().common.open),
-      h('button', { class: 'icon-btn', type: 'button', title: t().common.openFolder, 'aria-label': `${t().common.openFolder}: ${p.name}`, onclick: () => api.openFolder(p.path).catch(err) }, icon('folder', 17)),
-      h('button', { class: 'icon-btn', type: 'button', title: d.forget, 'aria-label': `${d.forget}: ${p.name}`, onclick: () => forget(p) }, icon('x', 17))));
+      h('button', { class: 'icon-btn', type: 'button', title: t().common.openFolder, 'aria-label': `${t().common.openFolder}: ${p.name}`, onclick: () => api.openFolder(p.path).catch(err) }, icon('open', 17)),
+      h('button', { class: 'icon-btn', type: 'button', title: d.forget, 'aria-label': `${d.forget}: ${p.name}`, onclick: () => forget(p) }, icon('close', 17))));
 
   async function load() {
     try {
@@ -91,8 +92,8 @@ function listView(): View {
       h('header', { class: 'view-head' },
         h('div', null, h('h1', null, d.title), h('p', { class: 'lead' }, `${d.lead} ${d.standard}`)),
         h('div', { class: 'head-actions' },
-          h('button', { class: 'btn', type: 'button', onclick: create }, icon('plus', 16), d.create),
-          h('button', { class: 'btn', type: 'button', onclick: openFolder }, icon('folder', 16), d.open))),
+          h('button', { class: 'btn', type: 'button', onclick: create }, icon('add', 16), d.create),
+          h('button', { class: 'btn', type: 'button', onclick: openFolder }, icon('open', 16), d.open))),
       body, you),
   };
 }
@@ -129,11 +130,11 @@ function projectView(path: string, selectedId: string | null): View {
         p?.description ? h('p', { class: 'lead' }, p.description) : null,
         h('code', { class: 'path' }, path)),
       h('div', { class: 'head-actions' },
-        h('button', { class: 'btn', type: 'button', disabled: !p, onclick: () => act(add) }, icon('plus', 16), d.add),
+        h('button', { class: 'btn', type: 'button', disabled: !p, onclick: () => act(add) }, icon('add', 16), d.add),
         h('div', { class: 'head-links' },
           h('button', { class: 'link', type: 'button', disabled: !p, onclick: () => act(() => editProject(project!)) }, icon('edit', 15), d.details),
-          h('button', { class: 'link', type: 'button', disabled: !p, onclick: verify }, icon('shield', 15), d.verify),
-          h('button', { class: 'link', type: 'button', onclick: () => api.openFolder(path).catch(err) }, icon('folder', 15), t().common.openFolder),
+          h('button', { class: 'link', type: 'button', disabled: !p, onclick: verify }, icon('verify', 15), d.verify),
+          h('button', { class: 'link', type: 'button', onclick: () => api.openFolder(path).catch(err) }, icon('open', 15), t().common.openFolder),
           h('button', { class: 'link', type: 'button', onclick: () => load() }, icon('refresh', 15), d.refresh))));
   };
 
@@ -147,7 +148,7 @@ function projectView(path: string, selectedId: string | null): View {
     if (!project) return;
     const texts = new Set(project.issues.map(issueText));
     if (project.conflict) texts.add(d.issue.conflict);
-    for (const text of texts) issues.append(h('div', { class: 'banner accent' }, icon('warn', 18), h('span', null, text)));
+    for (const text of texts) issues.append(h('div', { class: 'banner accent' }, icon('warning', 18), h('span', null, text)));
   };
 
   const flag = (c: Container) =>
@@ -176,8 +177,8 @@ function projectView(path: string, selectedId: string | null): View {
     if (!project) return;
     const x = d.transmittal;
     sentHead.append(
-      h('button', { class: 'btn small', type: 'button', onclick: () => act(handOver) }, icon('plus', 14), x.add),
-      h('button', { class: 'btn small ghost', type: 'button', onclick: () => act(() => checkReceived(project!)) }, icon('shield', 14), x.check));
+      h('button', { class: 'btn small', type: 'button', onclick: () => act(handOver) }, icon('add', 14), x.add),
+      h('button', { class: 'btn small ghost', type: 'button', onclick: () => act(() => checkReceived(project!)) }, icon('verify', 14), x.check));
     if (!project.transmittals.length) sent.append(h('p', { class: 'muted' }, x.none));
     for (const s of project.transmittals) {
       const active = s.id === selected;
@@ -215,10 +216,10 @@ function projectView(path: string, selectedId: string | null): View {
     const x = d.working;
     const doc = w.coypub;
     return h('div', { class: 'working' },
-      w.exists && w.changed === null ? null : h('p', { class: `meta ${w.changed || !w.exists ? 'warn' : 'ok'}` }, icon(w.changed || !w.exists ? 'warn' : 'check', 15),
+      w.exists && w.changed === null ? null : h('p', { class: `meta ${w.changed || !w.exists ? 'warn' : 'ok'}` }, icon(w.changed || !w.exists ? 'warning' : 'ok', 15),
         !w.exists ? x.missing : w.changed ? x.changed : fmt(x.same, { r: latest(c, 'wip')?.revision ?? '' })),
-      doc ? h('p', { class: 'meta' }, icon('cube', 15), fmt(x.builder, { v: doc.toolVersion, t: fmtDate(doc.savedAt, true), r: doc.revision })) : null,
-      doc?.linkedFiles ? h('p', { class: 'meta warn' }, icon('link', 15), findingText('linkedFiles', String(doc.linkedFiles))) : null,
+      doc ? h('p', { class: 'meta' }, icon('model', 15), fmt(x.builder, { v: doc.toolVersion, t: fmtDate(doc.savedAt, true), r: doc.revision })) : null,
+      doc?.linkedFiles ? h('p', { class: 'meta warn' }, icon('warning', 15), findingText('linkedFiles', String(doc.linkedFiles))) : null,
       w.lock ? lockNote(w.lock) : null);
   };
 
@@ -231,7 +232,7 @@ function projectView(path: string, selectedId: string | null): View {
     h('td', null, v.person ?? ''),
     h('td', null, v.note),
     h('td', null, h('button', { class: 'link mono', type: 'button', title: v.sha256, 'aria-label': `${t().common.copied}: SHA-256 ${v.revision}`, onclick: () => navigator.clipboard.writeText(v.sha256).then(() => toast(t().common.copied, 'ok', 1500)).catch(err) }, v.sha256.slice(0, 8))),
-    h('td', null, h('button', { class: 'icon-btn', type: 'button', title: `${t().common.reveal} (${fmtBytes(v.bytes)})`, 'aria-label': `${t().common.reveal}: ${v.revision}`, onclick: () => api.containerReveal(path, c.id, v.id).catch(err) }, icon('folder', 15))));
+    h('td', null, h('button', { class: 'icon-btn', type: 'button', title: `${t().common.reveal} (${fmtBytes(v.bytes)})`, 'aria-label': `${t().common.reveal}: ${v.revision}`, onclick: () => api.containerReveal(path, c.id, v.id).catch(err) }, icon('open', 15))));
 
   const renderPanel = () => {
     const keepOpen = panel.querySelector<HTMLDetailsElement>('details.history')?.open ?? false;
@@ -252,17 +253,17 @@ function projectView(path: string, selectedId: string | null): View {
     const used = usedIn(p, c.id);
     const actions: (HTMLElement | null)[] = [
       BUILDER_TYPES.includes(c.typeKey)
-        ? h('button', { class: 'btn', type: 'button', disabled: !builderReady(), title: builderReady() ? null : t().errors.no_checkout, onclick: () => openInBuilder(c) }, icon('cube', 16), fmt(t().tools.openWith, { name: 'COYPU Builder' }))
+        ? h('button', { class: 'btn', type: 'button', disabled: !builderReady(), title: builderReady() ? null : t().errors.no_checkout, onclick: () => openInBuilder(c) }, icon('model', 16), fmt(t().tools.openWith, { name: 'COYPU Builder' }))
         : null,
-      h('button', { class: 'btn', type: 'button', disabled: stuck, onclick: () => act(() => recordVersion(p, c, working?.id === c.id ? working.file : null)) }, icon('plus', 16), d.actions.record),
-      h('button', { class: 'btn', type: 'button', disabled: stuck, onclick: () => act(() => moveOn(p, c, 'shared')) }, icon('upload', 16), d.actions.share),
+      h('button', { class: 'btn', type: 'button', disabled: stuck, onclick: () => act(() => recordVersion(p, c, working?.id === c.id ? working.file : null)) }, icon('add', 16), d.actions.record),
+      h('button', { class: 'btn', type: 'button', disabled: stuck, onclick: () => act(() => moveOn(p, c, 'shared')) }, icon('export', 16), d.actions.share),
       h('button', { class: 'btn', type: 'button', disabled: stuck || !latest(c, 'shared'), onclick: () => act(() => moveOn(p, c, 'published')) }, icon('check', 16), d.actions.publish),
       h('button', { class: 'btn ghost', type: 'button', disabled: stuck, onclick: () => act(() => editDetails(p, c)) }, icon('edit', 16), d.actions.edit),
       // Others may refer to the name of a shared file, so it stays; two files with one name are the exception
       c.versions.every((v) => v.stage === 'wip') || p.issues.some((i) => i.code === 'duplicateName' && i.container === c.id)
         ? h('button', { class: 'btn ghost', type: 'button', disabled: stuck, onclick: () => act(() => renameContainer(p, c)) }, icon('edit', 16), d.actions.rename)
         : null,
-      h('button', { class: 'btn ghost', type: 'button', onclick: () => api.containerReveal(path, c.id, null).catch(err) }, icon('folder', 16), t().common.reveal),
+      h('button', { class: 'btn ghost', type: 'button', onclick: () => api.containerReveal(path, c.id, null).catch(err) }, icon('open', 16), t().common.reveal),
     ];
     const archived = c.versions.filter((v) => v.state === 'archived' && !v.setAside).length;
     const col = d.col;
@@ -295,7 +296,7 @@ function projectView(path: string, selectedId: string | null): View {
   };
 
   const conflictBox = (c: Container) => h('section', { class: 'conflict-box' },
-    h('h3', null, icon('warn', 18), d.conflictBox.title),
+    h('h3', null, icon('error', 18), d.conflictBox.title),
     h('p', null, d.conflictBox.help),
     h('ul', { class: 'plain' }, ...c.conflict.map((e) => h('li', { class: 'end' },
       h('div', null, h('strong', null, eventText(e)), h('br'), h('small', { class: 'muted' }, `${e.author}, ${fmtDate(e.time, true)}`), e.note && !['describe', 'rename'].includes(e.kind) ? h('div', null, e.note) : null),
@@ -349,7 +350,7 @@ function projectView(path: string, selectedId: string | null): View {
     } catch (e) {
       if (disposed) return;
       clear(panel);
-      panel.append(h('p', { class: 'verdict mismatch' }, icon('warn', 16), h('span', null, errorText(e))));
+      panel.append(h('p', { class: 'verdict mismatch' }, icon('error', 16), h('span', null, errorText(e))));
     } finally {
       loading = false;
     }
