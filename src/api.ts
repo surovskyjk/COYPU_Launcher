@@ -110,6 +110,8 @@ export interface AlignmentPreview {
   counts: { lines: number; spirals: number; curves: number };
   minRadius: number | null;
   plan: [number, number, number][];
+  /** Distance from the start in metres, 1/radius; right curves positive */
+  curvature: [number, number][];
   profile: [number, number][];
   profileName: string | null;
 }

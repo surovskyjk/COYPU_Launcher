@@ -66,7 +66,8 @@ npm run tauri build      # Windows installer in src-tauri/target/release/bundle/
 |---|---|
 | `src-tauri/src/` | Rust back end: GitHub releases (`github.rs`), verified install and rollback (`install.rs`), file previews (`preview.rs`), workspace and folders (`workspace.rs`), starting tools (`launch.rs`), whether another program still runs (`process.rs`), projects (`project/`), a small read-only SQLite reader for `.coypub` (`sqlite.rs`) |
 | `src-tauri/catalog.json` | The tool catalogue: repositories, release asset names, how each tool starts |
-| `src/` | TypeScript interface; `src/views/` one file per screen, `src/network.ts` the network map, `src/styles/main.css` the layout |
+| `src/` | TypeScript interface; `src/views/` one file per screen, `src/map.ts` the railway map, `src/own-lines.ts` the lines of the projects, `src/styles/main.css` the layout |
+| `src/data/` | Lines and stations of the railway map, from OpenStreetMap; [how they were made](src/data/README.md) |
 | `src/coypu/` | Colours, font, icons and logo, copied from the [COYPU design manual](https://github.com/surovskyjk/COYPU_UI); do not edit them here |
 | `src/i18n/` | Czech, English and German texts (`en.ts` is the reference; a test keeps the three in step) |
 | `src/content/` | Academy articles, glossary and guides |
@@ -77,7 +78,9 @@ Releases are built by GitHub Actions from a `v*.*.*` tag and published with a `S
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE). Third-party components and data: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+MIT — see [LICENSE](LICENSE). The data of the railway map are © OpenStreetMap contributors under the
+[Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Third-party components and data:
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 The engineering results of the COYPU tools must be checked by a qualified person.
 
 ---
@@ -136,5 +139,7 @@ Viz anglický oddíl [Build from source](#build-from-source) — příkazy jsou 
 
 ## Licence
 
-MIT — viz [LICENSE](LICENSE). Komponenty a data třetích stran: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+MIT — viz [LICENSE](LICENSE). Data železniční mapy jsou © přispěvatelé OpenStreetMap pod licencí
+[Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Komponenty a data třetích stran:
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 Inženýrské výsledky nástrojů COYPU musí zkontrolovat kvalifikovaná osoba.

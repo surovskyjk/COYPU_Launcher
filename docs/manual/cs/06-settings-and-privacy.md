@@ -8,7 +8,7 @@
 
 Každá změna se uloží okamžitě.
 
-**Jazyk** — Čeština, English nebo Deutsch. Totéž jako přepínač **CS / EN / DE** ve stavovém řádku. Příručky
+**Jazyk** — Čeština, English nebo Deutsch. Totéž jako **Jazyk** na dolním konci nabídky. Příručky
 nástrojů existují česky a anglicky; při němčině launcher otevírá anglické příručky.
 
 **Aktualizace**
@@ -25,8 +25,8 @@ režimem aplikací ve Windows (**Nastavení → Přizpůsobení → Barvy**).
 
 ![Úvodní obrazovka v tmavém motivu](../img/cs/01-home-dark.png)
 
-**Animace** — **Podle systému** (výchozí), **Omezené** nebo **Vypnuté**. Týká se vlaků
-a vykreslování mapy sítě.
+**Animace** — **Podle systému** (výchozí), **Omezené** nebo **Vypnuté**. Týká se drobných
+pohybů rozhraní.
 
 **Zdrojový kód COYPU Builder** — složka git repozitáře COYPU Builder, ze které ho launcher spouští (viz
 [Úvod a nástroje](02-home-and-tools.md#coypu-builder-ze-zdrojového-kódu)). **Změnit…** ji vybere, **Zapomenout
@@ -102,7 +102,8 @@ musí zkontrolovat kvalifikovaná osoba.
 ## Ovládání klávesnicí
 
 - **Tab** a **Shift+Tab** přecházejí mezi ovládacími prvky; prvek se zaměřením je orámován.
-- První **Tab** na obrazovce nabídne **Přeskočit na obsah**, které přeskočí záložky.
-- **Enter** nebo **mezerník** aktivuje tlačítka a zaškrtávací políčka; **Enter** otevírá odkazy a z řádku
-  tabulky na úvodní obrazovce obrazovku **Nástroje**.
-- **Esc** zavře dialog.
+- První **Tab** na obrazovce nabídne **Přeskočit na obsah**, které přeskočí nabídku.
+- **Enter** nebo **mezerník** aktivuje tlačítka a zaškrtávací políčka; **Enter** otevírá odkazy.
+- V železniční mapě šipky posouvají mapu, **+** a **−** mění měřítko a **0** ukáže celou síť. **Tab** přejde na tratě
+  vašich projektů a **Enter** projekt otevře. Každou jinou trať a stanici najde vyhledávací pole.
+- **Esc** zavře dialog a seznam hledání a opustí trať vybranou v mapě.

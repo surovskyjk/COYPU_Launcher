@@ -15,7 +15,8 @@ function leaves(obj: unknown, prefix = ''): Map<string, string> {
   return out;
 }
 
-const placeholders = (s: string) => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort().join(',');
+/** Without {z}: the Czech preposition z or ze, a word the other languages do not have */
+const placeholders = (s: string) => [...new Set([...s.matchAll(/\{((?!z\})\w+)\}/g)].map((m) => m[1]))].sort().join(',');
 const forms: Record<string, number> = { en: 2, cs: 3, de: 2 };
 
 describe('translations', () => {
@@ -45,10 +46,11 @@ describe('translations', () => {
 
 describe('plural', () => {
   it('picks one, few and other in Czech and one and other in English', async () => {
-    const { plural, setLang } = await import('./index');
+    const { czechOf, plural, setLang } = await import('./index');
     setLang('cs');
     expect([1, 2, 4, 5, 0].map((n) => plural(cs.folders.files, n))).toEqual(['1 soubor', '2 soubory', '4 soubory', '5 souborů', '0 souborů']);
-    expect(plural(cs.guides.progress, 1, { d: 0 })).toBe('0 z 1 kroku');
+    const steps = (d: number, n: number) => plural(cs.guides.progress, n, { d, z: czechOf(n) });
+    expect([steps(0, 1), steps(2, 5), steps(2, 6), steps(2, 17), steps(1, 3)]).toEqual(['0 z 1 kroku', '2 z 5 kroků', '2 ze 6 kroků', '2 ze 17 kroků', '1 ze 3 kroků']);
     setLang('en');
     expect([1, 3].map((n) => plural(en.folders.files, n))).toEqual(['1 file', '3 files']);
     setLang('de');

@@ -2,60 +2,59 @@
 
 [Obsah](index.md) · Předchozí: [Instalace](01-installation.md) · Další: [Soubory](03-files.md)
 
-Záložky nahoře vedou na všechny obrazovky: **Úvod**, **Nástroje**, **Projekty**, **Soubory**, **Návody**,
-**Akademie** a **Data a složky**, vpravo **Nastavení** a **O aplikaci**. Pod záložkami má každá obrazovka lištu se
-svým názvem a svými příkazy.
+Nabídka vlevo vede na všechny obrazovky: **Úvod**, **Nástroje**, **Projekty**, **Soubory**, **Návody**, **Akademie**
+a **Data a složky**, na jejím dolním konci jsou **Nastavení**, **O aplikaci** a **Jazyk**. V okně užším než 1000 pixelů
+zůstanou jen kresby; najeďte na kresbu a ukáže svůj název.
 
-Stavový řádek dole ukazuje pracovní složku (kliknutím ji otevřete), kdy launcher naposledy ověřil aktualizace a které
-nástroje běží. Vpravo v něm je přepínač jazyka **CS / EN / DE** a verze launcheru.
+Stavový řádek dole ukazuje, kdy launcher naposledy ověřil aktualizace, pracovní složku (kliknutím ji otevřete), které
+nástroje běží, a vpravo verzi launcheru.
 
 ## Úvodní obrazovka
 
 ![Úvodní obrazovka](../img/cs/01-home.png)
 
-Příkazy vpravo nahoře vedou k nejčastějším úkolům:
+### Železniční mapa
 
-- **Instalovat nástroje** otevře obrazovku **Nástroje**,
-- **Náhled souboru** otevře obrazovku **Soubory**,
-- **Projít návod** otevře návod *Z OpenStreetMap do mapy jízdních dob*.
+Mapa ukazuje železniční tratě v Česku, které jsou v provozu, a modře tratě projektů na tomto počítači. Je součástí
+launcheru a funguje i bez internetu.
+
+- **Všechny tratě** a **Moje tratě** nad mapou volí, co vynikne: celá síť, nebo jen tratě vašich projektů, i těch
+  v zahraničí.
+- **Hledat trať, stanici nebo projekt** najde trať podle čísla nebo názvu, stanici nebo zastávku a projekt. Diakritika
+  není nutná. Vyberte šipkami a klávesou **Enter**, nebo kliknutím.
+- **Kliknutí na modrou trať otevře její projekt.** Leží-li na tom místě více projektů, vypíše je panel vpravo.
+- Kliknutí na jinou trať ji vyznačí a ukáže její číslo, název a délku v mapě. **Nový projekt…** pak založí projekt
+  s názvem této trati. Nic nevznikne dřív, než okno potvrdíte.
+- Kolečko myši a tlačítka vpravo nahoře mění měřítko; tažením mapu posunete. Názvy stanic a zastávek se objeví
+  po přiblížení.
+
+![Trať bez projektu](../img/cs/02-home-line.png)
+
+Trať projektu se bere z jeho souborů: z osy v LandXML, jinak z projektu COYPU Feeder nebo COYPU Speed. Launcher je jen
+čte. Chybí-li trať, panel vpravo řekne proč, například že projekt ještě nemá osu koleje, nebo že souřadnicový systém
+souboru launcher nezná. Zná S-JTSK / Krovak East North (EPSG:5514), UTM na ETRS89 nebo WGS 84 a zeměpisné souřadnice.
+
+Tratě, jejich čísla a stanice pocházejí od © přispěvatelů OpenStreetMap a jsou zjednodušené. Číslo nebo název se může
+lišit od nejnovějšího jízdního řádu. **Z této mapy neberte délky ani polohy pro návrh.**
+
+### Naposledy otevřený projekt
+
+Panel vpravo ukazuje projekt, který jste otevřeli naposledy:
+
+- **pás osy**: křivost koleje, pravé oblouky nad čarou a levé pod ní, stanice jako kroužky,
+- **cestu od osy k modelu**: **Osa koleje**, **Převýšení, rychlost a jízdní doba** a **3D model**, každý krok s nejnovější
+  revizí. Krok, jehož zdroj má novější revizi, je **Neaktuální**. Kliknutím na krok otevřete jeho soubor v projektu,
+- **Kontroly vedle modelu**: **Dotčené pozemky** (COYPU Cadastre) a **Spodek a svršek** (COYPU Designer, který zatím
+  nevyšel).
+
+**Otevřít projekt** ho otevře, **Jiný projekt…** vede na seznam [projektů](08-projects.md). Níže je návod, který jste
+začali. Bez projektu panel nabízí **Nový projekt…**, **Otevřít projekt…** a návod *První kroky*.
 
 ### Nástroje
 
-Tabulka vypisuje nástroje. Sloupec **Verze** ukazuje nainstalovanou verzi a **Stav** říká, co lze s nástrojem dělat:
-
-| Stav | Význam |
-|---|---|
-| **Připraven** | Nainstalováno a připraveno ke spuštění. |
-| **Aktualizace &lt;verze&gt;** | Je k dispozici novější vydání. |
-| **Spuštěno** | Nástroj běží (spuštěný z launcheru). |
-| **Nenainstalováno** | Vydání existuje; klikněte na **Nainstalovat**. |
-| **Neověřeno** | Launcher se GitHubu ještě nezeptal; klikněte na **Zkontrolovat aktualizace**. |
-| **Teď nelze ověřit** | Příliš mnoho dotazů na GitHub z vaší sítě za poslední hodinu; zkuste to později. |
-| **Kontrola selhala** | GitHub nebyl dostupný; viz [Řešení potíží](07-troubleshooting.md). |
-| **Zatím neveřejné** | Repozitář je zatím soukromý; launcher ho nemůže stáhnout. |
-| **Zatím bez vydání** | Repozitář nemá zveřejněné vydání. |
-| **Ve vývoji** | Bez instalovatelného vydání; vývojáři ho spouštějí ze zdrojového kódu (COYPU Builder). |
-| **Ze zdrojového kódu** | COYPU Builder se spouští ze zvolené složky se zdrojovým kódem. |
-| **Připravujeme** | Ohlášeno, zatím není k dispozici (COYPU Designer). |
-
-**Spustit** nástroj spustí; **Nainstalovat** i kliknutí na řádek otevřou obrazovku **Nástroje**.
-
-### Železniční síť
-
-![Co dělá COYPU Karto se sítí](../img/cs/02-home-network.png)
-
-Mapa ukazuje hlavní tratě české železniční sítě s jedoucími vlaky. Najeďte ukazatelem na nástroj, v tabulce nebo
-v řetězci pod ní, a mapa ukáže, co nástroj s tratí udělá: COYPU Karto například vykreslí jízdní doby z Prahy. Přejeďte
-ukazatelem po mapě a uvidíte názvy stanic; kliknutím na stanici z ní vypravíte vlak.
-
-Pokud vás animace ruší, zvolte **Omezené** nebo **Vypnuté** v **Nastavení → Animace**. Při volbě **Podle systému** je launcher omezí, když mají Windows vypnuté *Efekty animace*
-(**Nastavení → Přístupnost → Vizuální efekty**).
-
-### Řetězec
-
-**Od OpenStreetMap k mapě a 3D modelu** ukazuje, jak si nástroje předávají data: data OSM → COYPU Feeder → LandXML →
-COYPU Speed → `.coypu` → COYPU Karto → mapa, s odbočkami COYPU Builder (3D model), COYPU Designer (spodek a svršek)
-a COYPU Cadastre (pozemky). Kliknutím na nástroj v řetězci otevřete obrazovku **Nástroje**.
+Lišta pod mapou obsahuje nástroje v pořadí, v jakém si předávají data, **Od mapy k modelu**: COYPU Feeder, COYPU Speed,
+COYPU Karto a COYPU Builder. **Kontroly vedle modelu** jsou COYPU Cadastre a COYPU Designer. **Spustit** nástroj spustí;
+název nástroje, **Nainstalovat** a **Aktualizovat na &lt;verze&gt;** vedou k němu na obrazovku **Nástroje**.
 
 Je-li automatická kontrola aktualizací vypnutá a launcher ještě nemá informace o vydáních, ukáže úvodní
 obrazovka **Automatická kontrola aktualizací je vypnutá.** s tlačítkem **Zkontrolovat aktualizace**.
@@ -70,7 +69,24 @@ nástroje**. **Zkontrolovat aktualizace** vpravo nahoře se zeptá GitHubu na ne
 
 U každého nástroje je vlevo popis, uprostřed stav s nainstalovanou verzí (**Nainstalováno 1.3.0, kontrolní součet
 ověřen**) a nejnovějším vydáním (**Nejnovější 1.3.0, vydáno 10. 10. 2026**) a vpravo tlačítko pro to, co lze právě
-udělat. Pod popisem jsou odkazy: **Příručka** (příručka nástroje na GitHubu, česky nebo anglicky podle jazyka
+udělat. Stavy jsou tyto:
+
+| Stav | Význam |
+|---|---|
+| **Připraven** | Nainstalováno a připraveno ke spuštění. |
+| **Aktualizace &lt;verze&gt;** | Je k dispozici novější vydání. |
+| **Spuštěno** | Nástroj běží (spuštěný z launcheru). |
+| **Nenainstalováno** | Vydání existuje; klikněte na **Nainstalovat**. |
+| **Neověřeno** | Launcher se GitHubu ještě nezeptal; klikněte na **Zkontrolovat aktualizace**. |
+| **Teď nelze ověřit** | Příliš mnoho dotazů na GitHub z vaší sítě za poslední hodinu; zkuste to později. |
+| **Kontrola selhala** | GitHub nebyl dostupný; viz [Řešení potíží](07-troubleshooting.md). |
+| **Zatím neveřejné** | Program je zatím soukromý; launcher ho nemůže stáhnout. |
+| **Zatím bez vydání** | Nástroj nemá zveřejněné vydání. |
+| **Ve vývoji** | Bez instalovatelného vydání; vývojáři ho spouštějí ze zdrojového kódu (COYPU Builder). |
+| **Ze zdrojového kódu** | COYPU Builder se spouští ze zvolené složky se zdrojovým kódem. |
+| **Zatím nevydán** | Ohlášeno, zatím není k dispozici (COYPU Designer). |
+
+Pod popisem jsou odkazy: **Příručka** (příručka nástroje na GitHubu, česky nebo anglicky podle jazyka
 rozhraní), **Zdrojový kód**, **Stránka vydání**, **Nainstalovat ze staženého souboru…**, **Instalační složka**
 a **Odinstalovat**. **Poznámky k vydání** rozbalí poznámky k nejnovějšímu vydání.
 
@@ -156,7 +172,7 @@ Aby ho mohl spouštět launcher:
 ### COYPU Designer
 
 COYPU Designer, nástroj pro návrh a posouzení železničního spodku a svršku, připravujeme. V seznamu má stav
-**Připravujeme**; jakmile vyjde, objeví se jako běžný nástroj.
+**Zatím nevydán**; jakmile vyjde, objeví se jako běžný nástroj.
 
 ### COYPU Cadastre
 

@@ -7,7 +7,7 @@ import { badge, icon } from '../icons';
 import { checkUpdates, errorText, manualUrl, openUrl, REPO_URL, saveSettings, statusLabel, store, toolState } from '../state';
 import type { View } from './view';
 
-export function toolsView(): View {
+export function toolsView(params: string[] = []): View {
   const d = t();
   const head = h('header', { class: 'view-head' });
   const lists = h('div');
@@ -95,7 +95,7 @@ export function toolsView(): View {
 
     const note = tool.launch?.console ? d.tools.consoleNote : tool.id === 'karto' ? d.tools.browserNote : null;
 
-    return h('article', { class: `tool s-${s.key}${s.running ? ' running' : ''}` },
+    return h('article', { id: `tool-${tool.id}`, tabindex: '-1', class: `tool s-${s.key}${s.running ? ' running' : ''}` },
       badge(tool.id, 24),
       h('div', { class: 'tool-main' },
         h('h3', null, tool.name, h('small', null, roles[tool.id].role)),
@@ -241,5 +241,13 @@ export function toolsView(): View {
   }
 
   render();
+  // The home screen links to one tool
+  if (params[0]) {
+    requestAnimationFrame(() => {
+      const el = lists.querySelector<HTMLElement>(`[id="tool-${CSS.escape(params[0])}"]`);
+      el?.scrollIntoView({ block: 'center' });
+      el?.focus({ preventScroll: true });
+    });
+  }
   return { el: h('div', { class: 'view tools' }, head, lists), update: render };
 }

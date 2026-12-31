@@ -71,6 +71,9 @@ export function plural(forms: string, n: number, values: Record<string, string |
   return fmt(form, { ...values, n: fmtNumber(n) });
 }
 
+/** The Czech "z" is said "ze" before some numbers: "2 ze 17 kroků", but "2 z 5 kroků". */
+export const czechOf = (n: number): string => ([2, 3, 4, 6, 7, 12, 13, 14, 16, 17].includes(n) || (n >= 20 && n < 50) || (n >= 60 && n < 80) ? 'ze' : 'z');
+
 /** Decimal comma and thousands with a narrow space in Czech and German, a point and a comma in English; a real minus. */
 export function fmtNumber(n: number, digits = 0): string {
   const parts = new Intl.NumberFormat(locale(), { maximumFractionDigits: digits, minimumFractionDigits: digits, signDisplay: 'negative' }).formatToParts(n);

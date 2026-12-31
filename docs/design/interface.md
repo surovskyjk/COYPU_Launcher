@@ -19,6 +19,33 @@ Nobody edits the copies. [`src/coypu/README.md`](../../src/coypu/README.md) says
 The program icon in `src-tauri/icons/` is made from the logo of the Launcher: 16 px from `logo/icon-16`, 24 and 32 px from
 `logo/icon-small`, bigger ones from `logo/icon`.
 
+## The frame
+
+A menu of 208 px on the left with the drawing and the name of every screen, the content, and the status bar. Below 1000 px
+of width the menu shows only the drawings, 56 px wide. The commands of a screen stand in the bar with its name; on the home
+screen they stand above the map.
+
+**Every screen has to work from 1280 × 720 pixels at 100 % down to 900 × 440**, in Czech, English and German: nothing is cut
+off, nothing scrolls sideways except a table in its own frame.
+
+## The home screen
+
+The railway map, approved from three pictures on 2026-12-31.
+
+| Part | Where | Rules |
+|---|---|---|
+| Map | [`src/map.ts`](../../src/map.ts) | SVG, so the stylesheet colours it in every theme. An own line is blue and 4 px, the chosen line ink and 3.5 px, all others 1 px. No name covers an own line or the chosen line. A click on an own line opens its project |
+| Lines and stations | [`src/data/`](../../src/data/README.md) | From OpenStreetMap, part of the app, no request. **No invented lines.** The credit stays on the map |
+| Lines of the projects | [`src/own-lines.ts`](../../src/own-lines.ts), [`src/geo.ts`](../../src/geo.ts) | Read from the files of the project, never written. An unknown coordinate system means no line and a sentence that says so, never a guess |
+| Alignment strip | [`src/strip.ts`](../../src/strip.ts) | Right curves above the line, left ones below, stations as rings |
+| The way of a project | [`src/workflow.ts`](../../src/workflow.ts) | Alignment, speed, model; beside the model the checks: affected land (Cadastre), substructure and superstructure (Designer). The states come from the record of the project |
+| Tools | [`src/views/home.ts`](../../src/views/home.ts) | One tool, one column: badge, version, what it does, one button |
+
+One filled button: **Open the project**, or **New project…** when there is none.
+
+COYPU Designer covers substructure and superstructure. Later it is meant to cover all dimensioning and calculation tasks
+about railway structures. The Launcher shows what it does, not what is planned.
+
 ## Texts, numbers and units
 
 [`docs/language.md`](https://github.com/surovskyjk/COYPU_UI/blob/main/docs/language.md) of the manual holds the rules and
@@ -39,7 +66,9 @@ These values and drawings are the Launcher's own until the manual has them:
 
 - a font with letters of equal width for paths, codes and checksums: Consolas,
 - the colour that covers the screen under an open window,
-- the icons `code`, `info`, `lock`, `map`, `refresh` and `verify`.
+- the icons `code`, `info`, `lock`, `map`, `refresh` and `verify`,
+- the styles of a railway map: an ordinary line, a line under the pointer, the chosen line, a line of a project,
+- what the menu does in a narrow window.
 
 ## Theme
 
@@ -49,8 +78,8 @@ four accents and three sets of chart colours. The styles are ready for them; the
 
 ## Not converted yet
 
-The layout is still the older one: tabs at the top, a bar of commands on every screen, several filled buttons on **Tools**.
-It changes screen by screen. The schematic network on the home screen goes away with the new main screen.
+The home screen and the frame follow the manual. The other screens keep their older arrangement inside the new frame: icons
+over labels in the bar of commands, several filled buttons on **Tools**. They change one by one.
 
 ## Pictures of the manual
 
