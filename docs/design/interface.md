@@ -27,6 +27,9 @@ screen they stand above the map.
 
 **Every screen has to work from 1280 × 720 pixels at 100 % down to 900 × 440**, in Czech, English and German: nothing is cut
 off, nothing scrolls sideways except a table in its own frame.
+The first window is 1400 × 880, or smaller where the screen without the taskbar is smaller (`preventOverflow` in
+[`tauri.conf.json`](../../src-tauri/tauri.conf.json)). 900 × 440 is its smallest size, because Full HD at 200 % leaves about
+960 × 460.
 
 ## The home screen
 
