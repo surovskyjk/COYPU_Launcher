@@ -1,9 +1,10 @@
 // Academy: short articles on railway engineering, a three-language glossary, the manuals and sources.
 import { articles, glossary, sourceGroups } from '../content/academy';
 import type { Article, Source } from '../content/types';
-import { clear, h, md, toast } from '../dom';
+import { clear, h, md, nothing } from '../dom';
 import { fmt, fold, lang, loc, t } from '../i18n';
 import { badge, icon } from '../icons';
+import { fail } from '../messages';
 import { manualUrl, openUrl, store } from '../state';
 import type { View } from './view';
 
@@ -38,7 +39,7 @@ function articlesTab(): HTMLElement {
 
 function sourceButton(s: Source): HTMLElement {
   const host = s.url.replace(/^https:\/\//, '').split('/')[0];
-  return h('button', { type: 'button', class: 'source', onclick: () => openUrl(s.url, (m) => toast(m, 'error')) },
+  return h('button', { type: 'button', class: 'source', onclick: () => openUrl(s.url, (m) => fail(m)) },
     icon('link', 15), h('span', null, loc(s.label)), h('small', null, host));
 }
 
@@ -65,6 +66,10 @@ function glossaryTab(): HTMLElement {
   const order = lang() === 'cs' ? (['cs', 'en', 'de'] as const) : lang() === 'de' ? (['de', 'cs', 'en'] as const) : (['en', 'cs', 'de'] as const);
   const colName = { cs: d.academy.colCs, en: d.academy.colEn, de: d.academy.colDe };
   const tbody = h('tbody');
+  const none = h('div', { role: 'status' });
+  const table = h('div', { class: 'table-wrap' }, h('table', { class: 'data glossary-table' },
+    h('thead', null, h('tr', null, ...order.map((l) => h('th', { scope: 'col' }, colName[l])))),
+    tbody));
   const collator = new Intl.Collator(lang());
   const sorted = [...glossary].sort((a, b) => collator.compare(a[order[0]], b[order[0]]));
   const render = (q: string) => {
@@ -75,14 +80,16 @@ function glossaryTab(): HTMLElement {
       if (needle && ![g.cs, g.en, g.de, note].some((x) => fold(x).includes(needle))) continue;
       tbody.append(h('tr', null, ...order.map((l, i) => h(i === 0 ? 'th' : 'td', i === 0 ? { scope: 'row' } : null, g[l], i === 0 && note ? h('small', null, note) : null))));
     }
+    const found = tbody.childElementCount > 0;
+    table.hidden = !found;
+    clear(none);
+    if (!found) none.append(nothing(fmt(d.academy.found.title, { q: q.trim() }), d.academy.found.help));
   };
   render('');
   return h('div', { class: 'glossary' },
     h('label', { class: 'search' }, icon('search', 16),
       h('input', { type: 'search', placeholder: d.academy.search, 'aria-label': d.academy.search, oninput: (e: Event) => render((e.target as HTMLInputElement).value) })),
-    h('div', { class: 'table-wrap' }, h('table', { class: 'data glossary-table' },
-      h('thead', null, h('tr', null, ...order.map((l) => h('th', { scope: 'col' }, colName[l])))),
-      tbody)));
+    none, table);
 }
 
 function manualsTab(): HTMLElement {
@@ -99,7 +106,7 @@ function manualsTab(): HTMLElement {
         h('div', { class: 'actions' },
           ...(['en', 'cs'] as const).map((l) => {
             const url = manualUrl(tl.id, l);
-            return url ? h('button', { class: 'btn small', type: 'button', onclick: () => openUrl(url, (m) => toast(m, 'error')) },
+            return url ? h('button', { class: 'btn small', type: 'button', onclick: () => openUrl(url, (m) => fail(m)) },
               icon('guide', 14), l === 'cs' ? d.common.czech : d.common.english) : null;
           })));
     }));

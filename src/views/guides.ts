@@ -2,9 +2,10 @@
 import { api } from '../api';
 import { guides } from '../content/guides';
 import type { Guide, GuideAction } from '../content/types';
-import { clear, h, md, redraw, toast } from '../dom';
+import { clear, h, md, redraw } from '../dom';
 import { czechOf, fmt, lang, loc, plural, t } from '../i18n';
 import { icon } from '../icons';
+import { fail, say } from '../messages';
 import { errorText, manualUrl, openUrl, saveSettings, store, tool, toolState, workspacePath } from '../state';
 import { navigate, type View } from './view';
 
@@ -45,7 +46,7 @@ function guideList(): View {
 
 function guideDetail(g: Guide): View {
   const d = t();
-  const err = (e: unknown) => toast(errorText(e), 'error');
+  const err = (e: unknown) => fail(errorText(e));
   const steps = h('ol', { class: 'steps' });
   const prog = h('div');
 
@@ -83,7 +84,7 @@ function guideDetail(g: Guide): View {
         const s = toolState(tl);
         return h('button', {
           class: `btn small${main ? ' primary' : ''}`, type: 'button',
-          onclick: () => (s.canLaunch ? api.launchTool(tl.id).then(() => toast(fmt(d.tools.launched, { name: tl.name }), 'ok')).catch(err) : navigate('tools')),
+          onclick: () => (s.canLaunch ? api.launchTool(tl.id).then(() => say(fmt(d.tools.launched, { name: tl.name }))).catch(err) : navigate('tools')),
         }, icon('play', 14), fmt(d.guides.actionLaunch, { name: tl.name }));
       }
       case 'folder':
@@ -100,7 +101,7 @@ function guideDetail(g: Guide): View {
         }, icon('open', 14), fmt(d.guides.actionFolder, { folder: a.folder }));
       case 'manual': {
         const url = manualUrl(a.ref.tool, lang(), a.ref.file);
-        return url ? h('button', { class: 'btn small', type: 'button', onclick: () => openUrl(url, (m) => toast(m, 'error')) }, icon('guide', 14), fmt(d.guides.actionManual, { chapter: loc(a.ref.label) })) : null;
+        return url ? h('button', { class: 'btn small', type: 'button', onclick: () => openUrl(url, (m) => fail(m)) }, icon('guide', 14), fmt(d.guides.actionManual, { chapter: loc(a.ref.label) })) : null;
       }
       case 'files':
         return h('a', { class: 'btn small', href: '#/files' }, icon('file', 14), d.guides.actionFiles);

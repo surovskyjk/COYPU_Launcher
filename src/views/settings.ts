@@ -1,17 +1,18 @@
 // Settings: language, updates, theme, animations, the Builder checkout, and removing the launcher's data.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, type Settings } from '../api';
-import { h, modal, toast } from '../dom';
+import { h, modal } from '../dom';
 import { dictFor, LANGS, setLang, t, type Lang } from '../i18n';
 import { icon } from '../icons';
+import { fail, say } from '../messages';
 import { errorText, saveSettings, store } from '../state';
 import type { View } from './view';
 
 export function settingsView(): View {
   const d = t();
   const s = store.info.settings;
-  const err = (e: unknown) => toast(errorText(e), 'error');
-  const save = (patch: Partial<Settings>) => saveSettings(patch).then(() => toast(d.settings.saved, 'ok', 1200)).catch(err);
+  const err = (e: unknown) => fail(errorText(e));
+  const save = (patch: Partial<Settings>) => saveSettings(patch).then(() => say(d.settings.saved)).catch(err);
 
   const choice = <T extends string>(label: string, name: string, value: T, options: [T, string][], onPick: (v: T) => void) => [
     h('span', { id: `set-${name}` }, label),

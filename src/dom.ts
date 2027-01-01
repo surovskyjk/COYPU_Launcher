@@ -71,20 +71,13 @@ export function md(source: string, formulas = false): HTMLElement {
   return div;
 }
 
-let toastHost: HTMLElement | null = null;
-
-export function toast(message: string, kind: 'info' | 'ok' | 'error' = 'info', ms = 4200) {
-  if (!toastHost) {
-    toastHost = h('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' });
-    document.body.append(toastHost);
-  }
-  const el = h('div', { class: `toast toast-${kind}` }, icon(kind, 16), h('span', null, message));
-  toastHost.append(el);
-  setTimeout(() => {
-    el.classList.add('leaving');
-    setTimeout(() => el.remove(), 300);
-  }, ms);
+/** Nothing here yet: what is missing, what to do first, and a way to do it. */
+export function nothing(title: string, help: string, ...ways: (HTMLElement | null)[]): HTMLElement {
+  return h('div', { class: 'empty' }, h('b', null, title), h('span', { class: 'muted' }, help), ways.some(Boolean) ? h('div', { class: 'actions' }, ...ways) : null);
 }
+
+/** Out of date is not an error: a dashed edge, a circular arrow and grey words. */
+export const late = (text: string) => h('span', { class: 'pill small late' }, icon('outdated', 14), text);
 
 /**
  * Draws a list again and gives the focus back. Installing a tool redraws its row many times a second,

@@ -99,7 +99,8 @@ udělala.
 
 **Neaktuální** označuje soubor, jehož podklad má novější revizi, například 3D model vytvořený z osy `P01` poté, co byla
 sdílena `P02`. **Neaktuální podklad** znamená, že změna je v řetězci ještě dál. Rozpracovaná verze kolegy neoznačí
-soubor, který vznikl ze sdílené revize. Launcher to jen ukazuje; co vytvořit znovu, rozhodnete vy.
+soubor, který vznikl ze sdílené revize. Nad údaji o souboru stojí, který podklad se změnil. Launcher to jen ukazuje; co
+vytvořit znovu, rozhodnete vy.
 
 ## Verze, historie a kontrolní součty
 

@@ -4,11 +4,12 @@ import { open } from '@tauri-apps/plugin-dialog';
 import { api, type Tool } from '../api';
 import { guides } from '../content/guides';
 import type { Guide } from '../content/types';
-import { clear, h, toast, unless } from '../dom';
+import { clear, h, unless } from '../dom';
 import { lineLength } from '../geo';
 import { czechOf, fmt, fmtDate, fmtUnit, loc, plural, t } from '../i18n';
 import { badge, icon, type IconName } from '../icons';
 import { RailwayMap } from '../map';
+import { fail, say } from '../messages';
 import { lastLines, readOwnLines, type OwnLine } from '../own-lines';
 import { lineName, linePieces, lines as railway, linesAlong, linesAt, pieces, type Place } from '../railway';
 import { searchField } from '../search';
@@ -34,7 +35,7 @@ let onlyOwn = false;
 
 export function homeView(): View {
   const d = t().home;
-  const err = (e: unknown) => toast(errorText(e), 'error');
+  const err = (e: unknown) => fail(errorText(e));
   let own: OwnLine[] = lastLines() ?? [];
   let known = lastLines() !== null;
   let subject: Subject | null = null;
@@ -58,7 +59,7 @@ export function homeView(): View {
   map.setOnlyOwn(onlyOwn);
   const noOwn = h('p', { class: 'message', hidden: true }, icon('info', 16), h('span', null, d.noOwnLines));
   map.el.append(noOwn,
-    h('p', { class: 'credit' }, d.creditBefore, h('button', { class: 'link', type: 'button', onclick: () => openUrl('https://www.openstreetmap.org/copyright', (m) => toast(m, 'error')) }, d.creditLink), d.creditAfter));
+    h('p', { class: 'credit' }, d.creditBefore, h('button', { class: 'link', type: 'button', onclick: () => openUrl('https://www.openstreetmap.org/copyright', (m) => fail(m)) }, d.creditLink), d.creditAfter));
 
   const modes = h('div', { class: 'segment', role: 'group', 'aria-label': d.map });
   const renderModes = () => {
@@ -195,7 +196,7 @@ export function homeView(): View {
     try {
       const p = await createProject(name);
       if (!p) return;
-      toast(fmt(t().projects.form.created, { p: p.path }), 'ok', 6000);
+      say(fmt(t().projects.form.created, { p: p.path }));
       openLine(p.path);
     } catch (e) {
       err(e);
@@ -276,7 +277,7 @@ export function homeView(): View {
   async function launch(tl: Tool) {
     try {
       await api.launchTool(tl.id);
-      toast(fmt(t().tools.launched, { name: tl.name }), 'ok');
+      say(fmt(t().tools.launched, { name: tl.name }));
     } catch (e) {
       err(e);
     }

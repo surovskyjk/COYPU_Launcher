@@ -1,9 +1,10 @@
 // The dialogs of a project: create, add a file, record a version, share and publish.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, isAppError, type Container, type FileFacts, type Finding, type ProjectInfo, type ProjectView, type SourcePick, type Stage, type WorkingFile } from '../api';
-import { clear, h, toast, visible } from '../dom';
+import { clear, h, visible } from '../dom';
 import { fmt, fmtBytes, fmtDate, t } from '../i18n';
 import { icon } from '../icons';
+import { fail, say } from '../messages';
 import { DEFAULT_PATTERN, exampleName, latest, nextNumber, nextRevision, previewName, sourceCandidates, usedValues } from '../projects';
 import { saveSettings, store, workspacePath } from '../state';
 import { field, formDialog } from './form';
@@ -75,7 +76,7 @@ export async function editProject(p: ProjectView): Promise<ProjectView | null> {
     submitLabel: d.save,
     submit: async () => { result = await api.projectConfigure(p.path, p.heads, fields.value()); },
   });
-  if (result) toast(t().projects.form.saved, 'ok', 1500);
+  if (result) say(t().projects.form.saved);
   return result;
 }
 
@@ -141,7 +142,7 @@ export async function renameContainer(p: ProjectView, c: Container): Promise<Pro
     submitLabel: d.submit,
     submit: async () => { result = await api.containerRename(p.path, c.id, c.heads, name.values()); },
   });
-  if (result) toast(fmt(d.done, { n: previewName(p.pattern, name.values()) }), 'ok');
+  if (result) say(fmt(d.done, { n: previewName(p.pattern, name.values()) }));
   return result;
 }
 
@@ -180,7 +181,7 @@ export async function addFile(p: ProjectView, from?: { file: string; title: stri
   if (!after) return null;
   const known = new Set(p.containers.map((c) => c.id));
   const added = after.containers.find((c) => !known.has(c.id));
-  if (added) toast(fmt(d.register.done, { n: added.name }), 'ok');
+  if (added) say(fmt(d.register.done, { n: added.name }));
   return { project: after, id: added?.id ?? '' };
 }
 
@@ -197,7 +198,7 @@ export async function editDetails(p: ProjectView, c: Container): Promise<Project
     submitLabel: d.form.save,
     submit: async () => { result = await api.containerDescribe(p.path, c.id, c.heads, { title: title.value(), description: description.value(), author: author.value() }); },
   });
-  if (result) toast(t().projects.form.saved, 'ok', 1500);
+  if (result) say(t().projects.form.saved);
   return result;
 }
 
@@ -234,7 +235,7 @@ export async function recordVersion(p: ProjectView, c: Container, working: Worki
               clear(place);
               place.append(sources.el);
             } catch (e) {
-              toast(isAppError(e) ? fmt((t().errors as Record<string, string>)[e.code] ?? t().errors.generic, { d: e.detail }) : String(e), 'error');
+              fail(isAppError(e) ? fmt((t().errors as Record<string, string>)[e.code] ?? t().errors.generic, { d: e.detail }) : String(e));
             }
           } }, icon('file', 14), d.record.fromFile)),
         h('small', { class: 'muted' }, d.record.fileHelp)),
@@ -244,7 +245,7 @@ export async function recordVersion(p: ProjectView, c: Container, working: Worki
     submitLabel: d.record.submit,
     submit: async () => { result = await api.containerRecord(p.path, c.id, c.heads, { file, note: note.value(), sources: sources.value() }); },
   });
-  if (result) toast(fmt(d.record.done, { r: revision }), 'ok');
+  if (result) say(fmt(d.record.done, { r: revision }));
   return result;
 }
 
@@ -307,6 +308,6 @@ export async function moveOn(p: ProjectView, c: Container, to: Exclude<Stage, 'w
     },
     failed: () => { check(person.value()); },
   });
-  if (result) toast(fmt(m.done, { n: c.name, r: revision }), 'ok');
+  if (result) say(fmt(m.done, { n: c.name, r: revision }));
   return result;
 }

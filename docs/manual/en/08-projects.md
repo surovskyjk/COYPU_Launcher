@@ -100,8 +100,8 @@ name of the person who did it.
 
 **Out of date** marks a file when something it was made from has a newer revision, for example a 3D model made from
 the alignment `P01` after `P02` was shared. **A source is out of date** means that the change is further back in the
-chain. A colleague's work in progress does not mark a file that was made from a shared revision. The launcher only shows
-this; you decide what to make again.
+chain. A colleague's work in progress does not mark a file that was made from a shared revision. Above the
+details of the file you see which source has changed. The launcher only shows this; you decide what to make again.
 
 ## Versions, history and checksums
 

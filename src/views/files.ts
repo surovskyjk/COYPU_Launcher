@@ -2,9 +2,10 @@
 import { open } from '@tauri-apps/plugin-dialog';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { api, type Preview, type WorkspaceFile } from '../api';
-import { clear, h, listEntry, listKeys, redraw, toast, unless } from '../dom';
+import { clear, h, listEntry, listKeys, nothing, redraw, unless } from '../dom';
 import { fmt, fmtBytes, fmtDate, fmtNumber, t } from '../i18n';
 import { icon } from '../icons';
+import { during, fail, failure, say } from '../messages';
 import { errorText, store, tool, toolState } from '../state';
 import { renderPreview, previewTypeKey, typeLabel } from './preview';
 import type { View } from './view';
@@ -24,7 +25,7 @@ let filter = 'all';
 
 export function filesView(params: string[]): View {
   const d = t();
-  const err = (e: unknown) => toast(errorText(e), 'error');
+  const err = (e: unknown) => fail(errorText(e));
   let files: WorkspaceFile[] = [];
   let scanning = false;
   let current: Preview | null = null;
@@ -49,7 +50,8 @@ export function filesView(params: string[]): View {
     }
     const shown = files.filter((f) => filter === 'all' || f.typeKey === filter);
     if (!shown.length) {
-      list.append(h('p', { class: 'empty' }, scanning ? d.common.loading : d.files.empty));
+      list.append(scanning ? h('p', { class: 'wait' }, d.common.loading)
+        : nothing(d.files.empty.title, d.files.empty.help, h('button', { class: 'btn', type: 'button', onclick: () => api.openFolder(store.info.paths.workspace).catch(err) }, icon('open', 16), d.common.openFolder)));
       return;
     }
     for (const f of shown) {
@@ -69,15 +71,15 @@ export function filesView(params: string[]): View {
   const renderPanel = (loading = false, error: string | null = null) => {
     clear(panel);
     if (loading) {
-      panel.append(h('p', { class: 'empty' }, d.common.loading));
+      panel.append(h('p', { class: 'wait' }, d.common.loading));
       return;
     }
     if (error) {
-      panel.append(h('p', { class: 'verdict mismatch' }, icon('error', 16), h('span', null, error)));
+      panel.append(failure(error, h('button', { class: 'btn', type: 'button', onclick: () => show(lastPath!) }, d.common.retry)));
       return;
     }
     if (!current) {
-      panel.append(h('div', { class: 'empty big' }, h('p', null, d.files.nothing)));
+      panel.append(nothing(d.files.nothing.title, d.files.nothing.help));
       return;
     }
     const p = current;
@@ -111,7 +113,9 @@ export function filesView(params: string[]): View {
     drawList();
     renderPanel(true);
     try {
-      current = await api.previewFile(path);
+      const next = await during(fmt(d.files.reading, { n: path.split(/[\\/]/).pop() ?? path }), api.previewFile(path));
+      if (path !== lastPath) return;
+      current = next;
       renderPanel();
     } catch (e) {
       current = null;
@@ -122,7 +126,7 @@ export function filesView(params: string[]): View {
   async function sendToKarto(path: string) {
     try {
       const dest = await api.sendToKarto(path);
-      toast(fmt(d.files.sentToKarto, { p: dest }), 'ok', 6000);
+      say(fmt(d.files.sentToKarto, { p: dest }));
       rescan();
     } catch (e) {
       err(e);
@@ -132,7 +136,7 @@ export function filesView(params: string[]): View {
   async function openInBuilder(path: string) {
     try {
       await api.launchTool('builder', path);
-      toast(fmt(d.tools.launched, { name: 'COYPU Builder' }), 'ok');
+      say(fmt(d.tools.launched, { name: 'COYPU Builder' }));
     } catch (e) {
       err(e);
     }
