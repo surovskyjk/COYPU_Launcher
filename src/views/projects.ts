@@ -195,7 +195,8 @@ function projectView(path: string, selectedId: string | null): View {
       sent.append(h('button', { type: 'button', role: 'option', class: `file-row container-row${active ? ' active' : ''}`, 'aria-selected': active ? 'true' : 'false', onclick: () => select(s.id) },
         h('span', { class: 'fname' },
           h('strong', { class: 'mono' }, s.number),
-          h('small', null, `${s.to}, ${fmtDate(s.time)}, ${plural(x.files, s.items.length)}`),
+          h('small', { title: s.to }, s.to),
+          h('small', null, `${fmtDate(s.time)}, ${plural(x.files, s.items.length)}`),
           s.receipts.length ? h('span', { class: 'revs' }, h('span', { class: 'pill small good' }, x.confirmed)) : null)));
     }
     listEntry(sent);
