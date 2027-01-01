@@ -1,8 +1,9 @@
 // Data & folders: where everything lives, how big it is, and the few safe clean-ups.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, type FolderInfo } from '../api';
-import { clear, h, icon, toast } from '../dom';
+import { clear, h, toast } from '../dom';
 import { fmt, fmtBytes, plural, t } from '../i18n';
+import { icon } from '../icons';
 import { errorText, saveSettings, store, tool } from '../state';
 import type { View } from './view';
 
@@ -28,9 +29,9 @@ export function foldersView(): View {
       h('code', { class: 'path' }, f.path),
       h('small', { class: 'muted' }, f.exists ? `${fmtBytes(f.bytes)}, ${plural(d.folders.files, f.files)}` : d.folders.missing)),
     h('div', { class: 'folder-actions' },
-      h('button', { class: 'icon-btn', type: 'button', title: d.common.openFolder, 'aria-label': `${d.common.openFolder}: ${label(f)}`, disabled: !f.exists, onclick: () => api.openFolder(f.path).catch(err) }, icon('folder', 17)),
-      h('button', { class: 'icon-btn', type: 'button', title: d.common.copyPath, 'aria-label': `${d.common.copyPath}: ${label(f)}`, onclick: () => navigator.clipboard.writeText(f.path).then(() => toast(d.common.copied, 'ok', 1500)).catch(err) }, icon('link', 17)),
-      f.cleanable && f.exists ? h('button', { class: 'icon-btn danger', type: 'button', title: d.folders.clearDownloads, 'aria-label': d.folders.clearDownloads, onclick: clearDownloads }, icon('trash', 17)) : null));
+      h('button', { class: 'icon-btn', type: 'button', title: d.common.openFolder, 'aria-label': `${d.common.openFolder}: ${label(f)}`, disabled: !f.exists, onclick: () => api.openFolder(f.path).catch(err) }, icon('open', 17)),
+      h('button', { class: 'icon-btn', type: 'button', title: d.common.copyPath, 'aria-label': `${d.common.copyPath}: ${label(f)}`, onclick: () => navigator.clipboard.writeText(f.path).then(() => toast(d.common.copied, 'ok', 1500)).catch(err) }, icon('copy', 17)),
+      f.cleanable && f.exists ? h('button', { class: 'icon-btn danger', type: 'button', title: d.folders.clearDownloads, 'aria-label': d.folders.clearDownloads, onclick: clearDownloads }, icon('delete', 17)) : null));
 
   const group = (title: string, help: string, items: FolderInfo[], extra: (HTMLElement | null)[] = []) =>
     h('section', null,
@@ -43,7 +44,7 @@ export function foldersView(): View {
     const anyInstalled = Object.values(store.info.manifest.tools).some((x) => x.versions.length > 0);
     body.append(
       group(d.folders.workspace, d.folders.workspaceHelp, folders.filter((f) => f.group === 'workspace'), [
-        h('button', { class: 'btn', type: 'button', onclick: create }, icon('folder', 16), d.folders.create),
+        h('button', { class: 'btn', type: 'button', onclick: create }, icon('open', 16), d.folders.create),
         h('button', { class: 'btn', type: 'button', onclick: () => pick('workspaceDir') }, d.folders.changeWorkspace),
       ]),
       group(d.folders.tools, d.folders.toolsHelp, folders.filter((f) => f.group === 'launcher' || f.group === 'install'), [

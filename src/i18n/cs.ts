@@ -600,7 +600,7 @@ export const cs: Dict = {
       'Pokud pracujete s projekty, jméno zadané pro historii se ukládá do nastavení a zapisuje do složky projektu, kde si ho přečte každý, kdo k ní má přístup. Launcher ho nikam neposílá.',
       'Do sítě přistupuje jen při kontrole a stahování vydání: anonymní požadavky HTTPS na GitHub (api.github.com, github.com a jeho úložiště souborů). Jako každý webový server obdrží GitHub vaši IP adresu; platí jeho vlastní prohlášení o ochraně soukromí. Automatická kontrola je vypnutá, dokud ji nezapnete.',
       'Nastavení, seznam nainstalovaných nástrojů a mezipaměti jsou uloženy jen v tomto počítači, ve vašem uživatelském profilu. Kdykoli je smažete v Nastavení → Odstranit data launcheru.',
-      'Webové rozhraní launcheru nenačítá nic z internetu: obrázky i texty jsou součástí aplikace a písma jsou ta, která má systém.',
+      'Webové rozhraní launcheru nenačítá nic z internetu: obrázky, texty i písmo jsou součástí aplikace.',
     ],
     legalTitle: 'Soulad s předpisy',
     legal: [

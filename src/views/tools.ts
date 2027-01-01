@@ -1,8 +1,9 @@
 // Tools: install, update, start and remove the COYPU tools.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, type Tool } from '../api';
-import { clear, h, icon, modal, toast } from '../dom';
+import { clear, h, modal, toast } from '../dom';
 import { fmt, fmtBytes, fmtDate, lang, t } from '../i18n';
+import { badge, icon } from '../icons';
 import { checkUpdates, errorText, manualUrl, openUrl, REPO_URL, saveSettings, statusLabel, store, toolState } from '../state';
 import type { View } from './view';
 
@@ -33,7 +34,7 @@ export function toolsView(): View {
     }
     if (s.canInstall) {
       const label = s.installed ? fmt(d.tools.update, { v: s.latest?.version ?? '' }) : d.tools.install;
-      actions.push(h('button', { class: `btn ${s.installed ? '' : 'primary'}`, type: 'button', disabled: busy || s.running, onclick: () => install(tool) }, icon('download', 16), label));
+      actions.push(h('button', { class: `btn ${s.installed ? '' : 'primary'}`, type: 'button', disabled: busy || s.running, onclick: () => install(tool) }, icon('import', 16), label));
     }
     if (tool.status === 'development') {
       actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => pickCheckout(tool) }, icon('code', 16), d.tools.devCheckoutSet));
@@ -44,16 +45,16 @@ export function toolsView(): View {
 
     const links: HTMLElement[] = [];
     const manual = tool.manual ? manualUrl(tool.id, lang()) : null;
-    if (manual) links.push(linkBtn(icon('book', 15), d.common.manual, manual));
+    if (manual) links.push(linkBtn(icon('guide', 15), d.common.manual, manual));
     if (tool.owner && tool.repo) links.push(linkBtn(icon('code', 15), d.common.repository, REPO_URL(tool.owner, tool.repo)));
-    if (s.latest) links.push(linkBtn(icon('external', 15), d.common.releasePage, s.latest.htmlUrl));
+    if (s.latest) links.push(linkBtn(icon('link', 15), d.common.releasePage, s.latest.htmlUrl));
     if (tool.status === 'released') {
-      links.push(h('button', { class: 'link', type: 'button', disabled: busy || s.running, onclick: () => installFromFile(tool) }, icon('upload', 15), d.tools.installFromFile));
+      links.push(h('button', { class: 'link', type: 'button', disabled: busy || s.running, onclick: () => installFromFile(tool) }, icon('import', 15), d.tools.installFromFile));
     }
     if (s.installed) {
       const dir = s.installed.path;
-      links.push(h('button', { class: 'link', type: 'button', onclick: () => api.openFolder(dir).catch(err) }, icon('folder', 15), d.tools.folder));
-      links.push(h('button', { class: 'link danger', type: 'button', disabled: busy || s.running, onclick: () => uninstall(tool) }, icon('trash', 15), d.tools.uninstall));
+      links.push(h('button', { class: 'link', type: 'button', onclick: () => api.openFolder(dir).catch(err) }, icon('open', 15), d.tools.folder));
+      links.push(h('button', { class: 'link danger', type: 'button', disabled: busy || s.running, onclick: () => uninstall(tool) }, icon('delete', 15), d.tools.uninstall));
     }
 
     const help: Record<string, string> = {
@@ -95,7 +96,7 @@ export function toolsView(): View {
     const note = tool.launch?.console ? d.tools.consoleNote : tool.id === 'karto' ? d.tools.browserNote : null;
 
     return h('article', { class: `tool s-${s.key}${s.running ? ' running' : ''}` },
-      icon(tool.id, 20),
+      badge(tool.id, 24),
       h('div', { class: 'tool-main' },
         h('h3', null, tool.name, h('small', null, roles[tool.id].role)),
         h('p', null, roles[tool.id].summary),
@@ -183,7 +184,7 @@ export function toolsView(): View {
     const answer = await modal({
       title: fc.title,
       body: [
-        h('p', { class: `verdict ${check.verdict}` }, icon(check.verdict === 'verified' ? 'shield' : 'warn', 18), h('span', null, text)),
+        h('p', { class: `verdict ${check.verdict}` }, icon(({ verified: 'ok', unknown: 'warning', mismatch: 'error' } as const)[check.verdict], 18), h('span', null, text)),
         h('p', null, h('small', { class: 'muted' }, fc.sha), h('br'), h('code', { class: 'hash' }, check.sha256)),
         check.version ? h('p', null, fmt(d.tools.latest, { v: check.version })) : '',
       ],
@@ -206,7 +207,7 @@ export function toolsView(): View {
       title: d.tools.uninstall,
       body: [
         h('p', null, fmt(d.tools.confirmUninstall, { name: tool.name })),
-        ...(tool.carryOver.length ? [h('p', { class: 'verdict unknown' }, icon('warn', 18), h('span', null, fmt(d.tools.uninstallAlso, { list: tool.carryOver.join(', ') })))] : []),
+        ...(tool.carryOver.length ? [h('p', { class: 'verdict unknown' }, icon('warning', 18), h('span', null, fmt(d.tools.uninstallAlso, { list: tool.carryOver.join(', ') })))] : []),
       ],
       buttons: [{ value: 'no', label: d.common.cancel, kind: 'primary' }, { value: 'yes', label: d.tools.uninstall, kind: 'danger' }],
     });

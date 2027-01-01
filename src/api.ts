@@ -11,7 +11,6 @@ export interface Tool {
   group: 'chain' | 'companion';
   stage: number;
   /** The colour the tool draws in on the map of the home screen */
-  accent: string;
   status: ToolStatus;
   owner?: string | null;
   repo?: string | null;

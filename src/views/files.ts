@@ -2,8 +2,9 @@
 import { open } from '@tauri-apps/plugin-dialog';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { api, type Preview, type WorkspaceFile } from '../api';
-import { clear, h, icon, toast } from '../dom';
+import { clear, h, toast } from '../dom';
 import { fmt, fmtBytes, fmtDate, t } from '../i18n';
+import { icon } from '../icons';
 import { errorText, store, tool, toolState } from '../state';
 import { renderPreview, previewTypeKey, typeLabel } from './preview';
 import type { View } from './view';
@@ -27,7 +28,7 @@ export function filesView(params: string[]): View {
   const list = h('div', { class: 'file-list', role: 'listbox', 'aria-label': d.files.workspace });
   const chips = h('div', { class: 'chips', role: 'group' });
   const panel = h('section', { class: 'preview-panel', 'aria-live': 'polite' });
-  const drop = h('div', { class: 'dropzone' }, icon('upload', 16), h('span', null, d.files.drop));
+  const drop = h('div', { class: 'dropzone' }, icon('import', 16), h('span', null, d.files.drop));
 
   const renderList = () => {
     clear(list);
@@ -62,7 +63,7 @@ export function filesView(params: string[]): View {
       return;
     }
     if (error) {
-      panel.append(h('p', { class: 'verdict mismatch' }, icon('warn', 16), h('span', null, error)));
+      panel.append(h('p', { class: 'verdict mismatch' }, icon('error', 16), h('span', null, error)));
       return;
     }
     if (!current) {
@@ -82,11 +83,11 @@ export function filesView(params: string[]): View {
       actions.push(h('button', {
         class: 'btn', type: 'button', disabled: !s.canLaunch, title: s.canLaunch ? null : d.errors.no_checkout,
         onclick: () => openInBuilder(p.info.path),
-      }, icon('cube', 16), fmt(d.tools.openWith, { name: builder.name })));
+      }, icon('model', 16), fmt(d.tools.openWith, { name: builder.name })));
     }
-    actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => api.revealFile(p.info.path).catch(err) }, icon('folder', 16), d.common.reveal));
+    actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => api.revealFile(p.info.path).catch(err) }, icon('open', 16), d.common.reveal));
     if (OPENABLE.includes(ext)) {
-      actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => api.openFile(p.info.path).catch(err) }, icon('external', 16), d.files.openDefault));
+      actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => api.openFile(p.info.path).catch(err) }, icon('link', 16), d.files.openDefault));
     }
     panel.append(
       h('header', { class: 'preview-head' },
@@ -169,7 +170,7 @@ export function filesView(params: string[]): View {
   const el = h('div', { class: 'view files' },
     h('header', { class: 'view-head' },
       h('div', null, h('h1', null, d.files.title), h('p', { class: 'lead' }, d.files.lead)),
-      h('div', { class: 'head-actions' }, h('button', { class: 'btn', type: 'button', onclick: pick }, icon('files'), d.files.open))),
+      h('div', { class: 'head-actions' }, h('button', { class: 'btn', type: 'button', onclick: pick }, icon('file'), d.files.open))),
     h('div', { class: 'files-grid' },
       h('section', { class: 'files-side' },
         h('div', { class: 'side-head' }, h('h2', { class: 'section-title' }, d.files.workspace),

@@ -47,7 +47,7 @@ The [user manual](docs/manual/README.md) (English and Czech) explains every scre
 - Update checks are **off until you turn them on**; they are anonymous HTTPS requests to GitHub. No token or API key.
 - Every downloaded package is verified against the SHA-256 GitHub publishes for it before it is unpacked; archives are
   checked for unsafe paths. See [SECURITY.md](SECURITY.md) for details and how to report a vulnerability.
-- The interface loads nothing from the internet (strict Content Security Policy, the fonts of Windows).
+- The interface loads nothing from the internet (strict Content Security Policy; the font is part of the app).
 
 ## Build from source
 
@@ -66,7 +66,8 @@ npm run tauri build      # Windows installer in src-tauri/target/release/bundle/
 |---|---|
 | `src-tauri/src/` | Rust back end: GitHub releases (`github.rs`), verified install and rollback (`install.rs`), file previews (`preview.rs`), workspace and folders (`workspace.rs`), starting tools (`launch.rs`), whether another program still runs (`process.rs`), projects (`project/`), a small read-only SQLite reader for `.coypub` (`sqlite.rs`) |
 | `src-tauri/catalog.json` | The tool catalogue: repositories, release asset names, how each tool starts |
-| `src/` | TypeScript interface; `src/views/` one file per screen, `src/network.ts` the network map, `src/styles/main.css` the look (all colours of both themes at its top) |
+| `src/` | TypeScript interface; `src/views/` one file per screen, `src/network.ts` the network map, `src/styles/main.css` the layout |
+| `src/coypu/` | Colours, font, icons and logo, copied from the [COYPU design manual](https://github.com/surovskyjk/COYPU_UI); do not edit them here |
 | `src/i18n/` | Czech, English and German texts (`en.ts` is the reference; a test keeps the three in step) |
 | `src/content/` | Academy articles, glossary and guides |
 | `docs/manual/` | User manual, English and Czech |
@@ -127,7 +128,7 @@ Windows 10 nebo 11 (x64). Microsoft Edge WebView2 je součástí aktuálních Wi
 - Kontrola aktualizací je **vypnutá, dokud ji nezapnete**; jde o anonymní požadavky HTTPS na GitHub, bez tokenu a klíčů.
 - Každý stažený balíček se před rozbalením ověří proti kontrolnímu součtu SHA-256, který GitHub zveřejňuje; archivy se
   kontrolují na nebezpečné cesty. Podrobnosti a hlášení zranitelností: [SECURITY.md](SECURITY.md).
-- Rozhraní nic nenačítá z internetu (přísná Content Security Policy, písma Windows).
+- Rozhraní nic nenačítá z internetu (přísná Content Security Policy, písmo je součástí aplikace).
 
 ## Sestavení ze zdrojového kódu
 

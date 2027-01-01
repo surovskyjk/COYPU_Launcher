@@ -1,8 +1,9 @@
 // Transmittals: hand revisions over to somebody, note the confirmation, and check a folder that came from others.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, type ProjectView, type Received, type ReceivedFile, type Transmittal } from '../api';
-import { clear, h, icon, modal, toast } from '../dom';
+import { clear, h, modal, toast } from '../dom';
 import { fmt, fmtDate, lang, plural, t } from '../i18n';
+import { icon } from '../icons';
 import { sendable } from '../projects';
 import { errorText, store } from '../state';
 import { addFile, named } from './project-dialogs';
@@ -86,7 +87,7 @@ export function transmittalPanel(p: ProjectView, s: Transmittal, act: (change: (
       h('div', null, h('span', { class: 'eyebrow' }, x.one), h('h2', { class: 'mono' }, s.number), h('p', { class: 'container-title' }, s.to))),
     h('div', { class: 'preview-body' },
       h('div', { class: 'actions' },
-        h('button', { class: 'btn', type: 'button', onclick: reveal }, icon('folder', 16), t().common.reveal),
+        h('button', { class: 'btn', type: 'button', onclick: reveal }, icon('open', 16), t().common.reveal),
         h('button', { class: 'btn', type: 'button', disabled: s.locked, onclick: () => act(() => noteReceipt(p, s)) }, icon('check', 16), x.receipt.add)),
       h('p', { class: 'muted' }, x.handOver),
       h('dl', { class: 'facts' },
@@ -94,7 +95,7 @@ export function transmittalPanel(p: ProjectView, s: Transmittal, act: (change: (
         h('dt', null, x.by), h('dd', null, `${s.by}, ${fmtDate(s.time, true)}`),
         s.note ? [h('dt', null, d.register.note), h('dd', { class: 'pre' }, s.note)] : null,
         h('dt', null, x.receipts), h('dd', null, s.receipts.length
-          ? h('ul', { class: 'plain' }, ...s.receipts.map((r) => h('li', null, h('span', { class: 'meta ok' }, icon('check', 15), `${r.person}, ${day(r.date)}`), r.note ? h('div', null, r.note) : null)))
+          ? h('ul', { class: 'plain' }, ...s.receipts.map((r) => h('li', null, h('span', { class: 'meta ok' }, icon('ok', 15), `${r.person}, ${day(r.date)}`), r.note ? h('div', null, r.note) : null)))
           : h('span', { class: 'muted' }, x.noReceipts))),
       h('section', null, h('h3', null, x.form.files),
         h('ul', { class: 'plain' }, ...s.items.map((i) => h('li', null,
@@ -133,7 +134,7 @@ export async function checkReceived(p: ProjectView): Promise<ProjectView | null>
       h('td', { class: 'mono' }, f.revision, h('br'), h('small', { class: 'muted' }, f.suitability)),
       h('td', null, h('span', { class: `pill small ${mark[f.status]}` }, x.status[f.status])),
       h('td', null, f.knownAs ? h('small', null, fmt(x.known, { n: f.knownAs }))
-        : f.path ? h('button', { class: 'btn small', type: 'button', onclick: () => add(f) }, icon('plus', 14), x.add) : null))));
+        : f.path ? h('button', { class: 'btn small', type: 'button', onclick: () => add(f) }, icon('add', 14), x.add) : null))));
   };
   render();
   const unreadable = r.files.filter((f) => f.status === 'unreadable').length;
@@ -147,9 +148,9 @@ export async function checkReceived(p: ProjectView): Promise<ProjectView | null>
       h('p', null, h('strong', null, r.project), h('br'), fmt(x.from, { b: r.by, d: Number.isNaN(Date.parse(r.issued)) ? r.issued : fmtDate(r.issued, true), p: r.purpose })),
       r.note ? h('p', { class: 'pre' }, r.note) : '',
       bad || !r.files.length
-        ? h('p', { class: 'verdict mismatch' }, icon('x', 18), h('span', null, r.files.length ? plural(x.bad, bad) : x.empty))
-        : unreadable ? '' : h('p', { class: 'verdict verified' }, icon('shield', 18), h('span', null, plural(x.good, r.files.length))),
-      unreadable ? h('p', { class: 'verdict unknown' }, icon('warn', 18), h('span', null, plural(x.unreadable, unreadable))) : '',
+        ? h('p', { class: 'verdict mismatch' }, icon('error', 18), h('span', null, r.files.length ? plural(x.bad, bad) : x.empty))
+        : unreadable ? '' : h('p', { class: 'verdict verified' }, icon('ok', 18), h('span', null, plural(x.good, r.files.length))),
+      unreadable ? h('p', { class: 'verdict unknown' }, icon('warning', 18), h('span', null, plural(x.unreadable, unreadable))) : '',
       h('div', { class: 'table-wrap' }, h('table', { class: 'data' },
         h('thead', null, h('tr', null, ...[x.file, col.revision, col.state, ''].map((c) => h('th', { scope: 'col' }, c)))), body)),
       r.extra.length ? h('p', { class: 'muted' }, fmt(x.extra, { l: r.extraMore ? fmt(x.more, { l: extra, n: r.extraMore }) : extra })) : '',

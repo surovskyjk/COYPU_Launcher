@@ -599,7 +599,7 @@ export const en = {
       'If you work with projects, the name you enter for the history is kept in the settings and written into the project folder, where everyone with access to that folder can read it. The launcher sends it nowhere.',
       'Network access happens only for update checks and downloads: anonymous HTTPS requests to GitHub (api.github.com, github.com and its download storage). Like any web server, GitHub receives your IP address; its own privacy statement applies. Automatic checks are off until you turn them on.',
       'Settings, the list of installed tools and caches are stored only on this computer, in your user profile. You can delete them at any time in Settings → Remove launcher data.',
-      'The web interface of the launcher loads nothing from the internet: pictures and texts are part of the application, and the fonts are those of the system.',
+      'The web interface of the launcher loads nothing from the internet: pictures, texts and the font are part of the application.',
     ],
     legalTitle: 'Compliance',
     legal: [

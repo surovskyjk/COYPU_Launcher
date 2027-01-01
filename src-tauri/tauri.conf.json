@@ -75,7 +75,8 @@
     },
     "resources": {
       "../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
-      "../PRIVACY.md": "PRIVACY.md"
+      "../PRIVACY.md": "PRIVACY.md",
+      "../src/coypu/fonts/OFL.txt": "IBM-Plex-Sans-OFL.txt"
     }
   }
 }

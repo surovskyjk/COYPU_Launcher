@@ -43,8 +43,8 @@ At the bottom of every preview, the file's name unfolds to its size, date and fu
 
 ![Plan view and vertical profile of an alignment](../img/en/06-files-landxml-profile.png)
 
-The **plan view** draws straights in blue, transition curves in orange and circular curves in purple, the
-colours COYPU uses; the full dot marks the start of the alignment, the open one its end. Transition curves are drawn schematically through their
+The **plan view** draws straights as a thin dark line, transition curves dashed and circular curves as a thick blue
+line; the full dot marks the start of the alignment, the open one its end. Transition curves are drawn schematically through their
 PI — the plan view is for orientation, not for measurement. The **vertical profile** shows the PVI polygon of
 the alignment's profile, with the elevation and the chainage on the axes.
 

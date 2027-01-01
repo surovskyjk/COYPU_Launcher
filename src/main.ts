@@ -120,7 +120,8 @@ function showFatal(e: unknown) {
 
 async function boot() {
   try {
-    await refreshInfo();
+    // the font too: a canvas does not draw again when a font arrives later
+    await Promise.all([refreshInfo(), ...Array.from(document.fonts, (f) => f.load().catch(() => undefined))]);
   } catch (e) {
     showFatal(e);
     return;

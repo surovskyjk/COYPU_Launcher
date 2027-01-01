@@ -63,8 +63,8 @@ The **About** screen holds the full privacy notice. In short:
 - Update checks are off until you turn them on.
 - Settings, the list of installed tools and the caches are stored only on this computer, in your user
   profile. **Remove launcher data** deletes them.
-- The interface of the launcher loads nothing from the internet: pictures and texts are part of the application,
-  and the fonts are those of Windows. A strict Content Security Policy enforces that.
+- The interface of the launcher loads nothing from the internet: pictures, texts and the font are part of the
+  application. A strict Content Security Policy enforces that.
 - Links open in your web browser, and only to the addresses on the launcher's list of allowed sites.
 - Windows draws the launcher's window with Microsoft Edge WebView2. That component can send diagnostic data and crash
   reports to Microsoft on its own; see the privacy notice.

@@ -18,9 +18,6 @@ interface Path {
 interface Train { path: Path; s: number; dir: 1 | -1; speed: number; sent: boolean }
 interface Pulse { x: number; y: number; t: number }
 
-/** Speed bands of a line, slow to fast, in the mode of COYPU */
-const SPEEDS = ['#c0392b', '#d2691e', '#b8860b'];
-const FAST = '#2e9e4f';
 const TRAIN_LENGTH = 14;
 
 /** Where the name of a station starts, seen from its point */
@@ -29,14 +26,15 @@ const SIDES: Record<NonNullable<Station['side']> | 'ne', [number, number]> = {
 };
 
 const readColors = () => ({
-  land: color('map-land'),
+  land: color('sunken'),
   border: color('line'),
-  line: color('map-line'),
-  corridor: color('map-corridor'),
-  text: color('text'),
-  background: color('panel'),
+  line: color('line-strong'),
+  corridor: color('ink-soft'),
+  text: color('ink'),
+  background: color('surface'),
   accent: color('accent'),
-  sign: color('title-bar'),
+  /** Speed bands of a line, fast to slow, in the mode of COYPU */
+  speeds: [color('series-1'), color('series-2'), color('series-3')],
 });
 
 /** The same colour, more or less transparent */
@@ -44,8 +42,6 @@ const alpha = (hex: string, a: number) => `${hex}${Math.round(Math.max(0, Math.m
 
 export interface NetworkOptions {
   reducedMotion: boolean;
-  /** The colour a tool draws in */
-  accent: (id: string) => string;
 }
 
 export class NetworkMap {
@@ -221,8 +217,8 @@ export class NetworkMap {
 
   private lineColor(p: Path): string {
     // COYPU computes speeds: the corridors are fast, the other lines differ
-    if (this.mode === 'coypu') return p.corridor > 0 ? FAST : SPEEDS[p.id.charCodeAt(0) % SPEEDS.length];
-    if (this.mode) return this.opts.accent(this.mode);
+    if (this.mode === 'coypu') return p.corridor > 0 ? this.colors.speeds[0] : this.colors.speeds[1 + (p.id.charCodeAt(0) % 2)];
+    if (this.mode) return this.colors.accent;
     return p.corridor > 0 ? this.colors.corridor : this.colors.line;
   }
 
@@ -243,9 +239,9 @@ export class NetworkMap {
     ctx.strokeStyle = colors.border;
     ctx.stroke();
 
-    if (m === 'designer') this.drawGrid(alpha(this.opts.accent(m), 0.18), 24);
-    if (m === 'karto') this.drawIsochrones(this.opts.accent(m), e);
-    if (m === 'tdu') this.drawParcels(this.opts.accent(m), e);
+    if (m === 'designer') this.drawGrid(alpha(colors.accent, 0.18), 24);
+    if (m === 'karto') this.drawIsochrones(colors.accent, e);
+    if (m === 'tdu') this.drawParcels(colors.accent, e);
 
     // lines
     ctx.lineJoin = 'round';
@@ -326,7 +322,7 @@ export class NetworkMap {
     const taken: { x: number; y: number; w: number }[] = [];
     for (const st of stations.filter((x) => x.rank < 3).sort((a, b) => a.rank - b.rank)) {
       const p = this.stationPts.get(st.id)!;
-      ctx.font = canvasFont(st.rank === 1 ? 13 : 12, st.rank === 1 ? 600 : 400);
+      ctx.font = canvasFont(st.rank === 1 ? 'label' : 'note', st.rank === 1 ? 600 : 400);
       const [dx, dy] = SIDES[st.side ?? 'ne'];
       const w = ctx.measureText(st.name).width;
       const x = p.x + dx - (dx < 0 ? w : dx === 0 ? w / 2 : 0), y = p.y + dy;
@@ -341,18 +337,18 @@ export class NetworkMap {
     }
   }
 
-  /** The name beside the pointer: a dark chip, like the labels over the 3D view of COYPU Builder. */
+  /** The name beside the pointer, in the colours of a tooltip. */
   private drawStationName(name: string, p: Pt) {
     const { ctx } = this;
-    ctx.font = canvasFont(13, 600);
+    ctx.font = canvasFont('label', 600);
     const w = ctx.measureText(name).width + 16;
     const x = Math.min(this.w - w - 6, p.x + 12);
     const y = Math.max(6, p.y - 34);
-    ctx.fillStyle = this.colors.sign;
+    ctx.fillStyle = this.colors.text;
     ctx.beginPath();
     ctx.roundRect(x, y, w, 24, 3);
     ctx.fill();
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = this.colors.background;
     ctx.fillText(name, x + 8, y + 16.5);
   }
 
@@ -402,7 +398,7 @@ export class NetworkMap {
   private drawIsochrones(stroke: string, e: number) {
     const { ctx } = this;
     const base = this.scale * 0.55; // about one hour of fast rail travel, schematically
-    ctx.font = canvasFont(11);
+    ctx.font = canvasFont('note');
     for (let i = 1; i <= 4; i++) {
       const r = base * i * e;
       ctx.beginPath();

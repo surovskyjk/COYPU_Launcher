@@ -63,9 +63,8 @@ Obrazovka **O aplikaci** obsahuje úplné informace o ochraně soukromí. Struč
 - Kontrola aktualizací je vypnutá, dokud ji nezapnete.
 - Nastavení, seznam nainstalovaných nástrojů a mezipaměti se ukládají jen v tomto počítači, ve vašem
   uživatelském profilu. **Odstranit data launcheru** je smaže.
-- Rozhraní launcheru nic nenačítá z internetu: obrázky i texty jsou součástí aplikace a písma jsou ta,
-  která mají Windows. Vynucuje to
-  přísná Content Security Policy.
+- Rozhraní launcheru nic nenačítá z internetu: obrázky, texty i písmo jsou součástí aplikace.
+  Vynucuje to přísná Content Security Policy.
 - Odkazy se otevírají ve vašem webovém prohlížeči, a to jen na adresy ze seznamu povolených stránek launcheru.
 - Okno launcheru vykresluje součást Windows Microsoft Edge WebView2. Ta může sama posílat Microsoftu diagnostická
   data a hlášení o pádech; viz informace o ochraně soukromí.

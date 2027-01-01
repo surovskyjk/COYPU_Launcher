@@ -1,11 +1,16 @@
 // Previews of the files the tools exchange: plan and profile drawings, project facts, tables and text.
 import type { AlignmentPreview, Preview } from '../api';
-import { h, icon } from '../dom';
+import { h } from '../dom';
 import { fmt, fmtBytes, fmtDate, fmtNumber, plural, t } from '../i18n';
+import { icon } from '../icons';
 import { canvasFont, color, onTheme } from '../theme';
 
-/** Colours of the elements of an alignment, by their kind in the preview; the same as on COYPU's map */
-const KINDS = ['straight', 'transition', 'curve'];
+/** The elements of an alignment, by their kind in the preview. They differ in form as well as in colour, so that a black-and-white print stays readable. */
+const KINDS = [
+  { name: 'straight', color: 'series-2', width: 2, dash: [] },
+  { name: 'transition', color: 'series-3', width: 2, dash: [4, 3] },
+  { name: 'curve', color: 'series-1', width: 4, dash: [] },
+];
 
 type XY = [number, number];
 
@@ -64,25 +69,27 @@ function planCanvas(a: AlignmentPreview): HTMLElement {
   const canvas = h('canvas', { class: 'plot plan', role: 'img', 'aria-label': `${t().files.plan}: ${a.name}` });
   const pts = a.plan.map(([x, y]) => [x, y] as XY);
   drawCanvas(canvas, (ctx, map) => {
-    const colors = KINDS.map(color);
-    ctx.lineWidth = 2.4;
-    ctx.lineCap = 'round';
-    for (let i = 1; i < a.plan.length; i++) {
-      const p0 = map(pts[i - 1]), p1 = map(pts[i]);
-      ctx.strokeStyle = colors[a.plan[i][2]] ?? colors[0];
+    // one stroke for each element, so that its dash does not start again at every point
+    for (let i = 1; i < a.plan.length;) {
+      const kind = a.plan[i][2];
+      const look = KINDS[kind] ?? KINDS[0];
       ctx.beginPath();
-      ctx.moveTo(...p0);
-      ctx.lineTo(...p1);
+      ctx.moveTo(...map(pts[i - 1]));
+      for (; i < a.plan.length && a.plan[i][2] === kind; i++) ctx.lineTo(...map(pts[i]));
+      ctx.strokeStyle = color(look.color);
+      ctx.lineWidth = look.width;
+      ctx.setLineDash(look.dash);
       ctx.stroke();
     }
+    ctx.setLineDash([]);
     // the start is filled, the end is open
-    for (const [p, fill] of [[pts[0], 'text'], [pts[pts.length - 1], 'panel']] as [XY, string][]) {
+    for (const [p, fill] of [[pts[0], 'ink'], [pts[pts.length - 1], 'surface']] as [XY, string][]) {
       ctx.beginPath();
       ctx.arc(...map(p), 4, 0, Math.PI * 2);
       ctx.fillStyle = color(fill);
       ctx.fill();
       ctx.lineWidth = 1.6;
-      ctx.strokeStyle = color('text');
+      ctx.strokeStyle = color('ink');
       ctx.stroke();
     }
   }, pts, { equal: true });
@@ -99,10 +106,10 @@ function profileCanvas(a: AlignmentPreview): HTMLElement {
   const s0 = pts[0][0], s1 = pts[pts.length - 1][0];
   drawCanvas(canvas, (ctx, map, w, hgt) => {
     // a grid with elevations on the left and stations in kilometres below, like the plots of COYPU
-    ctx.font = canvasFont(12);
+    ctx.font = canvasFont('note');
     ctx.lineWidth = 1;
-    ctx.strokeStyle = color('plot-grid');
-    ctx.fillStyle = color('muted');
+    ctx.strokeStyle = color('line');
+    ctx.fillStyle = color('ink-soft');
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     const line = (x0: number, y0: number, x1: number, y1: number) => {
@@ -129,10 +136,10 @@ function profileCanvas(a: AlignmentPreview): HTMLElement {
     }
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(...map(p)) : ctx.moveTo(...map(p))));
-    ctx.strokeStyle = color('straight');
+    ctx.strokeStyle = color('series-1');
     ctx.lineWidth = 1.8;
     ctx.stroke();
-    ctx.fillStyle = color('straight');
+    ctx.fillStyle = color('series-1');
     for (const p of pts.length <= 400 ? pts : []) {
       const [x, y] = map(p);
       ctx.fillRect(x - 2, y - 2, 4, 4);
@@ -180,11 +187,11 @@ function latLonCanvas(line: [number, number][], stops: { lat: number | null; lon
   drawCanvas(canvas, (ctx, map, w, hgt) => {
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(...map(p)) : ctx.moveTo(...map(p))));
-    ctx.strokeStyle = color('straight');
+    ctx.strokeStyle = color('series-1');
     ctx.lineWidth = 2.4;
     ctx.lineJoin = 'round';
     ctx.stroke();
-    ctx.font = canvasFont(12);
+    ctx.font = canvasFont('note');
     const every = stopPts.length <= 14 ? 1 : Math.ceil(stopPts.length / 14);
     const path = pts.map(map);
     const names: Box[] = [];
@@ -192,15 +199,15 @@ function latLonCanvas(line: [number, number][], stops: { lat: number | null; lon
       const [x, y] = map(s.p);
       ctx.beginPath();
       ctx.arc(x, y, 3.6, 0, Math.PI * 2);
-      ctx.fillStyle = color('panel');
+      ctx.fillStyle = color('surface');
       ctx.fill();
       ctx.lineWidth = 1.6;
-      ctx.strokeStyle = color('text');
+      ctx.strokeStyle = color('ink');
       ctx.stroke();
       if (i % every) return;
       const box = nameBox([x, y], ctx.measureText(s.name).width, w, hgt, path, names);
       names.push(box);
-      ctx.fillStyle = color('text');
+      ctx.fillStyle = color('ink');
       ctx.fillText(s.name, box.x, box.y + NAME_HEIGHT - 3);
     });
   }, [...pts, ...stopPts.map((s) => s.p)], { equal: true, pad: 28 });
@@ -213,16 +220,16 @@ function feederCanvas(reference: XY[], polygon: XY[], pis: { x: number; y: numbe
     ctx.beginPath();
     polygon.forEach((p, i) => (i ? ctx.lineTo(...map(p)) : ctx.moveTo(...map(p))));
     ctx.setLineDash([6, 5]);
-    ctx.strokeStyle = color('transition');
+    ctx.strokeStyle = color('series-3');
     ctx.lineWidth = 1.4;
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.beginPath();
     reference.forEach((p, i) => (i ? ctx.lineTo(...map(p)) : ctx.moveTo(...map(p))));
-    ctx.strokeStyle = color('straight');
+    ctx.strokeStyle = color('series-1');
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = color('transition');
+    ctx.fillStyle = color('series-3');
     for (const pi of pis) {
       const [x, y] = map([pi.x, pi.y]);
       ctx.fillRect(x - 3, y - 3, 6, 6);
@@ -238,7 +245,7 @@ function facts(rows: [string, string | HTMLElement | null | undefined][]): HTMLE
 function legend(): HTMLElement {
   const d = t().files;
   return h('div', { class: 'legend' },
-    ...[d.legendLine, d.legendSpiral, d.legendCurve].map((l, i) => h('span', null, h('i', { class: KINDS[i] }), l)));
+    ...[d.legendLine, d.legendSpiral, d.legendCurve].map((l, i) => h('span', null, h('i', { class: KINDS[i].name }), l)));
 }
 
 const km = (m: number | null) => (m === null ? null : `${fmtNumber(m / 1000, 3)} ${t().units.km}`);
@@ -301,7 +308,7 @@ export function renderPreview(p: Preview): HTMLElement {
         [d.savedAt, p.savedAt ? fmtDate(p.savedAt, true) : null],
         ...metadataRows(p.metadata, line !== null),
       ]));
-      body.push(h('p', { class: `verdict ${p.hasKartoDataset ? 'verified' : 'unknown'}` }, icon(p.hasKartoDataset ? 'check' : 'warn', 16), h('span', null, p.hasKartoDataset ? d.kartoYes : d.kartoNo)));
+      body.push(h('p', { class: `verdict ${p.hasKartoDataset ? 'verified' : 'unknown'}` }, icon(p.hasKartoDataset ? 'ok' : 'warning', 16), h('span', null, p.hasKartoDataset ? d.kartoYes : d.kartoNo)));
       if (line) {
         body.push(h('section', { class: 'alignment' },
           h('h4', null, [line.number, line.name].filter(Boolean).join(', ') || d.line),

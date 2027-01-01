@@ -42,8 +42,8 @@ Dole pod každým náhledem rozbalíte název souboru na velikost, datum a úpln
 
 ![Situace a podélný profil osy](../img/cs/06-files-landxml-profile.png)
 
-**Situace** kreslí přímé modře, přechodnice oranžově a směrové oblouky fialově, tedy barvami, které používá
-COYPU; plná tečka značí začátek osy, prázdná její konec. Přechodnice jsou kresleny schematicky přes svůj vrchol — situace slouží k orientaci, ne
+**Situace** kreslí přímé tenkou tmavou čarou, přechodnice čárkovaně a směrové oblouky silnou modrou čarou;
+plná tečka značí začátek osy, prázdná její konec. Přechodnice jsou kresleny schematicky přes svůj vrchol — situace slouží k orientaci, ne
 k měření. **Podélný profil** ukazuje polygon lomových bodů nivelety s výškou a staničením na osách.
 
 ### Projekt COYPU
