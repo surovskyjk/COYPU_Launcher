@@ -71,7 +71,8 @@ export function filesView(params: string[]): View {
         : nothing(d.files.empty.title, d.files.empty.help, h('button', { class: 'btn', type: 'button', onclick: () => api.openFolder(store.info.paths.workspace).catch(err) }, icon('open', 16), d.common.openFolder)));
       return;
     }
-    for (const f of shown) row(f, [`${f.folder}, ${fmtBytes(f.bytes)}, ${fmtDate(f.modified)}`], () => show(f.path));
+    // The folder is empty for a file that lies directly in the workspace
+    for (const f of shown) row(f, [[f.folder, fmtBytes(f.bytes), fmtDate(f.modified)].filter(Boolean).join(', ')], () => show(f.path));
     listEntry(list);
   };
   const row = (f: Pick<WorkspaceFile, 'path' | 'name' | 'typeKey'>, notes: string[], onclick: () => void, title: string | null = null) => {
