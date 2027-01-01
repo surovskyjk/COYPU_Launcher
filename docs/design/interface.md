@@ -121,11 +121,18 @@ These values and drawings are the Launcher's own until the manual has them:
 - the styles of a railway map: an ordinary line, a line under the pointer, the chosen line, a line of a project,
 - what the menu does in a narrow window.
 
-## Theme
+## Theme, accent and chart colours
 
-**Settings**, **Theme**: same as the system (the default), light or dark. The frame of the window
-follows it. The canvases are drawn again when the theme changes. The manual also has a paper theme, a high-contrast theme,
-four accents and three sets of chart colours. The styles are ready for them; the settings do not offer them yet.
+**Settings**, **Appearance** holds all three together with the language, as the manual asks. They are saved as `theme`, `accent`
+and `series` and set on the document as `data-theme`, `data-accent` and `data-series`; their colours are in
+`src/coypu/coypu.css`. The frame of the window is dark only with the dark theme. The canvases are drawn again after every
+change.
+
+- A new installation follows the operating system, as before. The manual starts with the light theme; this difference is on the
+  list for it.
+- An older Launcher does not know paper and contrast and follows the system instead. It ignores the accent and the chart
+  colours.
+- Every screen has to work in all four themes, four accents and three sets of chart colours, with a warning visible in each.
 
 ## Pictures of the manual
 

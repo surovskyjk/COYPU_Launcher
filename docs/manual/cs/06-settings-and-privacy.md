@@ -12,8 +12,13 @@ Každá změna se uloží okamžitě.
 
 - **Jazyk** — Čeština, English nebo Deutsch. Totéž jako **Jazyk** na dolním konci nabídky. Příručky
   nástrojů existují česky a anglicky; při němčině Launcher otevírá anglické příručky.
-- **Motiv** — **Podle systému**, **Světlý** nebo **Tmavý**, stejně jako v COYPU Speed. Výchozí volba se řídí
-  režimem aplikací ve Windows (**Nastavení → Přizpůsobení → Barvy**).
+- **Motiv** — **Podle systému** (výchozí), **Světlý**, **Papír** (teplejší a měkčí), **Tmavý** nebo **Kontrast**.
+  Volba podle systému se řídí režimem aplikací ve Windows (**Nastavení → Přizpůsobení → Barvy**) a přepíná mezi
+  světlým a tmavým motivem.
+- **Barva ovládání** — **Modrá** (výchozí), **Tyrkysová**, **Fialová** nebo **Grafitová**. Označuje, co je vybrané a co
+  se dá udělat. Barvy upozornění a chyb se nemění.
+- **Barvy grafů** — **Klidné** (výchozí), **Barevné** nebo **Černobílé**. Platí pro situaci a podélný profil na obrazovce
+  **Soubory**. Vedle volby jsou čáry pro přímou, přechodnici a oblouk; liší se i tvarem, ne jen barvou.
 - **Animace** — **Podle systému** (výchozí), **Omezené** nebo **Vypnuté**. Týká se drobných pohybů rozhraní.
 
 ![Úvodní obrazovka v tmavém motivu](../img/cs/01-home-dark.png)

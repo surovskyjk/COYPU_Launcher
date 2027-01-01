@@ -114,7 +114,7 @@ fn app_info(state: State<'_, AppState>) -> AppResult<AppInfo> {
 /// The frame of the window goes with the interface. `auto` leaves both to the operating system.
 fn window_theme(settings: &Settings) -> Option<Theme> {
     match settings.theme.as_str() {
-        "light" => Some(Theme::Light),
+        "light" | "paper" | "contrast" => Some(Theme::Light),
         "dark" => Some(Theme::Dark),
         _ => None,
     }
