@@ -2,15 +2,24 @@
 import { open } from '@tauri-apps/plugin-dialog';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { api, type Preview, type RecentInBuilder, type WorkspaceFile } from '../api';
-import { clear, h, icon, toast } from '../dom';
-import { fmt, fmtBytes, fmtDate, t } from '../i18n';
+import { clear, h, listEntry, listKeys, nothing, redraw, unless } from '../dom';
+import { fmt, fmtBytes, fmtDate, fmtNumber, t } from '../i18n';
+import { icon } from '../icons';
+import { during, fail, failure, say } from '../messages';
 import { errorText, store, tool, toolState } from '../state';
 import { renderPreview, previewTypeKey, typeLabel } from './preview';
+import { projectLink } from './projects';
 import { navigate, type View } from './view';
 
 const OPENABLE = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'svg', 'csv', 'txt', 'md', 'html', 'htm', 'json', 'geojson', 'xml', 'landxml', 'xlsx', 'docx', 'dxf'];
 const BUILDER_TYPES = ['landxml', 'coypu', 'coypub'];
-const SHORT: Record<string, string> = { landxml: 'LandXML', coypu: 'COYPU', coypuf: 'Feeder', coypub: 'Builder', 'tdu-project': 'TDU', image: 'Image', other: 'File' };
+const SHORT: Record<string, string> = { landxml: 'LandXML', coypu: 'Speed', coypuf: 'Feeder', coypub: 'Builder', 'tdu-project': 'Cadastre' };
+
+/** A word for the narrow column: the tool that writes the file, or the ending of its name. */
+function shortType(f: Pick<WorkspaceFile, 'typeKey' | 'name'>): string {
+  if (f.typeKey === 'image') return typeLabel('image');
+  return SHORT[f.typeKey] ?? (f.typeKey === 'other' ? f.name.split('.').pop()! : f.typeKey).toUpperCase();
+}
 
 let lastPath: string | null = null;
 /** A type, `all`, or `recent` for the recent projects of COYPU Builder */
@@ -20,7 +29,7 @@ let recentFailed = false;
 
 export function filesView(params: string[]): View {
   const d = t();
-  const err = (e: unknown) => toast(errorText(e), 'error');
+  const err = (e: unknown) => fail(errorText(e));
   let files: WorkspaceFile[] = [];
   let recent: RecentInBuilder[] = [];
   let scanning = false;
@@ -31,49 +40,59 @@ export function filesView(params: string[]): View {
   const list = h('div', { class: 'file-list', role: 'listbox', 'aria-label': d.files.workspace });
   const chips = h('div', { class: 'chips', role: 'group' });
   const panel = h('section', { class: 'preview-panel', 'aria-live': 'polite' });
-  const drop = h('div', { class: 'dropzone' }, icon('upload', 16), h('span', null, d.files.drop));
+  listKeys(list);
+  const drop = h('div', { class: 'dropzone' }, icon('import', 16), h('span', null, d.files.drop));
 
+  const side = h('div', null, chips, list);
+  const drawList = () => redraw(side, renderList);
   const renderList = () => {
     clear(list);
     clear(chips);
     const types = [...new Set(files.map((f) => f.typeKey))].sort();
+    // The list of Builder may be gone since it was chosen
+    const on = filter === 'recent' && !recent.length ? 'all' : filter;
     const chip = (k: string, label: string, n: number) =>
-      chips.append(h('button', { type: 'button', class: `chip${filter === k ? ' active' : ''}`, 'aria-pressed': filter === k ? 'true' : 'false', onclick: () => { filter = k; renderList(); } }, label, h('small', null, String(n))));
+      chips.append(h('button', { type: 'button', class: `chip${on === k ? ' active' : ''}`, 'aria-pressed': on === k ? 'true' : 'false', onclick: () => { filter = k; drawList(); } }, label, h('small', null, fmtNumber(n))));
     chip('all', d.files.filterAll, files.length);
     if (recent.length) chip('recent', d.files.recentInBuilder, recent.length);
     for (const k of types) chip(k, typeLabel(k), files.filter((f) => f.typeKey === k).length);
-    if (filter === 'recent' && recent.length) {
-      for (const r of recent) row(r.path, 'coypub', r.name, [r.container ? fmt(d.files.inProject, { n: r.container.name }) : r.folder, r.usedAt ? fmt(d.files.usedAt, { d: fmtDate(r.usedAt, true) }) : ''],
-        () => (r.container ? navigate(`projects/${encodeURIComponent(r.container.project)}/${r.container.id}`) : show(r.path)));
+    if (on === 'recent') {
+      for (const r of recent) {
+        const c = r.container;
+        row({ ...r, typeKey: 'coypub' }, [c ? fmt(d.files.inProject, { n: c.name }) : r.folder, r.usedAt ? fmt(d.files.usedAt, { d: fmtDate(r.usedAt, true) }) : ''],
+          () => (c ? navigate(projectLink(c.project, c.id)) : show(r.path)), r.path);
+      }
+      listEntry(list);
       return;
     }
-    const shown = files.filter((f) => filter === 'all' || filter === 'recent' || f.typeKey === filter);
+    const shown = files.filter((f) => on === 'all' || f.typeKey === on);
     if (!shown.length) {
-      list.append(h('p', { class: 'empty' }, scanning ? d.common.loading : d.files.empty));
+      list.append(scanning ? h('p', { class: 'wait' }, d.common.loading)
+        : nothing(d.files.empty.title, d.files.empty.help, h('button', { class: 'btn', type: 'button', onclick: () => api.openFolder(store.info.paths.workspace).catch(err) }, icon('open', 16), d.common.openFolder)));
       return;
     }
-    for (const f of shown) row(f.path, f.typeKey, f.name, [`${f.folder}, ${fmtBytes(f.bytes)}, ${fmtDate(f.modified)}`], () => show(f.path));
+    for (const f of shown) row(f, [`${f.folder}, ${fmtBytes(f.bytes)}, ${fmtDate(f.modified)}`], () => show(f.path));
+    listEntry(list);
   };
-
-  const row = (path: string, typeKey: string, name: string, notes: string[], onclick: () => void) => {
-    const active = path === lastPath;
-    list.append(h('button', { type: 'button', role: 'option', class: `file-row${active ? ' active' : ''}`, 'aria-selected': active ? 'true' : 'false', title: path, onclick },
-      h('span', { class: 'ftype' }, SHORT[typeKey] ?? typeKey.toUpperCase()),
-      h('span', { class: 'fname' }, h('strong', null, name), ...notes.filter(Boolean).map((n) => h('small', null, n)))));
+  const row = (f: Pick<WorkspaceFile, 'path' | 'name' | 'typeKey'>, notes: string[], onclick: () => void, title: string | null = null) => {
+    const active = f.path === lastPath;
+    list.append(h('button', { type: 'button', role: 'option', class: `file-row${active ? ' active' : ''}`, 'aria-selected': active ? 'true' : 'false', title, onclick },
+      h('span', { class: 'ftype' }, shortType(f)),
+      h('span', { class: 'fname' }, h('strong', null, f.name), ...notes.filter(Boolean).map((n) => h('small', null, n)))));
   };
 
   const renderPanel = (loading = false, error: string | null = null) => {
     clear(panel);
     if (loading) {
-      panel.append(h('p', { class: 'empty' }, d.common.loading));
+      panel.append(h('p', { class: 'wait' }, d.common.loading));
       return;
     }
     if (error) {
-      panel.append(h('p', { class: 'verdict mismatch' }, icon('warn', 16), h('span', null, error)));
+      panel.append(failure(error, h('button', { class: 'btn', type: 'button', onclick: () => show(lastPath!) }, d.common.retry)));
       return;
     }
     if (!current) {
-      panel.append(h('div', { class: 'empty big' }, h('p', null, d.files.nothing)));
+      panel.append(nothing(d.files.nothing.title, d.files.nothing.help));
       return;
     }
     const p = current;
@@ -87,16 +106,15 @@ export function filesView(params: string[]): View {
     if (builder && BUILDER_TYPES.includes(key)) {
       const s = toolState(builder);
       actions.push(h('button', {
-        class: 'btn', type: 'button', disabled: !s.canLaunch, title: s.canLaunch ? null : d.errors.no_checkout,
-        onclick: () => openInBuilder(p.info.path),
-      }, icon('cube', 16), fmt(d.tools.openWith, { name: builder.name })));
+        class: 'btn', ...unless(s.canLaunch ? null : d.errors.no_checkout, () => openInBuilder(p.info.path)),
+      }, icon('model', 16), fmt(d.tools.openWith, { name: builder.name })));
       if (key === 'coypub') {
-        actions.push(h('button', { class: 'btn', type: 'button', disabled: !s.canLaunch, title: s.canLaunch ? null : d.errors.no_checkout, onclick: () => openInBuilder(p.info.path, true) }, icon('cube', 16), d.tools.openReading));
+        actions.push(h('button', { class: 'btn', ...unless(s.canLaunch ? null : d.errors.no_checkout, () => openInBuilder(p.info.path, true)) }, icon('model', 16), d.tools.openReading));
       }
     }
-    actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => api.revealFile(p.info.path).catch(err) }, icon('folder', 16), d.common.reveal));
+    actions.push(h('button', { class: 'btn', type: 'button', onclick: () => api.revealFile(p.info.path).catch(err) }, icon('open', 16), d.common.reveal));
     if (OPENABLE.includes(ext)) {
-      actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => api.openFile(p.info.path).catch(err) }, icon('external', 16), d.files.openDefault));
+      actions.push(h('button', { class: 'btn', type: 'button', onclick: () => api.openFile(p.info.path).catch(err) }, icon('link', 16), d.files.openDefault));
     }
     panel.append(
       h('header', { class: 'preview-head' },
@@ -108,10 +126,12 @@ export function filesView(params: string[]): View {
 
   async function show(path: string) {
     lastPath = path;
-    renderList();
+    drawList();
     renderPanel(true);
     try {
-      current = await api.previewFile(path);
+      const next = await during(fmt(d.files.reading, { n: path.split(/[\\/]/).pop() ?? path }), api.previewFile(path));
+      if (path !== lastPath) return;
+      current = next;
       renderPanel();
     } catch (e) {
       current = null;
@@ -122,7 +142,7 @@ export function filesView(params: string[]): View {
   async function sendToKarto(path: string) {
     try {
       const dest = await api.sendToKarto(path);
-      toast(fmt(d.files.sentToKarto, { p: dest }), 'ok', 6000);
+      say(fmt(d.files.sentToKarto, { p: dest }));
       rescan();
     } catch (e) {
       err(e);
@@ -132,7 +152,7 @@ export function filesView(params: string[]): View {
   async function openInBuilder(path: string, readOnly = false) {
     try {
       await api.launchTool('builder', path, readOnly);
-      toast(fmt(readOnly ? d.tools.launchedReading : d.tools.launched, { name: 'COYPU Builder' }), 'ok');
+      say(fmt(readOnly ? d.tools.launchedReading : d.tools.launched, { name: 'COYPU Builder' }));
     } catch (e) {
       err(e);
     }
@@ -153,14 +173,14 @@ export function filesView(params: string[]): View {
 
   async function rescan() {
     scanning = true;
-    renderList();
+    drawList();
     try {
       files = await api.scanWorkspace();
     } catch (e) {
       err(e);
     }
     scanning = false;
-    renderList();
+    drawList();
     try {
       // Afterwards: a drive that is not connected answers slowly
       recent = await api.builderRecent();
@@ -169,7 +189,7 @@ export function filesView(params: string[]): View {
       if (!recentFailed) err(e);
       recentFailed = true;
     }
-    renderList();
+    drawList();
   }
 
   // Files dropped on the window are previewed
@@ -188,14 +208,13 @@ export function filesView(params: string[]): View {
   const el = h('div', { class: 'view files' },
     h('header', { class: 'view-head' },
       h('div', null, h('h1', null, d.files.title), h('p', { class: 'lead' }, d.files.lead)),
-      h('div', { class: 'head-actions' }, h('button', { class: 'btn', type: 'button', onclick: pick }, icon('files'), d.files.open))),
+      h('div', { class: 'head-actions' }, h('button', { class: 'btn', type: 'button', onclick: pick }, icon('file'), d.files.open))),
     h('div', { class: 'files-grid' },
       h('section', { class: 'files-side' },
         h('div', { class: 'side-head' }, h('h2', { class: 'section-title' }, d.files.workspace),
           h('button', { class: 'icon-btn', type: 'button', title: d.files.rescan, 'aria-label': d.files.rescan, onclick: rescan }, icon('refresh', 16))),
         drop,
-        chips,
-        list),
+        side),
       panel),
   );
 

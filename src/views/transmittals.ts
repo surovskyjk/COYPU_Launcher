@@ -1,8 +1,10 @@
 // Transmittals: hand revisions over to somebody, note the confirmation, and check a folder that came from others.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, type ProjectView, type Received, type ReceivedFile, type Transmittal } from '../api';
-import { clear, h, icon, modal, toast } from '../dom';
+import { clear, closeModal, h, late, modal, unless } from '../dom';
 import { fmt, fmtDate, lang, plural, t } from '../i18n';
+import { icon } from '../icons';
+import { during, fail, say } from '../messages';
 import { sendable } from '../projects';
 import { errorText, store } from '../state';
 import { addFile, named } from './project-dialogs';
@@ -55,7 +57,7 @@ export async function createTransmittal(p: ProjectView): Promise<{ project: Proj
   if (!after) return null;
   const known = new Set(p.transmittals.map((s) => s.id));
   const made = after.transmittals.find((s) => !known.has(s.id));
-  if (made) toast(fmt(x.form.done, { n: made.number }), 'ok', 6000);
+  if (made) say(fmt(x.form.done, { n: made.number }));
   return { project: after, id: made?.id ?? '' };
 }
 
@@ -72,7 +74,7 @@ async function noteReceipt(p: ProjectView, s: Transmittal): Promise<ProjectView 
     submitLabel: t().projects.form.save,
     submit: async () => { result = await api.transmittalReceipt(p.path, s.id, person.value(), date.value(), note.value()); },
   });
-  if (result) toast(t().projects.form.saved, 'ok', 1500);
+  if (result) say(t().projects.form.saved);
   return result;
 }
 
@@ -80,27 +82,27 @@ async function noteReceipt(p: ProjectView, s: Transmittal): Promise<ProjectView 
 export function transmittalPanel(p: ProjectView, s: Transmittal, act: (change: () => Promise<ProjectView | null>) => void, containerLink: (id: string) => string): HTMLElement[] {
   const d = t().projects;
   const x = d.transmittal;
-  const reveal = () => api.transmittalReveal(p.path, s.id).catch((e) => toast(errorText(e), 'error', 7000));
+  const reveal = () => api.transmittalReveal(p.path, s.id).catch((e) => fail(errorText(e)));
   return [
     h('header', { class: 'preview-head' },
       h('div', null, h('span', { class: 'eyebrow' }, x.one), h('h2', { class: 'mono' }, s.number), h('p', { class: 'container-title' }, s.to))),
     h('div', { class: 'preview-body' },
       h('div', { class: 'actions' },
-        h('button', { class: 'btn', type: 'button', onclick: reveal }, icon('folder', 16), t().common.reveal),
-        h('button', { class: 'btn', type: 'button', disabled: s.locked, onclick: () => act(() => noteReceipt(p, s)) }, icon('check', 16), x.receipt.add)),
+        h('button', { class: 'btn', type: 'button', onclick: reveal }, icon('open', 16), t().common.reveal),
+        h('button', { class: 'btn', ...unless(s.locked ? d.why.locked : null, () => act(() => noteReceipt(p, s))) }, icon('check', 16), x.receipt.add)),
       h('p', { class: 'muted' }, x.handOver),
       h('dl', { class: 'facts' },
         h('dt', null, x.purpose), h('dd', null, s.purpose),
         h('dt', null, x.by), h('dd', null, `${s.by}, ${fmtDate(s.time, true)}`),
         s.note ? [h('dt', null, d.register.note), h('dd', { class: 'pre' }, s.note)] : null,
         h('dt', null, x.receipts), h('dd', null, s.receipts.length
-          ? h('ul', { class: 'plain' }, ...s.receipts.map((r) => h('li', null, h('span', { class: 'meta ok' }, icon('check', 15), `${r.person}, ${day(r.date)}`), r.note ? h('div', null, r.note) : null)))
+          ? h('ul', { class: 'plain' }, ...s.receipts.map((r) => h('li', null, h('span', { class: 'meta ok' }, icon('ok', 15), `${r.person}, ${day(r.date)}`), r.note ? h('div', null, r.note) : null)))
           : h('span', { class: 'muted' }, x.noReceipts))),
       h('section', null, h('h3', null, x.form.files),
         h('ul', { class: 'plain' }, ...s.items.map((i) => h('li', null,
           p.containers.some((c) => c.id === i.container) ? h('a', { class: 'mono', href: containerLink(i.container) }, i.name) : h('span', { class: 'mono' }, i.name), ' ',
           h('span', { class: 'mono' }, i.revision), ' ', i.title, ' ',
-          i.newer ? h('span', { class: 'pill small warn' }, fmt(d.source.newer, { r: i.newer })) : null))))),
+          i.newer ? late(fmt(d.source.newer, { r: i.newer })) : null))))),
   ];
 }
 
@@ -109,8 +111,9 @@ export async function checkReceived(p: ProjectView): Promise<ProjectView | null>
   const x = t().projects.transmittal.received;
   const folder = await open({ directory: true, multiple: false, title: x.pick, defaultPath: store.info.paths.workspace });
   if (typeof folder !== 'string') return null;
-  const r: Received = await api.transmittalInspect(p.path, folder);
+  const r: Received = await during(t().projects.reading, api.transmittalInspect(p.path, folder));
   let project = p;
+  let next: ReceivedFile | null = null;
   const body = h('tbody');
   const mark = { ok: 'good', changed: 'bad', missing: 'bad', unreadable: 'warn', refused: 'bad' } as const;
 
@@ -121,9 +124,8 @@ export async function checkReceived(p: ProjectView): Promise<ProjectView | null>
       project = done.project;
       const c = project.containers.find((c) => c.id === done.id);
       f.knownAs = c ? `${c.name} ${c.versions[0].revision}` : f.name;
-      render();
     } catch (e) {
-      toast(errorText(e), 'error', 7000);
+      fail(errorText(e));
     }
   };
   const render = () => {
@@ -133,29 +135,36 @@ export async function checkReceived(p: ProjectView): Promise<ProjectView | null>
       h('td', { class: 'mono' }, f.revision, h('br'), h('small', { class: 'muted' }, f.suitability)),
       h('td', null, h('span', { class: `pill small ${mark[f.status]}` }, x.status[f.status])),
       h('td', null, f.knownAs ? h('small', null, fmt(x.known, { n: f.knownAs }))
-        : f.path ? h('button', { class: 'btn small', type: 'button', onclick: () => add(f) }, icon('plus', 14), x.add) : null))));
+        : f.path ? h('button', { class: 'btn small', type: 'button', onclick: (e: Event) => { next = f; closeModal(e.currentTarget as HTMLElement); } }, icon('add', 14), x.add) : null))));
   };
-  render();
   const unreadable = r.files.filter((f) => f.status === 'unreadable').length;
   const bad = r.files.filter((f) => f.status !== 'ok').length - unreadable;
   const extra = r.extra.join(', ');
   const col = t().projects.col;
-  await modal({
+  const show = () => modal({
     title: fmt(x.title, { n: `${r.code} ${r.number}`.trim() }),
     wide: true,
     body: [
       h('p', null, h('strong', null, r.project), h('br'), fmt(x.from, { b: r.by, d: Number.isNaN(Date.parse(r.issued)) ? r.issued : fmtDate(r.issued, true), p: r.purpose })),
       r.note ? h('p', { class: 'pre' }, r.note) : '',
       bad || !r.files.length
-        ? h('p', { class: 'verdict mismatch' }, icon('x', 18), h('span', null, r.files.length ? plural(x.bad, bad) : x.empty))
-        : unreadable ? '' : h('p', { class: 'verdict verified' }, icon('shield', 18), h('span', null, plural(x.good, r.files.length))),
-      unreadable ? h('p', { class: 'verdict unknown' }, icon('warn', 18), h('span', null, plural(x.unreadable, unreadable))) : '',
+        ? h('p', { class: 'verdict mismatch' }, icon('error', 18), h('span', null, r.files.length ? plural(x.bad, bad) : x.empty))
+        : unreadable ? '' : h('p', { class: 'verdict verified' }, icon('ok', 18), h('span', null, plural(x.good, r.files.length))),
+      unreadable ? h('p', { class: 'verdict unknown' }, icon('warning', 18), h('span', null, plural(x.unreadable, unreadable))) : '',
       h('div', { class: 'table-wrap' }, h('table', { class: 'data' },
         h('thead', null, h('tr', null, ...[x.file, col.revision, col.state, ''].map((c) => h('th', { scope: 'col' }, c)))), body)),
       r.extra.length ? h('p', { class: 'muted' }, fmt(x.extra, { l: r.extraMore ? fmt(x.more, { l: extra, n: r.extraMore }) : extra })) : '',
       h('p', { class: 'muted' }, x.help),
     ],
-    buttons: [{ value: 'ok', label: t().common.close, kind: 'primary' }],
+    buttons: [{ value: 'ok', label: t().common.close }],
   });
+  // One window at a time: this one closes while a file is added, and comes back with its new state
+  for (;;) {
+    next = null;
+    render();
+    await show();
+    if (!next) break;
+    await add(next);
+  }
   return project === p ? null : project;
 }

@@ -47,8 +47,8 @@ The launcher connects to the internet only to check for and download releases of
 and the launcher's name and version (User-Agent). GitHub's own privacy statement applies to those requests.
 Links you open (manuals, Academy sources) open in your web browser, only for an allowlisted set of sites.
 
-The web interface inside the launcher loads nothing from the internet: pictures and texts are part of the
-application, the fonts are those of Windows, and a strict Content Security Policy blocks any other source. The launcher stores no cookies
+The web interface inside the launcher loads nothing from the internet: pictures, texts and the font are part of the
+application, and a strict Content Security Policy blocks any other source. The launcher stores no cookies
 or similar identifiers beyond what the embedded web view needs to work.
 
 **Microsoft Edge WebView2** draws the launcher's window. It is a component of Windows, not of the launcher, and can send
@@ -63,7 +63,7 @@ The authors of the launcher receive no personal data, so there is no controller�
 data flow under the GDPR (Regulation (EU) 2016/679) or Czech Act No. 110/2019 Coll. The design follows
 data protection by design and by default (Art. 25 GDPR). If you enter names of other people in a project,
 you or your organisation are responsible for them. The tools you start through the launcher are
-separate programs with their own documentation; in particular TrackDesignUtility can process data about
+separate programs with their own documentation; in particular COYPU Cadastre can process data about
 owners of land parcels — see its manual.
 
 Questions about this notice: open an issue in the [COYPU_Launcher repository](https://github.com/surovskyjk/COYPU_Launcher/issues).
@@ -117,7 +117,7 @@ Launcher se připojuje k internetu jen kvůli kontrole a stažení vydání nás
 IP adresu a název a verzi launcheru (User-Agent); na tyto požadavky se vztahují zásady ochrany soukromí
 GitHubu. Odkazy (příručky, zdroje Akademie) se otevírají ve vašem prohlížeči, a to jen pro povolený seznam webů.
 
-Webové rozhraní launcheru nic nenačítá z internetu: obrázky a texty jsou součástí aplikace, písma jsou ta, která mají Windows, a přísná
+Webové rozhraní launcheru nic nenačítá z internetu: obrázky, texty i písmo jsou součástí aplikace a přísná
 Content Security Policy blokuje jakýkoli jiný zdroj. Launcher neukládá cookies ani podobné identifikátory
 nad rámec toho, co vestavěné webové zobrazení nezbytně potřebuje.
 
@@ -133,7 +133,7 @@ Autoři launcheru žádné osobní údaje nedostávají, nevzniká proto tok úd
 podle GDPR (nařízení (EU) 2016/679) ani zákona č. 110/2019 Sb. Návrh vychází z principu ochrany údajů
 již od návrhu a standardně (čl. 25 GDPR). Zadáte-li do projektu jména dalších lidí,
 odpovídáte za ně vy nebo vaše organizace. Nástroje spouštěné z launcheru jsou samostatné programy s vlastní
-dokumentací; zejména TrackDesignUtility může zpracovávat údaje o vlastnících pozemků — viz jeho příručku.
+dokumentací; zejména COYPU Cadastre může zpracovávat údaje o vlastnících pozemků — viz jeho příručku.
 
 Dotazy k těmto zásadám: založte issue v [repozitáři COYPU_Launcher](https://github.com/surovskyjk/COYPU_Launcher/issues).
 Dozorovým úřadem v ČR je Úřad pro ochranu osobních údajů (www.uoou.gov.cz).

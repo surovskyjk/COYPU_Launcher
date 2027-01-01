@@ -7,10 +7,10 @@
 - Windows 10 or Windows 11, 64-bit.
 - Microsoft Edge WebView2 Runtime. It is part of current Windows; if it is missing, the installer downloads
   it from Microsoft.
-- An internet connection to download the tools and check for updates. Without one, the launcher still
+- An internet connection to download the tools and check for updates. Without one, the Launcher still
   starts tools that are already installed, previews files and shows the guides and the Academy, and it
   can install a tool package you copied to the computer.
-- No administrator rights. The launcher and the tools it installs are installed for your user account only.
+- No administrator rights. The Launcher and the tools it installs are installed for your user account only.
 
 ## Download and check the installer
 
@@ -38,24 +38,24 @@
 
 ## The first start
 
-At the first start the launcher shows a welcome dialog. Nothing is sent anywhere before you confirm it.
+At the first start the Launcher shows a welcome dialog. Nothing is sent anywhere before you confirm it.
 
 ![The welcome dialog at the first start](../img/en/00-first-start.png)
 
-1. **Choose your language** — Czech, English or German. The launcher suggests the language of Windows.
-   You can switch at any time with the **CS / EN / DE** switch at the bottom right.
+1. **Choose your language** — Czech, English or German. The Launcher suggests the language of Windows.
+   You can change it at any time with the **Language** list at the lower end of the menu on the left.
 2. **Your data stays with you** — a short privacy summary. **Privacy notice** opens the full text.
-3. **Check for new releases automatically when the launcher starts** — off by default. Leave it off and
-   the launcher contacts GitHub only when you click **Check for updates**; turn it on to check at every
+3. **Check for new releases automatically when the Launcher starts** — off by default. Leave it off and
+   the Launcher contacts GitHub only when you click **Check for updates**; turn it on to check at every
    start. The check is an anonymous HTTPS request to GitHub; see
    [Settings and privacy](06-settings-and-privacy.md).
 4. **Your COYPU workspace** — the folder where the inputs and outputs of all tools meet. The default is
    `Documents\COYPU`. **Change…** picks another folder; you can also change it later in
    **Data & folders**.
-5. Click **Start**. The launcher creates the workspace folders (see [Data and folders](05-data-and-folders.md))
+5. Click **Start**. The Launcher creates the workspace folders (see [Data and folders](05-data-and-folders.md))
    and opens the home screen.
 
-## Where the launcher keeps its data
+## Where the Launcher keeps its data
 
 | What | Where (default) |
 |---|---|
@@ -63,26 +63,26 @@ At the first start the launcher shows a welcome dialog. Nothing is sent anywhere
 | Settings (`settings.json`) | `%APPDATA%\COYPU Launcher` |
 | Installed tools, one folder per tool and version | `%LOCALAPPDATA%\COYPU Launcher\Tools` |
 | List of installed tools (`installed.json`), cached release information (`releases.json`) | `%LOCALAPPDATA%\COYPU Launcher` |
-| Download cache | `%LOCALAPPDATA%\COYPU Launcher\Downloads` |
+| Downloaded packages | `%LOCALAPPDATA%\COYPU Launcher\Downloads` |
 | Window data of the built-in web view | `%LOCALAPPDATA%\io.github.surovskyjk.coypu-launcher` |
 | Your work | the workspace, by default `Documents\COYPU` |
 
-The workspace, the installed tools and the download cache are listed, with their sizes, on the **Data & folders** screen.
+The workspace, the installed tools and the downloaded packages are listed, with their sizes, on the **Data & folders** screen.
 
-## Updating the launcher
+## Updating the Launcher
 
 When update checks are on (or after you click **Check for updates**), the home screen shows
 **COYPU Launcher &lt;version&gt; is available.** with a **Release page** button. Download the new installer
 from that page, check it as described above and run it. It replaces the program; your settings, the
 installed tools and the workspace stay as they are.
 
-## Removing the launcher
+## Removing the Launcher
 
-The Windows uninstaller removes only the program files. Installed tools, the launcher's settings and caches
-and your workspace stay on the disk. To remove everything the launcher stored:
+The Windows uninstaller removes only the program files. Installed tools, the Launcher's settings and temporary data
+and your workspace stay on the disk. To remove everything the Launcher stored:
 
-1. In the launcher, open **Settings** and click **Remove launcher data…**. In the dialog, tick **Also
-   uninstall every tool installed by the launcher** and confirm with **Remove launcher data**. The workspace
+1. In the Launcher, open **Settings** and click **Remove Launcher data…**. In the dialog, tick **Also
+   uninstall every tool installed by the Launcher** and confirm with **Remove Launcher data**. The workspace
    is never touched.
 2. Uninstall **COYPU Launcher** in **Windows Settings → Apps → Installed apps**. In the uninstaller, tick
    **Delete the application data** to remove the web view data as well.

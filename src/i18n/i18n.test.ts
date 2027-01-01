@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { cs } from './cs';
 import { de } from './de';
@@ -15,7 +16,8 @@ function leaves(obj: unknown, prefix = ''): Map<string, string> {
   return out;
 }
 
-const placeholders = (s: string) => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort().join(',');
+/** Without {z}: the Czech preposition z or ze, a word the other languages do not have */
+const placeholders = (s: string) => [...new Set([...s.matchAll(/\{((?!z\})\w+)\}/g)].map((m) => m[1]))].sort().join(',');
 const forms: Record<string, number> = { en: 2, cs: 3, de: 2 };
 
 describe('translations', () => {
@@ -45,10 +47,11 @@ describe('translations', () => {
 
 describe('plural', () => {
   it('picks one, few and other in Czech and one and other in English', async () => {
-    const { plural, setLang } = await import('./index');
+    const { czechOf, plural, setLang } = await import('./index');
     setLang('cs');
     expect([1, 2, 4, 5, 0].map((n) => plural(cs.folders.files, n))).toEqual(['1 soubor', '2 soubory', '4 soubory', '5 souborů', '0 souborů']);
-    expect(plural(cs.guides.progress, 1, { d: 0 })).toBe('0 z 1 kroku');
+    const steps = (d: number, n: number) => plural(cs.guides.progress, n, { d, z: czechOf(n) });
+    expect([steps(0, 1), steps(2, 5), steps(2, 6), steps(2, 17), steps(1, 3)]).toEqual(['0 z 1 kroku', '2 z 5 kroků', '2 ze 6 kroků', '2 ze 17 kroků', '1 ze 3 kroků']);
     setLang('en');
     expect([1, 3].map((n) => plural(en.folders.files, n))).toEqual(['1 file', '3 files']);
     setLang('de');
@@ -62,5 +65,53 @@ describe('fold', () => {
     expect(fold('Převýšení')).toBe('prevyseni');
     expect(fold('Überhöhung')).toBe('uberhohung');
     expect(fold('Přechodnice').includes(fold('prechod'))).toBe(true);
+  });
+});
+
+describe('numbers', () => {
+  it('are written the way of each language, with a real minus and the unit', async () => {
+    const { fmtBytes, fmtLength, fmtNumber, fmtPlace, fmtUnit, setLang } = await import('./index');
+    setLang('cs');
+    expect(fmtNumber(1650)).toBe('1\u202f650');
+    expect(fmtNumber(-12.5, 1)).toBe('\u221212,5');
+    expect(fmtNumber(-0.01, 1)).toBe('0,0');
+    expect(fmtPlace(6424)).toBe('km\u00a06,424');
+    expect(fmtLength(18185)).toBe('18,185\u00a0km');
+    expect(fmtUnit(300, 'm')).toBe('300\u00a0m');
+    expect(fmtBytes(1536 * 1024)).toBe('1,5\u00a0MB');
+    setLang('de');
+    expect(fmtNumber(1650.5, 1)).toBe('1\u202f650,5');
+    setLang('en');
+    expect(fmtNumber(1650.5, 1)).toBe('1,650.5');
+  });
+});
+
+describe('the language of the COYPU design manual', () => {
+  const texts = [['cs', cs], ['en', en], ['de', de]].flatMap(([l, d]) => [...leaves(d)].map(([k, v]) => [`${l} ${k}`, v] as const));
+  it('uses the names of the tools: COYPU alone is the family', () => {
+    for (const [k, v] of texts) {
+      expect(v, k).not.toMatch(/TrackDesignUtility/);
+      expect(v, k).not.toMatch(/(projekt|project|v|in|pro|for|für|von) COYPU(?=[.,: ]|$)(?! (Feeder|Speed|Karto|Builder|Designer|Cadastre|Launcher|project|chain|tool))/i);
+    }
+  });
+  it('shouts nowhere and keeps to the signs of the font', () => {
+    for (const [k, v] of texts) {
+      expect(v, k).not.toMatch(/\b(NOT|NICHT|NEODPOVÍDÁ|POZOR|WARNING|ACHTUNG)\b/);
+      expect(v, k).not.toMatch(/[⌀≐▲▼▸]|\.\.\./);
+    }
+  });
+});
+
+describe('docs/design/german-terms.md', () => {
+  it('lists only words the program uses', () => {
+    const texts = ['src/i18n/de.ts', ...readdirSync('src/content', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts')).map((f) => `src/content/${f}`)]
+      .map((f) => readFileSync(f, 'utf8'))
+      .join('\n');
+    const words = readFileSync('docs/design/german-terms.md', 'utf8')
+      .split('\n')
+      .filter((l) => /^\| (?!Czech|-)/.test(l))
+      .flatMap((l) => l.split('|')[3].split(', ').map((w) => w.trim()));
+    expect(words.length).toBeGreaterThan(20);
+    for (const w of words) expect(texts, w).toContain(w);
   });
 });

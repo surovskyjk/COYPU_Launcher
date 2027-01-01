@@ -11,7 +11,6 @@ export interface Tool {
   group: 'chain' | 'companion';
   stage: number;
   /** The colour the tool draws in on the map of the home screen */
-  accent: string;
   status: ToolStatus;
   owner?: string | null;
   repo?: string | null;
@@ -39,7 +38,9 @@ export interface Settings {
   autoCheckUpdates: boolean;
   keepPreviousVersion: boolean;
   motion: 'auto' | 'reduced' | 'off';
-  theme: 'auto' | 'light' | 'dark';
+  theme: 'auto' | 'light' | 'paper' | 'dark' | 'contrast';
+  accent: 'blue' | 'teal' | 'violet' | 'graphite';
+  series: 'calm' | 'colourful' | 'mono';
   authorName: string;
   consentVersion: number;
   guideProgress: Record<string, string[]>;
@@ -111,6 +112,8 @@ export interface AlignmentPreview {
   counts: { lines: number; spirals: number; curves: number };
   minRadius: number | null;
   plan: [number, number, number][];
+  /** Distance from the start in metres, 1/radius; right curves positive */
+  curvature: [number, number][];
   profile: [number, number][];
   profileName: string | null;
 }

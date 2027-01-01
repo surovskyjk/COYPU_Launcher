@@ -5,23 +5,23 @@
 One desktop app for the whole COYPU railway toolchain: it **installs and updates** the tools, **starts** them,
 **passes files between them** with built-in previews, keeps the files of a **project** with states, revisions and
 a history, walks you through the chain from OpenStreetMap to
-a travel-time map and a 3D model with **step-by-step guides**, and teaches the railway engineering behind it
+a running-time map and a 3D model with **step-by-step guides**, and teaches the railway engineering behind it
 in the **Academy**. Czech, English and German.
 
 ![COYPU Launcher home screen](docs/manual/img/en/01-home.png)
 
-| Tool | What it does | In the launcher |
+| Tool | What it does | In the Launcher |
 |---|---|---|
 | **COYPU Feeder** | OpenStreetMap railway line → C1-continuous alignment, exported as LandXML 1.2 | install, update, start |
-| **COYPU** | Cant, permissible speeds and running-time simulation; `.coypu` projects | install, update, start |
-| **COYPU Karto** | Travel-time maps of the Czech network (PDF, PNG, HTML) | install, update, start; “Add to COYPU Karto” |
+| **COYPU Speed** | Cant, permitted speeds and running-time simulation; `.coypu` projects | install, update, start |
+| **COYPU Karto** | Running-time maps of the Czech network (PDF, PNG, HTML) | install, update, start; “Add to COYPU Karto” |
 | **COYPU Builder** | 3D model and open BIM (IFC 4.3) — early development | start from a source checkout; “Open in COYPU Builder” |
-| **COYPU Designer** | Substructure design and analysis | announced: the repository exists, a program does not yet |
-| **TrackDesignUtility** | Companion tool: affected land parcels from the Czech cadastre | install, update, start |
+| **COYPU Designer** | Railway substructure and superstructure | announced, no program to download yet |
+| **COYPU Cadastre** | Check beside the model: affected land parcels from the Czech cadastre | install, update, start |
 
 **Projects** supports work by ISO 19650 on your own computer or a shared folder, without a server or an account: files
 are work in progress, shared, published or archived, each with a revision, a check, an approval and a SHA-256, and the
-launcher shows what is out of date. Revisions are handed over with a list and checksums; you send them yourself. See the
+Launcher shows what is out of date. Revisions are handed over with a list and checksums; you send them yourself. See the
 [manual](docs/manual/en/08-projects.md) and the [design](docs/design/project-cde.md).
 
 Repositories that are not public yet are shown as such; a package you received can be installed with
@@ -47,7 +47,7 @@ The [user manual](docs/manual/README.md) (English and Czech) explains every scre
 - Update checks are **off until you turn them on**; they are anonymous HTTPS requests to GitHub. No token or API key.
 - Every downloaded package is verified against the SHA-256 GitHub publishes for it before it is unpacked; archives are
   checked for unsafe paths. See [SECURITY.md](SECURITY.md) for details and how to report a vulnerability.
-- The interface loads nothing from the internet (strict Content Security Policy, the fonts of Windows).
+- The interface loads nothing from the internet (strict Content Security Policy; the font is part of the app).
 
 ## Build from source
 
@@ -66,7 +66,9 @@ npm run tauri build      # Windows installer in src-tauri/target/release/bundle/
 |---|---|
 | `src-tauri/src/` | Rust back end: GitHub releases (`github.rs`), verified install and rollback (`install.rs`), file previews (`preview.rs`), workspace and folders (`workspace.rs`), starting tools (`launch.rs`), whether another program still runs (`process.rs`), projects (`project/`), a small read-only SQLite reader for `.coypub` (`sqlite.rs`) |
 | `src-tauri/catalog.json` | The tool catalogue: repositories, release asset names, how each tool starts |
-| `src/` | TypeScript interface; `src/views/` one file per screen, `src/network.ts` the network map, `src/styles/main.css` the look (all colours of both themes at its top) |
+| `src/` | TypeScript interface; `src/views/` one file per screen, `src/map.ts` the railway map, `src/own-lines.ts` the lines of the projects, `src/styles/main.css` the layout |
+| `src/data/` | Lines and stations of the railway map, from OpenStreetMap; [how they were made](src/data/README.md) |
+| `src/coypu/` | Colours, font, icons and logo, copied from the [COYPU design manual](https://github.com/surovskyjk/COYPU_UI); do not edit them here |
 | `src/i18n/` | Czech, English and German texts (`en.ts` is the reference; a test keeps the three in step) |
 | `src/content/` | Academy articles, glossary and guides |
 | `docs/manual/` | User manual, English and Czech |
@@ -76,7 +78,9 @@ Releases are built by GitHub Actions from a `v*.*.*` tag and published with a `S
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE). Third-party components and data: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+MIT — see [LICENSE](LICENSE). The data of the railway map are © OpenStreetMap contributors under the
+[Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Third-party components and data:
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 The engineering results of the COYPU tools must be checked by a qualified person.
 
 ---
@@ -92,20 +96,20 @@ na kterém nástroje stojí. Česky, anglicky a německy.
 
 ![Úvodní obrazovka COYPU Launcheru](docs/manual/img/cs/01-home.png)
 
-| Nástroj | Co dělá | V launcheru |
+| Nástroj | Co dělá | V Launcheru |
 |---|---|---|
 | **COYPU Feeder** | železniční trať z OpenStreetMap → spojitá osa (C1), export do LandXML 1.2 | instalace, aktualizace, spuštění |
-| **COYPU** | převýšení, dovolené rychlosti a simulace jízdních dob; projekty `.coypu` | instalace, aktualizace, spuštění |
+| **COYPU Speed** | převýšení, dovolené rychlosti a simulace jízdních dob; projekty `.coypu` | instalace, aktualizace, spuštění |
 | **COYPU Karto** | mapy cestovních dob po české síti (PDF, PNG, HTML) | instalace, aktualizace, spuštění; „Přidat do COYPU Karto“ |
 | **COYPU Builder** | 3D model a otevřený BIM (IFC 4.3) — v rané fázi vývoje | spuštění ze zdrojového kódu; „Otevřít v COYPU Builder“ |
-| **COYPU Designer** | návrh a posouzení železničního spodku | ohlášen: repozitář existuje, program zatím ne |
-| **TrackDesignUtility** | doprovodný nástroj: dotčené pozemky z katastru nemovitostí | instalace, aktualizace, spuštění |
+| **COYPU Designer** | železniční spodek a svršek | ohlášen, program ke stažení zatím není |
+| **COYPU Cadastre** | kontrola vedle modelu: dotčené pozemky z katastru nemovitostí | instalace, aktualizace, spuštění |
 
 **Projekty** podporují práci podle ISO 19650 ve vašem počítači nebo ve sdílené složce, bez serveru a bez účtu: soubory
-jsou rozpracované, sdílené, publikované nebo archivované, každý s revizí, kontrolou, schválením a SHA-256, a launcher
+jsou rozpracované, sdílené, publikované nebo archivované, každý s revizí, kontrolou, schválením a SHA-256, a Launcher
 ukáže, co není aktuální. Revize předáváte se seznamem a kontrolními součty; odesíláte je sami. Viz [příručka](docs/manual/cs/08-projects.md) a [návrh](docs/design/project-cde.md) (anglicky).
 
-Repozitáře, které zatím nejsou veřejné, launcher takto označí; balíček, který jste dostali, nainstalujete
+Repozitáře, které zatím nejsou veřejné, Launcher takto označí; balíček, který jste dostali, nainstalujete
 přes **Nainstalovat ze staženého souboru…**.
 
 ## Instalace
@@ -127,7 +131,7 @@ Windows 10 nebo 11 (x64). Microsoft Edge WebView2 je součástí aktuálních Wi
 - Kontrola aktualizací je **vypnutá, dokud ji nezapnete**; jde o anonymní požadavky HTTPS na GitHub, bez tokenu a klíčů.
 - Každý stažený balíček se před rozbalením ověří proti kontrolnímu součtu SHA-256, který GitHub zveřejňuje; archivy se
   kontrolují na nebezpečné cesty. Podrobnosti a hlášení zranitelností: [SECURITY.md](SECURITY.md).
-- Rozhraní nic nenačítá z internetu (přísná Content Security Policy, písma Windows).
+- Rozhraní nic nenačítá z internetu (přísná Content Security Policy, písmo je součástí aplikace).
 
 ## Sestavení ze zdrojového kódu
 
@@ -135,5 +139,7 @@ Viz anglický oddíl [Build from source](#build-from-source) — příkazy jsou 
 
 ## Licence
 
-MIT — viz [LICENSE](LICENSE). Komponenty a data třetích stran: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+MIT — viz [LICENSE](LICENSE). Data železniční mapy jsou © přispěvatelé OpenStreetMap pod licencí
+[Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Komponenty a data třetích stran:
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 Inženýrské výsledky nástrojů COYPU musí zkontrolovat kvalifikovaná osoba.

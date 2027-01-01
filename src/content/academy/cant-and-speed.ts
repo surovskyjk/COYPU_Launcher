@@ -17,7 +17,7 @@ export const cantAndSpeed: Article = {
   body: {
     cs: `## Co je převýšení
 
-V oblouku je vnější kolejnice uložena výše než vnitřní. Výškový rozdíl temen obou kolejnic je **převýšení** \`D\`, udávané v milimetrech. U koleje normálního rozchodu (1435 mm, měřeno mezi vnitřními hranami hlav kolejnic) je vzdálenost os temen obou kolejnic přibližně 1500 mm a tato hodnota slouží jako základna pro výpočet převýšení.
+V oblouku je vnější kolejnice uložena výše než vnitřní. Výškový rozdíl temen obou kolejnic je **převýšení** \`D\`, udávané v milimetrech. U koleje normálního rozchodu (1 435 mm, měřeno mezi vnitřními hranami hlav kolejnic) je vzdálenost os temen obou kolejnic přibližně 1 500 mm a tato hodnota slouží jako základna pro výpočet převýšení.
 
 Převýšení nakloní rovinu koleje tak, že část odstředivého účinku vyrovná tíže. Cestující pociťují menší boční tlak a síly mezi kolem a kolejnicí se rovnoměrněji rozdělí na obě kolejnice.
 
@@ -29,7 +29,7 @@ Vozidlo jedoucí rychlostí \`v\` (m/s) obloukem o poloměru \`R\` (m) potřebuj
 
 Pro \`V\` v km/h (\`v = V / 3,6\`) a \`g = 9,81 m/s²\` vychází konstanta \`1500 / (3,6² · 9,81) ≈ 11,8\`:
 
-\`D_eq = 11,8 · V² / R\` (D v mm, V v km/h, R v m)
+\`D_eq = 11,8 · V² / R\` (\`D\` v mm, \`V\` v km/h, \`R\` v m)
 
 ## Nedostatek a přebytek převýšení
 
@@ -44,7 +44,7 @@ Po skutečné koleji jezdí vlaky různými rychlostmi, kolej však může mít 
 
 ## Příklad
 
-Pro \`R = 1000 m\` a \`V = 120 km/h\` vychází \`D_eq = 11,8 · 120² / 1000 = 11,8 · 14,4 ≈ 170 mm\`.
+Pro \`R = 1 000 m\` a \`V = 120 km/h\` vychází \`D_eq = 11,8 · 120² / 1000 = 11,8 · 14,4 ≈ 170 mm\`.
 
 Předpokládejme, že kolej má zřízeno \`D = 120 mm\`. Osobní vlak jedoucí 120 km/h pak jede s nedostatkem převýšení \`I ≈ 50 mm\`. Nákladní vlak v témž oblouku rychlostí 80 km/h má \`D_eq = 11,8 · 6400 / 1000 ≈ 76 mm\`, jede tedy s přebytkem \`E ≈ 44 mm\`. Kontrola: \`√(1000 · (120 + 50) / 11,8) ≈ 120 km/h\`. Čísla jsou ilustrativní, nejde o mezní hodnoty.
 
@@ -62,7 +62,7 @@ Omezena je i rychlost změny převýšení a nedostatku převýšení podél př
 Přípustné hodnoty převýšení, nedostatku a přebytku převýšení i sklonu vzestupnic stanoví platné normy a předpisy – v Česku ČSN 73 6360-1, v Evropě EN 13803, pro interoperabilní tratě TSI Infrastruktura – spolu s vnitřními předpisy provozovatele dráhy. Závisejí na kategorii trati, druhu vlaku a konkrétní situaci. Tento článek záměrně žádnou z nich neuvádí; vždy použijte znění platné pro váš projekt.`,
     en: `## What cant is
 
-In a curve the outer rail is laid higher than the inner one. The height difference between the two rail heads is the **cant** \`D\`, given in millimetres. On standard-gauge track (1435 mm, measured between the inner faces of the rail heads) the rail-head centres are about 1500 mm apart; that value is the base for cant calculations.
+In a curve the outer rail is laid higher than the inner one. The height difference between the two rail heads is the **cant** \`D\`, given in millimetres. On standard-gauge track (1,435 mm, measured between the inner faces of the rail heads) the rail-head centres are about 1,500 mm apart; that value is the base for cant calculations.
 
 Cant tilts the track plane so that gravity balances part of the centrifugal effect. Passengers feel less lateral push, and the wheel–rail forces are shared more evenly between the two rails.
 
@@ -74,7 +74,7 @@ A vehicle running at speed \`v\` (m/s) on a radius \`R\` (m) needs a centripetal
 
 With \`V\` in km/h (\`v = V / 3.6\`) and \`g = 9.81 m/s²\` the constant becomes \`1500 / (3.6² · 9.81) ≈ 11.8\`:
 
-\`D_eq = 11.8 · V² / R\` (D in mm, V in km/h, R in m)
+\`D_eq = 11.8 · V² / R\` (\`D\` in mm, \`V\` in km/h, \`R\` in m)
 
 ## Deficiency and excess
 
@@ -89,7 +89,7 @@ Rearranged, the formula gives the speed permitted for a given cant and admissibl
 
 ## Worked example
 
-For \`R = 1000 m\` and \`V = 120 km/h\`: \`D_eq = 11.8 · 120² / 1000 = 11.8 · 14.4 ≈ 170 mm\`.
+For \`R = 1,000 m\` and \`V = 120 km/h\`: \`D_eq = 11.8 · 120² / 1000 = 11.8 · 14.4 ≈ 170 mm\`.
 
 Suppose the track actually has \`D = 120 mm\`. A passenger train at 120 km/h then runs with a deficiency \`I ≈ 50 mm\`. A freight train on the same curve at 80 km/h has \`D_eq = 11.8 · 6400 / 1000 ≈ 76 mm\`, so it runs with an excess \`E ≈ 44 mm\`. Check: \`√(1000 · (120 + 50) / 11.8) ≈ 120 km/h\`. The numbers are illustrative, not limit values.
 
@@ -107,7 +107,7 @@ The rate at which cant and cant deficiency change along transitions is limited a
 Admissible values for cant, cant deficiency, cant excess and cant ramps are set by the applicable standards and regulations – in Czechia ČSN 73 6360-1, in Europe EN 13803, for interoperable lines the TSI Infrastructure – together with the infrastructure manager's internal rules. They depend on the line category, the type of train and the situation. This article deliberately quotes none of them; always use the edition that applies to your project.`,
     de: `## Was ist Überhöhung?
 
-Im Bogen liegt die äußere Schiene höher als die innere. Der Höhenunterschied der beiden Schienenköpfe ist die **Überhöhung** \`D\` (in deutschen Regelwerken meist \`u\`), angegeben in Millimetern. Bei Normalspur (Spurweite 1435 mm, gemessen zwischen den Innenkanten der Schienenköpfe) beträgt der Abstand der Schienenkopfmitten rund 1500 mm; dieser Wert dient als Basis für die Überhöhungsberechnung.
+Im Bogen liegt die äußere Schiene höher als die innere. Der Höhenunterschied der beiden Schienenköpfe ist die **Überhöhung** \`D\` (in deutschen Regelwerken meist \`u\`), angegeben in Millimetern. Bei Normalspur (Spurweite 1 435 mm, gemessen zwischen den Innenkanten der Schienenköpfe) beträgt der Abstand der Schienenkopfmitten rund 1 500 mm; dieser Wert dient als Basis für die Überhöhungsberechnung.
 
 Die Überhöhung neigt die Gleisebene so, dass die Schwerkraft einen Teil der Fliehwirkung ausgleicht. Reisende spüren weniger Seitendruck, und die Rad-Schiene-Kräfte verteilen sich gleichmäßiger auf beide Schienen.
 
@@ -119,7 +119,7 @@ Ein Fahrzeug, das mit der Geschwindigkeit \`v\` (m/s) einen Bogen mit dem Radius
 
 Mit \`V\` in km/h (\`v = V / 3,6\`) und \`g = 9,81 m/s²\` ergibt sich die Konstante \`1500 / (3,6² · 9,81) ≈ 11,8\`:
 
-\`D_eq = 11,8 · V² / R\` (D in mm, V in km/h, R in m)
+\`D_eq = 11,8 · V² / R\` (\`D\` in mm, \`V\` in km/h, \`R\` in m)
 
 ## Fehlbetrag und Überschuss
 
@@ -134,7 +134,7 @@ Durch Umstellen der Gleichung erhält man die Geschwindigkeit, die bei gegebener
 
 ## Rechenbeispiel
 
-Für \`R = 1000 m\` und \`V = 120 km/h\` ergibt sich \`D_eq = 11,8 · 120² / 1000 = 11,8 · 14,4 ≈ 170 mm\`.
+Für \`R = 1 000 m\` und \`V = 120 km/h\` ergibt sich \`D_eq = 11,8 · 120² / 1000 = 11,8 · 14,4 ≈ 170 mm\`.
 
 Angenommen, das Gleis ist tatsächlich mit \`D = 120 mm\` überhöht. Ein Reisezug mit 120 km/h fährt dann mit einem Fehlbetrag von \`I ≈ 50 mm\`. Ein Güterzug im selben Bogen mit 80 km/h hat \`D_eq = 11,8 · 6400 / 1000 ≈ 76 mm\` und fährt somit mit einem Überschuss von \`E ≈ 44 mm\`. Probe: \`√(1000 · (120 + 50) / 11,8) ≈ 120 km/h\`. Die Zahlen dienen der Veranschaulichung und sind keine Grenzwerte.
 

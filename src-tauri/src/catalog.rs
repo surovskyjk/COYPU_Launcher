@@ -37,7 +37,6 @@ pub struct Tool {
     pub name: String,
     pub group: String,
     pub stage: u32,
-    pub accent: String,
     pub status: ToolStatus,
     #[serde(default)]
     pub owner: Option<String>,

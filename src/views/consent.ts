@@ -1,8 +1,9 @@
 // First start (and whenever the notice changes): language, privacy, update checks and the workspace.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api } from '../api';
-import { clear, h, toast } from '../dom';
+import { clear, h } from '../dom';
 import { dictFor, lang, LANGS, setLang, t, type Lang } from '../i18n';
+import { fail } from '../messages';
 import { errorText, store } from '../state';
 
 export function showConsent(): Promise<void> {
@@ -36,7 +37,7 @@ export function showConsent(): Promise<void> {
           h('h3', null, d.consent.workspaceTitle),
           h('p', null, d.consent.workspaceHelp),
           h('div', { class: 'path-row' }, wsLabel,
-            h('button', { type: 'button', class: 'btn ghost', onclick: async () => {
+            h('button', { type: 'button', class: 'btn', onclick: async () => {
               const picked = await open({ directory: true, multiple: false, defaultPath: workspace ?? store.info.paths.workspace });
               if (typeof picked === 'string') { workspace = picked; wsLabel.textContent = picked; }
             } }, d.common.change))),
@@ -57,7 +58,7 @@ export function showConsent(): Promise<void> {
         await api.ensureWorkspace();
         store.info = await api.appInfo();
       } catch (e) {
-        toast(errorText(e), 'error');
+        fail(errorText(e));
         return;
       }
       dlg.close();

@@ -54,11 +54,11 @@ pub fn ensure(paths: &Paths) -> AppResult<()> {
 const WORKSPACE_README: &str = "COYPU workspace / pracovní složka COYPU / COYPU-Arbeitsordner\r\n\
 \r\n\
 Feeder/                LandXML alignments, .coypuf projects and stations CSV from COYPU Feeder\r\n\
-COYPU/                 .coypu projects and reports from COYPU\r\n\
+COYPU/                 .coypu projects and reports from COYPU Speed\r\n\
 Karto/Data/CZ/         .coypu files that COYPU Karto draws on its map\r\n\
 Karto/Exports/         PDF, PNG and HTML maps exported by COYPU Karto\r\n\
 Builder/               COYPU Builder documents\r\n\
-TrackDesignUtility/    cadastral data cache of TrackDesignUtility\r\n\
+TrackDesignUtility/    cadastral data stored by COYPU Cadastre\r\n\
 \r\n\
 Created by COYPU Launcher. You may move or rename files; the launcher only reads this folder,\r\n\
 except when you ask it to copy a file into Karto/Data/CZ.\r\n";
