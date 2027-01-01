@@ -4,8 +4,8 @@ import { api, type Tool } from '../api';
 import { clear, h, modal, redraw, unless } from '../dom';
 import { fmt, fmtBytes, fmtDate, lang, t } from '../i18n';
 import { badge, icon } from '../icons';
-import { fail, say } from '../messages';
-import { checkUpdates, errorText, manualUrl, openUrl, REPO_URL, saveSettings, statusLabel, store, toolGroups, toolState } from '../state';
+import { during, fail, say } from '../messages';
+import { askBuilderVersion, builderVersion, checkUpdates, errorText, manualUrl, openUrl, REPO_URL, saveSettings, statusLabel, store, toolGroups, toolState, versionHere } from '../state';
 import type { View } from './view';
 
 export function toolsView(params: string[] = []): View {
@@ -34,6 +34,8 @@ export function toolsView(params: string[] = []): View {
     const busy = !!progress && progress.phase !== 'done';
     const roles = d.tool as Record<string, { role: string; summary: string }>;
     const checkout = store.info.settings.devCheckouts[tool.id];
+    const build = tool.id === 'builder' ? builderVersion() : null;
+    const version = versionHere(tool);
 
     const taken = busy ? d.errors.busy : s.running ? d.errors.running : null;
     const checking = store.checking ? d.tools.checking : null;
@@ -65,6 +67,9 @@ export function toolsView(params: string[] = []): View {
       links.push(h('button', { class: 'link', type: 'button', onclick: () => api.openFolder(dir).catch(err) }, icon('open', 16), d.tools.folder));
     }
     if (tool.status === 'development' && checkout) {
+      if (tool.id === 'builder') {
+        links.push(h('button', { class: 'link', ...unless(store.asking ? d.tools.build.asking : null, askVersion) }, icon('info', 16), d.tools.build.ask));
+      }
       links.push(h('button', { class: 'link', type: 'button', onclick: () => pickCheckout(tool) }, icon('open', 16), d.tools.devCheckoutSet),
         h('button', { class: 'link', type: 'button', onclick: () => clearCheckout(tool) }, icon('close', 16), d.tools.devCheckoutClear));
     }
@@ -94,13 +99,14 @@ export function toolsView(params: string[] = []): View {
 
     return {
       s, role: roles[tool.id].role, summary: roles[tool.id].summary, next, update, links, versions, releaseNotes,
-      help: [helpText, note].filter(Boolean).map((x) => h('p', { class: 'help' }, icon('info', 16), h('span', null, x))),
+      help: [helpText, build && build.state !== 'known' ? d.tools.build[build.state] : null, note].filter(Boolean).map((x) => h('p', { class: 'help' }, icon('info', 16), h('span', null, x))),
       progress: progress ? progressBar(progress.phase, progress.received, progress.total) : null,
-      state: s.running ? d.status.running : s.installed ? fmt(d.home.toolVersion, { v: s.installed.version }) : statusLabel(s),
+      state: s.running ? d.status.running : version ? fmt(d.home.toolVersion, { v: version }) : statusLabel(s),
       unverified: s.installed && !s.installed.verified ? h('small', { class: 'warn' }, icon('warning', 16), d.tools.unverified) : null,
       facts: [
         s.installed ? `${fmt(d.tools.installed, { v: s.installed.version })}, ${s.installed.verified ? d.tools.verified : d.tools.unverifiedBadge}` : null,
         s.latest ? `${fmt(d.tools.latest, { v: s.latest.version })}${s.latest.publishedAt ? `, ${fmt(d.tools.published, { d: fmtDate(s.latest.publishedAt) })}` : ''}` : null,
+        build?.state === 'known' ? fmt(d.tools.build.known, { v: build.version, c: build.commit }) : null,
         checkout ?? null,
       ].filter((x) => x !== null),
     };
@@ -162,6 +168,17 @@ export function toolsView(params: string[] = []): View {
     try {
       await api.launchTool(tool.id);
       say(fmt(d.tools.launched, { name: tool.name }));
+    } catch (e) {
+      err(e);
+    }
+  }
+
+  async function askVersion() {
+    try {
+      await during(d.tools.build.asking, askBuilderVersion());
+      const build = builderVersion();
+      // The status bar also shows the version of the Launcher, so this one says whose it is
+      if (build) say(`COYPU Builder: ${build.state === 'known' ? fmt(d.tools.build.known, { v: build.version, c: build.commit }) : d.tools.build[build.state]}`);
     } catch (e) {
       err(e);
     }

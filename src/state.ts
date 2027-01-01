@@ -1,5 +1,5 @@
 // Application state shared by the views: what the Rust side reported, plus transient UI state.
-import { api, isAppError, type AppInfo, type CacheEntry, type InstalledVersion, type Progress, type Release, type Tool } from './api';
+import { api, isAppError, type AppInfo, type BuilderVersion, type CacheEntry, type InstalledVersion, type Progress, type Release, type Tool } from './api';
 import { fmt, t } from './i18n';
 
 export interface Store {
@@ -8,6 +8,10 @@ export interface Store {
   running: Set<string>;
   progress: Map<string, Progress>;
   checking: boolean;
+  /** Asked for by the user, and only good for the checkout it came from */
+  builder: { checkout: string; version: BuilderVersion } | null;
+  /** Builder is being asked now */
+  asking: boolean;
 }
 
 export const store: Store = {
@@ -16,6 +20,8 @@ export const store: Store = {
   running: new Set(),
   progress: new Map(),
   checking: false,
+  builder: null,
+  asking: false,
 };
 
 const subscribers = new Set<() => void>();
@@ -49,6 +55,31 @@ export async function checkUpdates(): Promise<void> {
     store.checking = false;
     notify();
   }
+}
+
+/** The version Builder gave for the checkout that is set now. */
+export function builderVersion(): BuilderVersion | null {
+  return store.builder && store.builder.checkout === store.info.settings.devCheckouts.builder ? store.builder.version : null;
+}
+
+/** Ask Builder for its version. This runs its program, so only a click does it. */
+export async function askBuilderVersion(): Promise<void> {
+  if (store.asking) return;
+  store.asking = true;
+  notify();
+  try {
+    const checkout = store.info.settings.devCheckouts.builder;
+    store.builder = { checkout, version: await api.builderVersion() };
+  } finally {
+    store.asking = false;
+    notify();
+  }
+}
+
+/** The version of a tool on this computer: of the installed package, or what Builder said about its source code. */
+export function versionHere(tool: Tool): string | null {
+  const build = tool.id === 'builder' ? builderVersion() : null;
+  return toolState(tool).installed?.version ?? (build?.state === 'known' ? build.version : null);
 }
 
 /** When the launcher last asked GitHub for releases. */

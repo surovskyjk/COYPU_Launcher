@@ -106,8 +106,9 @@ details of the file you see which source has changed. The Launcher only shows th
 ## Versions, history and checksums
 
 The table **Versions** lists every recorded version with its state, date, people, note and SHA-256; click the
-checksum to copy it. The folder icon shows the file. **History** lists every change. Nothing in it can be
-changed or deleted in the Launcher.
+checksum to copy it. The folder icon shows the file. For a COYPU Builder project, the icon of a model opens that version in
+Builder, read-only: the Launcher first compares the file with its SHA-256 and makes sure it is marked read-only. **History**
+lists every change. Nothing in it can be changed or deleted in the Launcher.
 
 **Check files** compares every recorded file with its SHA-256 in the history. If a file is missing or changed, put it
 back from a backup. If a file cannot be read, close the program that has it open and check again.

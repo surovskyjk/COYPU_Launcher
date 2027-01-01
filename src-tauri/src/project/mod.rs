@@ -1144,6 +1144,25 @@ pub fn version_file(root: &Path, id: &str, version: &str) -> AppResult<PathBuf> 
     if path.is_file() { Ok(path) } else { Err(AppError::new("not_a_file", v.content.path.clone())) }
 }
 
+/// The file of one recorded version of a Builder project, to look at. It must still be what was recorded, and it gets its
+/// read-only attribute back if that is missing: Builder then opens it for reading whichever way it is opened.
+pub fn version_to_view(root: &Path, id: &str, version: &str) -> AppResult<PathBuf> {
+    let p = read(root)?;
+    let (_, state) = p.container(id)?;
+    if state.type_key != "coypub" {
+        return Err(AppError::new("not_openable", state.type_key.clone()));
+    }
+    let file = recorded(root, state.version(version).ok_or_else(|| AppError::new("unknown_container", ""))?)?;
+    protect(&file);
+    Ok(file)
+}
+
+/// The container that a path below the project folder belongs to, as its working file or as a recorded version.
+pub fn container_at(root: &Path, rel: &str) -> AppResult<Option<String>> {
+    let is = |path: &str| crate::builder::same(path, rel);
+    Ok(read(root)?.containers.iter().find(|(_, (_, s))| is(&s.working_path()) || s.versions.iter().any(|v| is(&v.content.path))).map(|(id, _)| id.clone()))
+}
+
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Verification {

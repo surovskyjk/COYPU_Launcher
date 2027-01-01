@@ -132,6 +132,10 @@ export type Preview =
 
 export interface FileCheck { assetName: string; version: string | null; sha256: string; verdict: 'verified' | 'mismatch' | 'unknown' }
 
+/** Which build of COYPU Builder the source checkout holds */
+export type BuilderVersion = { state: 'known'; version: string; commit: string } | { state: 'unknown' } | { state: 'notSetUp' };
+export interface RecentInBuilder { path: string; name: string; folder: string; usedAt: string | null; /** The file in a project of the launcher that this is */ container: { project: string; name: string; id: string } | null }
+
 export interface Progress { tool: string; phase: 'download' | 'verify' | 'unpack' | 'done'; received: number; total: number }
 
 // ------------------------------------------------------------------ projects
@@ -260,8 +264,10 @@ export const api = {
     invoke<ToolInstall>('install_from_file', { id, path, version, allowUnverified }),
   uninstallTool: (id: string) => invoke<void>('uninstall_tool', { id }),
   activateVersion: (id: string, version: string) => invoke<ToolInstall>('activate_version', { id, version }),
-  launchTool: (id: string, file: string | null = null) => invoke<void>('launch_tool', { id, file }),
+  launchTool: (id: string, file: string | null = null, readOnly = false) => invoke<void>('launch_tool', { id, file, readOnly }),
   runningTools: () => invoke<string[]>('running_tools'),
+  builderVersion: () => invoke<BuilderVersion>('builder_version'),
+  builderRecent: () => invoke<RecentInBuilder[]>('builder_recent'),
   ensureWorkspace: () => invoke<string>('ensure_workspace'),
   folders: () => invoke<FolderInfo[]>('folders'),
   scanWorkspace: () => invoke<WorkspaceFile[]>('scan_workspace'),
@@ -284,7 +290,8 @@ export const api = {
   containerMove: (path: string, id: string, heads: string[], request: MoveRequest) => invoke<ProjectView>('container_move', { path, id, heads, request }),
   containerResolve: (path: string, id: string, heads: string[], chosen: string) => invoke<ProjectView>('container_resolve', { path, id, heads, chosen }),
   containerWorking: (path: string, id: string) => invoke<WorkingFile>('container_working', { path, id }),
-  containerOpenInBuilder: (path: string, id: string) => invoke<void>('container_open_in_builder', { path, id }),
+  /** The working file, or a recorded version for reading only */
+  containerOpenInBuilder: (path: string, id: string, version: string | null = null) => invoke<void>('container_open_in_builder', { path, id, version }),
   containerReveal: (path: string, id: string, version: string | null) => invoke<void>('container_reveal', { path, id, version }),
   transmittalIssue: (path: string, request: TransmittalRequest) => invoke<ProjectView>('transmittal_issue', { path, request }),
   transmittalReceipt: (path: string, id: string, person: string, date: string, note: string) => invoke<ProjectView>('transmittal_receipt', { path, id, person, date, note }),

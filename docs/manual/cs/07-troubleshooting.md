@@ -53,6 +53,14 @@ program nebo byla instalační složka přesunuta. Nainstalujte nástroj znovu.
 (viz [Úvod a nástroje](02-home-and-tools.md#coypu-builder-ze-zdrojového-kódu)), nebo zvolená složka není
 repozitářem COYPU Builder.
 
+**Tento Builder ještě neumí otevřít projekt jen pro čtení…** — starší Builder by projekt otevřel k úpravám, proto ho
+Launcher nespustí. Aktualizujte zdrojový kód podle příručky Builderu (`git pull` a kroky po něm).
+
+**COYPU Builder do minuty nesdělil svou verzi.** — Builder před odpovědí načte celý svůj backend a poprvé po přípravě to trvá
+nejdéle. Zkuste to znovu.
+
+**COYPU Builder nesdělil svou verzi.** — jeho backend neběží. Zopakujte krok příručky Builderu, který ho připraví.
+
 **Z bezpečnostních důvodů Launcher tento typ souboru neotevírá.** — Launcher otevírá ve výchozím programu jen
 dokumenty a data, nikdy programy ani skripty. Pokud souboru důvěřujete, otevřete ho v Průzkumníku Windows.
 

@@ -13,7 +13,7 @@ import { fail, say } from '../messages';
 import { lastLines, readOwnLines, type OwnLine } from '../own-lines';
 import { lineName, linePieces, lines as railway, linesAlong, linesAt, pieces, type Place } from '../railway';
 import { searchField } from '../search';
-import { checkUpdates, errorText, launcherUpdate, openUrl, store, tool, toolGroups, toolState } from '../state';
+import { checkUpdates, errorText, launcherUpdate, openUrl, store, tool, toolGroups, toolState, versionHere } from '../state';
 import { stripView } from '../strip';
 import { CHECKS, MAIN, step, type Step, type StepId } from '../workflow';
 import { typeLabel } from './preview';
@@ -237,7 +237,8 @@ export function homeView(): View {
     const p = store.progress.get(tl.id);
     if (p && p.phase !== 'done') return t().home.toolWorking;
     if (s.running) return t().status.running;
-    return s.installed ? fmt(d.toolVersion, { v: s.installed.version }) : t().status[s.key];
+    const v = versionHere(tl);
+    return v ? fmt(d.toolVersion, { v }) : t().status[s.key];
   };
 
   const toolButton = (tl: Tool) => {
@@ -263,7 +264,7 @@ export function homeView(): View {
   let shown = '';
   const renderBar = () => {
     // The state of the tools is asked every few seconds; only a real change may touch what somebody is using
-    const now = JSON.stringify(store.info.catalog.tools.map((tl) => [toolState(tl), store.progress.get(tl.id)?.phase]));
+    const now = JSON.stringify(store.info.catalog.tools.map((tl) => [toolState(tl), versionHere(tl), store.progress.get(tl.id)?.phase]));
     if (now === shown) return;
     shown = now;
     const focused = bar.contains(document.activeElement) ? document.activeElement?.closest<HTMLElement>('[data-tool]')?.dataset.tool : null;

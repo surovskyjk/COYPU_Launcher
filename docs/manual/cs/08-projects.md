@@ -105,7 +105,9 @@ vytvořit znovu, rozhodnete vy.
 ## Verze, historie a kontrolní součty
 
 Tabulka **Verze** vypisuje každou zaznamenanou verzi se stavem, datem, lidmi, poznámkou a SHA-256; kliknutím
-kontrolní součet zkopírujete. Ikona složky ukáže soubor. **Historie** vypisuje každou změnu. V Launcheru v ní nelze
+kontrolní součet zkopírujete. Ikona složky ukáže soubor. U projektu COYPU Builder ikona modelu otevře danou verzi v Builderu
+jen pro čtení: Launcher nejprve porovná soubor s jeho SHA-256 a zajistí, že je označen jen pro čtení. **Historie** vypisuje
+každou změnu. V Launcheru v ní nelze
 nic změnit ani smazat.
 
 **Zkontrolovat soubory** porovná každý zaznamenaný soubor s jeho SHA-256 v historii. Když soubor chybí nebo je

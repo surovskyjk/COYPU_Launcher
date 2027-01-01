@@ -244,6 +244,7 @@ function projectView(path: string, selectedId: string | null): View {
       w.lock ? lockNote(w.lock) : null);
   };
 
+  const reading = (v: Version) => fmt(t().tools.openRevision, { r: v.revision });
   const versionRow = (c: Container, v: Version) => h('tr', { class: v.state === 'archived' ? 'old' : null },
     h('td', { class: 'mono' }, v.revision),
     h('td', null, h('span', { class: `state state-${v.state}` }, v.setAside ? (c.conflict.length ? d.conflict : d.setAside) : d.state[v.state])),
@@ -253,7 +254,11 @@ function projectView(path: string, selectedId: string | null): View {
     h('td', null, v.person ?? ''),
     h('td', null, v.note),
     h('td', null, h('button', { class: 'link mono', type: 'button', title: v.sha256, 'aria-label': `${t().common.copied}: SHA-256 ${v.revision}`, onclick: () => navigator.clipboard.writeText(v.sha256).then(() => say(t().common.copied)).catch(err) }, v.sha256.slice(0, 8))),
-    h('td', null, h('button', { class: 'icon-btn', type: 'button', title: `${t().common.reveal} (${fmtBytes(v.bytes)})`, 'aria-label': `${t().common.reveal}: ${v.revision}`, onclick: () => api.containerReveal(path, c.id, v.id).catch(err) }, icon('open', 15))));
+    h('td', null,
+      c.typeKey === 'coypub'
+        ? h('button', { class: 'icon-btn', title: reading(v), 'aria-label': reading(v), ...unless(builderReady() ? null : t().errors.no_checkout, () => openInBuilder(c, v)) }, icon('model', 15))
+        : null,
+      h('button', { class: 'icon-btn', type: 'button', title: `${t().common.reveal} (${fmtBytes(v.bytes)})`, 'aria-label': `${t().common.reveal}: ${v.revision}`, onclick: () => api.containerReveal(path, c.id, v.id).catch(err) }, icon('open', 15))));
 
   const renderPanel = () => {
     const keepOpen = panel.querySelector<HTMLDetailsElement>('details.history')?.open ?? false;
@@ -309,7 +314,7 @@ function projectView(path: string, selectedId: string | null): View {
           h('dt', null, d.madeFrom), h('dd', null, newest?.sources.length ? h('ul', { class: 'plain' }, ...newest.sources.map(sourceLine)) : h('span', { class: 'muted' }, d.noSources)),
           used.length ? [h('dt', null, d.usedIn), h('dd', null, h('ul', { class: 'plain' }, ...used.map((u) => h('li', null, h('a', { class: 'mono', href: `#/${projectLink(path, u.id)}` }, u.name), ' ', u.title))))] : null),
         h('section', null, h('h3', null, d.versions),
-          h('div', { class: 'table-wrap' }, h('table', { class: 'data versions-table' },
+          h('div', { class: 'table-wrap' }, h('table', { class: `data versions-table${c.typeKey === 'coypub' ? ' of-builder' : ''}` },
             h('thead', null, h('tr', null, ...[col.revision, col.state, col.suitability, col.date, col.by, col.person, col.note, col.sha, ''].map((x) => h('th', { scope: 'col' }, x)))),
             h('tbody', null, ...[...c.versions].reverse().map((v) => versionRow(c, v)))))),
         h('details', { class: 'history', open: keepOpen }, h('summary', null, `${d.history} (${c.history.length})`),
@@ -440,10 +445,11 @@ function projectView(path: string, selectedId: string | null): View {
     }
   }
 
-  async function openInBuilder(c: Container) {
+  /** The working file, or a recorded version for reading only */
+  async function openInBuilder(c: Container, v: Version | null = null) {
     try {
-      await api.containerOpenInBuilder(path, c.id);
-      say(fmt(t().tools.launched, { name: 'COYPU Builder' }));
+      await api.containerOpenInBuilder(path, c.id, v?.id ?? null);
+      say(fmt(v ? t().tools.launchedReading : t().tools.launched, { name: 'COYPU Builder' }));
     } catch (e) {
       err(e);
     }
