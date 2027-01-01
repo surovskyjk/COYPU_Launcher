@@ -38,7 +38,9 @@ export interface Settings {
   autoCheckUpdates: boolean;
   keepPreviousVersion: boolean;
   motion: 'auto' | 'reduced' | 'off';
-  theme: 'auto' | 'light' | 'dark';
+  theme: 'auto' | 'light' | 'paper' | 'dark' | 'contrast';
+  accent: 'blue' | 'teal' | 'violet' | 'graphite';
+  series: 'calm' | 'colourful' | 'mono';
   authorName: string;
   consentVersion: number;
   guideProgress: Record<string, string[]>;

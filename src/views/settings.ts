@@ -1,4 +1,4 @@
-// Settings: language, updates, theme, animations, the Builder checkout, and removing the launcher's data.
+// Settings: language, look, updates, the Builder checkout, and removing the launcher's data.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, type Settings } from '../api';
 import { h, modal } from '../dom';
@@ -14,11 +14,11 @@ export function settingsView(): View {
   const err = (e: unknown) => fail(errorText(e));
   const save = (patch: Partial<Settings>) => saveSettings(patch).then(() => say(d.settings.saved)).catch(err);
 
-  const choice = <T extends string>(label: string, name: string, value: T, options: [T, string][], onPick: (v: T) => void) => [
+  const choice = <T extends string>(label: string, name: string, value: T, options: [T, string][], onPick: (v: T) => void, sample?: HTMLElement) => [
     h('span', { id: `set-${name}` }, label),
     h('div', { class: 'radios', role: 'radiogroup', 'aria-labelledby': `set-${name}` }, ...options.map(([v, text]) =>
       h('label', { class: 'radio' },
-        h('input', { type: 'radio', name, value: v, checked: v === value, onchange: () => onPick(v) }), h('span', null, text)))),
+        h('input', { type: 'radio', name, value: v, checked: v === value, onchange: () => onPick(v) }), h('span', null, text))), sample ?? null),
   ];
 
   const check = (label: string, help: string | null, checked: boolean, onChange: (v: boolean) => void) =>
@@ -57,7 +57,11 @@ export function settingsView(): View {
           setLang(l);
           save({ language: l });
         }),
-        ...choice(d.settings.theme, 'theme', s.theme, [['auto', d.settings.themeAuto], ['light', d.settings.themeLight], ['dark', d.settings.themeDark]], (v) => save({ theme: v })),
+        ...choice(d.settings.theme, 'theme', s.theme, [['auto', d.settings.themeAuto], ['light', d.settings.themeLight], ['paper', d.settings.themePaper], ['dark', d.settings.themeDark], ['contrast', d.settings.themeContrast]], (v) => save({ theme: v })),
+        ...choice(d.settings.accent, 'accent', s.accent, [['blue', d.settings.accents.blue], ['teal', d.settings.accents.teal], ['violet', d.settings.accents.violet], ['graphite', d.settings.accents.graphite]], (v) => save({ accent: v })),
+        ...choice(d.settings.series, 'series', s.series, [['calm', d.settings.seriesCalm], ['colourful', d.settings.seriesColourful], ['mono', d.settings.seriesMono]], (v) => save({ series: v }),
+          // the three lines of an alignment as the preview of a file draws them
+          h('span', { class: 'legend', 'aria-hidden': 'true' }, h('i', { class: 'straight' }), h('i', { class: 'transition' }), h('i', { class: 'curve' }))),
         ...choice(d.settings.motion, 'motion', s.motion, [['auto', d.settings.motionAuto], ['reduced', d.settings.motionReduced], ['off', d.settings.motionOff]], (v) => save({ motion: v })))),
     h('section', { class: 'card' },
       h('h2', null, d.settings.updates),

@@ -25,8 +25,12 @@ pub struct Settings {
     pub keep_previous_version: bool,
     /// `auto` follows the operating system, `reduced` or `off` override it
     pub motion: String,
-    /// `auto` follows the operating system, `light` or `dark` override it
+    /// `auto` follows the operating system (light or dark); `light`, `paper`, `dark` or `contrast` override it
     pub theme: String,
+    /// What can be done and what is selected: `blue`, `teal`, `violet` or `graphite`
+    pub accent: String,
+    /// Lines in drawings: `calm`, `colourful` or `mono`
+    pub series: String,
     /// The name written into the history of projects. Empty until the user gives one.
     pub author_name: String,
     /// The first-start notice version the user acknowledged (0 = never)
@@ -47,6 +51,8 @@ impl Default for Settings {
             keep_previous_version: true,
             motion: "auto".into(),
             theme: "auto".into(),
+            accent: "blue".into(),
+            series: "calm".into(),
             author_name: String::new(),
             consent_version: 0,
             guide_progress: BTreeMap::new(),
@@ -63,8 +69,14 @@ impl Settings {
         if !matches!(self.motion.as_str(), "auto" | "reduced" | "off") {
             self.motion = "auto".into();
         }
-        if !matches!(self.theme.as_str(), "auto" | "light" | "dark") {
+        if !matches!(self.theme.as_str(), "auto" | "light" | "paper" | "dark" | "contrast") {
             self.theme = "auto".into();
+        }
+        if !matches!(self.accent.as_str(), "blue" | "teal" | "violet" | "graphite") {
+            self.accent = "blue".into();
+        }
+        if !matches!(self.series.as_str(), "calm" | "colourful" | "mono") {
+            self.series = "calm".into();
         }
         self.author_name = self.author_name.chars().filter(|c| !c.is_control()).take(100).collect::<String>().trim().to_string();
         for p in [&mut self.workspace_dir, &mut self.tools_dir] {
@@ -256,6 +268,8 @@ mod tests {
             language: "xx".into(),
             motion: "fast".into(),
             theme: "blue".into(),
+            accent: "orange".into(),
+            series: "red".into(),
             author_name: " A.\nN. ".into(),
             workspace_dir: Some(PathBuf::from("relative/folder")),
             ..Settings::default()
@@ -264,6 +278,7 @@ mod tests {
         assert_eq!(s.language, "");
         assert_eq!(s.motion, "auto");
         assert_eq!(s.theme, "auto");
+        assert_eq!((s.accent.as_str(), s.series.as_str()), ("blue", "calm"));
         assert_eq!(s.author_name, "A.N.");
         assert!(s.workspace_dir.is_none());
     }
@@ -286,6 +301,21 @@ mod tests {
         assert!(!s.auto_check_updates, "update checks must stay off until the user enables them");
         assert!(s.keep_previous_version);
         assert_eq!(s.consent_version, 0);
+        // Settings of a version without accents and chart colours: the look stays as it was
+        let s = serde_json::from_str::<Settings>(r#"{"theme":"dark"}"#).unwrap().sanitize();
+        assert_eq!((s.theme.as_str(), s.accent.as_str(), s.series.as_str()), ("dark", "blue", "calm"));
+    }
+
+    #[test]
+    fn every_look_of_the_manual_can_be_saved() {
+        for theme in ["auto", "light", "paper", "dark", "contrast"] {
+            for accent in ["blue", "teal", "violet", "graphite"] {
+                for series in ["calm", "colourful", "mono"] {
+                    let s = Settings { theme: theme.into(), accent: accent.into(), series: series.into(), ..Settings::default() }.sanitize();
+                    assert_eq!((s.theme.as_str(), s.accent.as_str(), s.series.as_str()), (theme, accent, series));
+                }
+            }
+        }
     }
 
     #[test]

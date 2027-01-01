@@ -12,8 +12,14 @@ Every change is saved at once.
 
 - **Language** — Čeština, English or Deutsch. The same as **Language** at the lower end of the menu. The
   manuals of the tools exist in English and Czech; with German, the Launcher opens the English manuals.
-- **Theme** — **Same as the system**, **Light** or **Dark**, as in COYPU Speed. The default follows the
-  app mode of Windows (**Settings → Personalisation → Colours**).
+- **Theme** — **Same as the system** (default), **Light**, **Paper** (warmer and softer), **Dark** or **Contrast**.
+  The same as the system follows the app mode of Windows (**Settings → Personalisation → Colours**) and switches
+  between the light and the dark theme.
+- **Accent colour** — **Blue** (default), **Teal**, **Violet** or **Graphite**. It marks what is selected and what can be
+  done. The colours of warnings and errors do not change.
+- **Chart colours** — **Calm** (default), **Colourful** or **Black and white**. They apply to the plan view and the vertical
+  profile on the **Files** screen. The lines beside the choice stand for a straight, a transition curve and a circular
+  curve; they differ in form, not only in colour.
 - **Animations** — **Same as the system** (default), **Reduced** or **Off**. Affects the small movements of the
   interface.
 

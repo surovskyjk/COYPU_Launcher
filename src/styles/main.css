@@ -179,6 +179,7 @@ input[type='checkbox'], input[type='radio'] { width: 16px; height: 16px; accent-
 .radios { display: flex; flex-wrap: wrap; gap: 6px 24px; }
 .radio { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; padding: 4px 0; }
 .radio input { margin: 0; }
+.radios .legend { align-items: center; gap: 4px; }
 .path { overflow-wrap: anywhere; }
 .path-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .path-row .path { padding: 4px 8px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--sunken); }
