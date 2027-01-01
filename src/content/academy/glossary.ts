@@ -67,7 +67,7 @@ export const glossaryEntries: GlossaryEntry[] = [
       de: 'Technische Einheit des Katasters; eine Gemeinde besteht aus einer oder mehreren Katastralgemeinden.',
     },
   },
-  { cs: 'kilometrická poloha', en: 'kilometre position (kilometrage)', de: 'Streckenkilometer (Bahnkilometer)' },
+  { cs: 'kilometrická poloha', en: 'kilometre position (kilometrage)', de: 'Streckenkilometer (Kilometrierung)' },
   {
     cs: 'klotoida',
     en: 'clothoid',
@@ -76,6 +76,16 @@ export const glossaryEntries: GlossaryEntry[] = [
       cs: 'Křivka, jejíž křivost roste lineárně s délkou; A² = R · L.',
       en: 'Curve whose curvature grows linearly with length; A² = R · L.',
       de: 'Kurve, deren Krümmung linear mit der Länge zunimmt; A² = R · L.',
+    },
+  },
+  {
+    cs: 'kód TUDU',
+    en: 'section code (TUDU in Czechia)',
+    de: 'Abschnittskennung (in Tschechien TUDU)',
+    note: {
+      cs: 'Šest znaků, které určují místo v české síti: čtyři pro traťový úsek a dva pro definiční úsek. Jinde se používá číslo trati a kilometrická poloha; evropský registr infrastruktury (RINF) má národní označení trati a úsek trati mezi dvěma dopravními body.',
+      en: 'Six characters that identify a place in the Czech network: four for the line section and two for its subsection. Elsewhere, a line number and a kilometre position are used; the European register of infrastructure (RINF) has the national line identification and the section of line between two operational points.',
+      de: 'Sechs Zeichen für eine Stelle im tschechischen Netz: vier für den Streckenabschnitt und zwei für dessen Unterabschnitt. In Deutschland dienen dazu Streckennummer und Kilometrierung; das europäische Infrastrukturregister (RINF) kennt die nationale Streckenkennung und den Streckenabschnitt zwischen zwei Betriebsstellen.',
     },
   },
   { cs: 'kolej', en: 'track', de: 'Gleis' },
@@ -113,7 +123,7 @@ export const glossaryEntries: GlossaryEntry[] = [
     },
   },
   { cs: 'lomená čára', en: 'polyline', de: 'Polylinie (Linienzug)' },
-  { cs: 'lomový bod nivelety', en: 'point of vertical intersection (PVI)', de: 'Neigungswechsel (NW)' },
+  { cs: 'lomový bod nivelety', en: 'point of vertical intersection (PVI)', de: 'Neigungswechsel' },
   {
     cs: 'modul přetvárnosti',
     en: 'deformation modulus',
@@ -143,7 +153,7 @@ export const glossaryEntries: GlossaryEntry[] = [
   {
     cs: 'nevyrovnané příčné zrychlení',
     en: 'uncompensated lateral acceleration',
-    de: 'freie Seitenbeschleunigung',
+    de: 'unausgeglichene Seitenbeschleunigung',
     note: {
       cs: 'Část odstředivého zrychlení, kterou převýšení nevyrovná; přibližně g · I / 1500.',
       en: 'The part of the centrifugal acceleration not balanced by cant; roughly g · I / 1500.',
@@ -157,7 +167,7 @@ export const glossaryEntries: GlossaryEntry[] = [
     note: {
       cs: 'Výškové vedení osy koleje: sklony a výškové oblouky podél staničení.',
       en: 'Height of the track along the chainage: gradients and vertical curves.',
-      de: 'Höhenverlauf der Gleisachse entlang der Kilometrierung: Neigungen und Ausrundungen.',
+      de: 'Höhenverlauf der Gleisachse entlang der Stationierung: Neigungen und Ausrundungen.',
     },
   },
   { cs: 'normálový příčný řez', en: 'typical cross-section', de: 'Regelquerschnitt' },
@@ -181,7 +191,7 @@ export const glossaryEntries: GlossaryEntry[] = [
   {
     cs: 'odsazení oblouku',
     en: 'shift (of the circular arc)',
-    de: 'Abrückung (Tangentenabrückung)',
+    de: 'Abrückmaß (Tangentenabrückung)',
     note: {
       cs: 'Posun kružnicového oblouku dovnitř vlivem přechodnic, přibližně L² / (24R).',
       en: 'Inward shift of the circular arc caused by the transitions, approximately L² / (24R).',
@@ -329,7 +339,7 @@ export const glossaryEntries: GlossaryEntry[] = [
   {
     cs: 'staničení',
     en: 'chainage (stationing)',
-    de: 'Kilometrierung (Stationierung)',
+    de: 'Stationierung',
     note: {
       cs: 'Vzdálenost měřená po ose od počátku; v nástrojích COYPU v absolutních metrech.',
       en: 'Distance measured along the centreline from the start; in absolute metres in the COYPU tools.',
@@ -350,7 +360,7 @@ export const glossaryEntries: GlossaryEntry[] = [
   { cs: 'tranzitní železniční koridor', en: 'transit railway corridor', de: 'Eisenbahn-Transitkorridor' },
   { cs: 'trať', en: 'railway line', de: 'Strecke' },
   { cs: 'traťová rychlost', en: 'line speed', de: 'Streckengeschwindigkeit' },
-  { cs: 'úhel odklonu tečen', en: 'deflection angle', de: 'Ablenkungswinkel' },
+  { cs: 'úhel odklonu tečen', en: 'deflection angle', de: 'Richtungsänderung' },
   { cs: 'únosnost', en: 'bearing capacity', de: 'Tragfähigkeit' },
   {
     cs: 'věcné břemeno',
@@ -374,7 +384,7 @@ export const glossaryEntries: GlossaryEntry[] = [
   },
   { cs: 'výhybka', en: 'turnout (switch, points)', de: 'Weiche' },
   { cs: 'vysokorychlostní trať (VRT)', en: 'high-speed line', de: 'Hochgeschwindigkeitsstrecke' },
-  { cs: 'výškové řešení', en: 'vertical alignment', de: 'Trassierung im Höhenplan' },
+  { cs: 'výškové řešení', en: 'vertical alignment', de: 'Trassierung im Aufriss (im Höhenplan)' },
   { cs: 'výškový oblouk', en: 'vertical curve', de: 'Ausrundung' },
   {
     cs: 'výškový systém baltský – po vyrovnání (Bpv)',

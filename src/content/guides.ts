@@ -279,7 +279,7 @@ Prüfen Sie, dass das richtige Gleis gewählt ist, und klicken Sie auf **Next �
 1. Geben Sie in **Project name:** einen Namen ein — er wird in die LandXML geschrieben und als Dateiname vorgeschlagen.
 2. Prüfen Sie die Werte unter **Alignment Geometry**: **Max deviation (PI tolerance):** (Standard 1,00 m; ein kleinerer Wert folgt OSM enger, mit mehr Elementen), **Minimum curve radius:** (150 m) und **Spiral length (Level 3):** (20 m).
 3. Lassen Sie **Auto-consolidate curve runs (recommended)** aktiviert.
-4. Die **Export Settings** geben nur Startwerte für den Längsschnitt in Schritt 8 vor (Abtastabstand, Ausrundungslänge, **Elevation source:**); behalten Sie für tschechische Strecken **ČÚZK DMR 5G**.
+4. Die **Export Settings** geben nur Startwerte für den Höhenplan in Schritt 8 vor (Abtastabstand, Ausrundungslänge, **Elevation source:**); behalten Sie für tschechische Strecken **ČÚZK DMR 5G**.
 5. Klicken Sie auf **Next → Candidates**.`,
         },
         actions: [
@@ -406,7 +406,7 @@ Der Export schreibt die Liste als Halte-CSV für COYPU Speed neben die LandXML.`
       },
       {
         id: 'feeder-vertical-profile',
-        title: { cs: 'Navrhněte niveletu (kroky 7 a 8)', en: 'Build the vertical profile (Steps 7 and 8)', de: 'Den Längsschnitt erzeugen (Schritte 7 und 8)' },
+        title: { cs: 'Navrhněte niveletu (kroky 7 a 8)', en: 'Build the vertical profile (Steps 7 and 8)', de: 'Den Höhenplan erzeugen (Schritte 7 und 8)' },
         body: {
           cs: `**Step 7 — Cross-Section** (Příčné řezy) je volitelný: **Run Analysis** ukáže, kde by byly vysoké náspy nebo hluboké zářezy, **Skip →** krok přeskočí.
 
@@ -428,10 +428,10 @@ In **Step 8 — Vertical Profile**:
 5. Click **Apply / Confirm Profile →**.`,
           de: `**Step 7 — Cross-Section** (Querprofile) ist optional: **Run Analysis** zeigt, wo hohe Dämme oder tiefe Einschnitte nötig wären, **Skip →** überspringt den Schritt.
 
-In **Step 8 — Vertical Profile** (Längsschnitt):
+In **Step 8 — Vertical Profile** (Höhenplan):
 
 1. Behalten Sie **Elevation source:** auf **ČÚZK DMR 5G (CZ, ~0.2 m accuracy)** und setzen Sie **Sample interval:**.
-2. Klicken Sie auf **Sample terrain** und warten Sie auf *Sampled … points*. Unter der Karte erscheint das Längsschnitt-Diagramm.
+2. Klicken Sie auf **Sample terrain** und warten Sie auf *Sampled … points*. Unter der Karte erscheint das Diagramm des Höhenplans.
 3. Setzen Sie **Max gradient:** (Standard 15,0 ‰) — eine harte Grenze; wo das Gelände steiler ist, verlässt die Gradiente es im Einschnitt oder Damm.
 4. Für Tunnel und Brücken fügen Sie unter **Direct connections (tunnels / bridges)** mit **＋ Add range** einen Bereich hinzu.
 5. Klicken Sie auf **Apply / Confirm Profile →**.`,
@@ -442,7 +442,7 @@ In **Step 8 — Vertical Profile** (Längsschnitt):
             ref: {
               tool: 'feeder',
               file: '08-vertical-profile.md',
-              label: { cs: 'Niveleta (krok 8)', en: 'Vertical profile (step 8)', de: 'Längsschnitt (Schritt 8)' },
+              label: { cs: 'Niveleta (krok 8)', en: 'Vertical profile (step 8)', de: 'Höhenplan (Schritt 8)' },
             },
           },
         ],
@@ -508,11 +508,11 @@ Ověřte, že souřadnicový systém je EPSG:5514 a že soubor obsahuje podéln�
 Check that the coordinate system is EPSG:5514 and that the profile is there. The stops CSV opens as a table, the \`.coypuf\` project with its OSM reference line and tangent polygon.`,
           de: `Wechseln Sie zurück in den Launcher und öffnen Sie **Dateien**. Ihr Export steht unter **Dateien im Arbeitsordner** (fehlt er noch, klicken Sie auf **Neu einlesen**). Wählen Sie die \`.xml\`-Datei. Die Vorschau zeigt:
 
-- den **Lageplan** der Achse, nach Elementtyp eingefärbt, und den **Längsschnitt (Polygon der Neigungswechsel)**;
-- **Länge**, **Anfang der Kilometrierung**, **Kleinster Radius** und **Elemente** (Anzahl der Geraden, Übergangsbögen und Kreisbögen);
+- den **Lageplan** der Achse, nach Elementtyp eingefärbt, und den **Höhenplan (Polygon der Neigungswechsel)**;
+- **Länge**, **Anfang der Stationierung**, **Kleinster Radius** und **Elemente** (Anzahl der Geraden, Übergangsbögen und Kreisbögen);
 - das **Koordinatensystem** und das Programm unter **Erstellt mit**.
 
-Prüfen Sie, dass das Koordinatensystem EPSG:5514 ist und der Längsschnitt vorhanden ist. Die Halte-CSV öffnet sich als Tabelle, das \`.coypuf\`-Projekt mit OSM-Referenzlinie und Tangentenpolygon.`,
+Prüfen Sie, dass das Koordinatensystem EPSG:5514 ist und der Höhenplan vorhanden ist. Die Halte-CSV öffnet sich als Tabelle, das \`.coypuf\`-Projekt mit OSM-Referenzlinie und Tangentenpolygon.`,
         },
         actions: [
           { kind: 'files' },
@@ -578,7 +578,7 @@ COYPU Speed designs the cant D and the cant deficiency I of every curve and comp
 1. Prüfen Sie bei Bedarf im Reiter **Geometrie**, Gruppe **Konfiguration**, die Entwurfsregeln: **Grenzwerte** und **Ansatz**.
 2. Klicken Sie in der Gruppe **Berechnung** auf **Entwurf** (Strg+G; voller Name *Berechnen u, u_f und Geschwindigkeiten*).
 
-COYPU Speed entwirft in jedem Bogen die Überhöhung und den Überhöhungsfehlbetrag und berechnet die zulässigen Geschwindigkeiten der Profile V100, V130, V150 und VK (Neigetechnik). Die Statusleiste meldet *Geometrie berechnet*, und das Fenster **Gleisgeometrie und Geschwindigkeitsprofil** zeigt Überhöhung, Fehlbetrag und Geschwindigkeiten entlang der Kilometrierung.`,
+COYPU Speed entwirft in jedem Bogen die Überhöhung und den Überhöhungsfehlbetrag und berechnet die zulässigen Geschwindigkeiten der Profile V100, V130, V150 und VK (Neigetechnik). Die Statusleiste meldet *Geometrie berechnet*, und das Fenster **Gleisgeometrie und Geschwindigkeitsprofil** zeigt Überhöhung, Fehlbetrag und Geschwindigkeiten entlang der Stationierung.`,
         },
         actions: [
           {
@@ -939,7 +939,7 @@ Builder starts its backend by itself. Wait until the status bar reads **Backend:
           de: `Wählen Sie im Bereich **Dateien** eine Datei und klicken Sie auf **In COYPU Builder öffnen**:
 
 - ein \`.coypu\`-Projekt aus dem Ordner \`COYPU\` bringt die Achse, alle simulierten Fahrten, die Halte und einen Zug mit;
-- eine LandXML-Datei \`.xml\` aus dem Ordner \`Feeder\` bringt nur die Achse mit Längsschnitt und Überhöhung — es gibt nichts abzuspielen. Eine einzelne LandXML lässt sich nicht über das Menüband von Builder öffnen, daher ist dies der einfache Weg.
+- eine LandXML-Datei \`.xml\` aus dem Ordner \`Feeder\` bringt nur die Achse mit Höhenplan und Überhöhung — es gibt nichts abzuspielen. Eine einzelne LandXML lässt sich nicht über das Menüband von Builder öffnen, daher ist dies der einfache Weg.
 
 Builder startet sein Backend selbst. Warten Sie, bis die Statusleiste **Backend: ready** zeigt und das Fenster *Opening …* sich schließt; eine lange Strecke dauert etwas. Die Statusleiste zeigt dann das **CRS** des Projekts und die Achse mit ihrer Länge.`,
         },

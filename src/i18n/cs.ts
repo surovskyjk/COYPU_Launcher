@@ -308,7 +308,7 @@ export const cs: Dict = {
       targetStandard: 'Cílová norma',
       trackSection: 'Traťový úsek',
       definitionSection: 'Definiční úsek',
-      trackUnitCode: 'Kód TUDÚ',
+      trackUnitCode: 'Kód TUDU',
       coordinateSystemName: 'Souřadnicový systém',
       epsgCode: 'Kód EPSG',
       horizontalDatum: 'Polohové datum',

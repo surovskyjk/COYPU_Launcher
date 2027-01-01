@@ -12,7 +12,7 @@ export const alignmentGeometry: Article = {
   summary: {
     cs: 'Tři základní prvky směrového řešení, proč jsou potřeba přechodnice ve tvaru klotoidy a čím se proložená osa liší od lomené čáry z OpenStreetMap.',
     en: 'The three building blocks of a horizontal alignment, why clothoid transitions are needed, and how a fitted alignment differs from an OpenStreetMap polyline.',
-    de: 'Die drei Grundelemente der Trassierung im Lageplan, warum Übergangsbögen als Klothoiden ausgebildet werden und worin sich eine angepasste Achse von einer OpenStreetMap-Polylinie unterscheidet.',
+    de: 'Die drei Grundelemente der Trassierung im Grundriss, warum Übergangsbögen als Klothoiden ausgebildet werden und worin sich eine angepasste Achse von einer OpenStreetMap-Polylinie unterscheidet.',
   },
   body: {
     cs: `## Tři základní prvky
@@ -105,7 +105,7 @@ Ein typischer Bogen lautet also Gerade → Übergangsbogen → Kreisbogen → Ü
 
 ## Warum Übergangsbögen?
 
-Schließt ein Kreisbogen unmittelbar an eine Gerade an, springt die Krümmung in einem einzigen Punkt von 0 auf \`1/R\`. Ein Zug erfährt dort einen plötzlichen Sprung der Querbeschleunigung (\`a = v² / R\`), das Gleis eine stoßartige Querkraft. Auch die Überhöhung – die angehobene äußere Schiene, siehe den Artikel zu Überhöhung und Geschwindigkeit – kann nicht springen, sondern muss über eine Überhöhungsrampe aufgebaut werden. Diese Länge liefert der Übergangsbogen: Krümmung und Überhöhung wachsen gemeinsam, die freie Seitenbeschleunigung nimmt allmählich zu, und ihre zeitliche Änderung (der Ruck) bleibt begrenzt.
+Schließt ein Kreisbogen unmittelbar an eine Gerade an, springt die Krümmung in einem einzigen Punkt von 0 auf \`1/R\`. Ein Zug erfährt dort einen plötzlichen Sprung der Seitenbeschleunigung (\`a = v² / R\`), das Gleis eine stoßartige Querkraft. Auch die Überhöhung – die angehobene äußere Schiene, siehe den Artikel zu Überhöhung und Geschwindigkeit – kann nicht springen, sondern muss über eine Überhöhungsrampe aufgebaut werden. Diese Länge liefert der Übergangsbogen: Krümmung und Überhöhung wachsen gemeinsam, die unausgeglichene Seitenbeschleunigung nimmt allmählich zu, und ihre zeitliche Änderung (der Ruck) bleibt begrenzt.
 
 ## Die Klothoide
 
@@ -117,7 +117,7 @@ Dabei ist \`A\` der Klothoidenparameter in Metern. Am Ende eines Übergangsbogen
 
 ## Tangentenpolygon und Tangentenschnittpunkt
 
-Der Entwurf beginnt meist mit dem **Tangentenpolygon**: einer Folge von Geraden, deren Schnittpunkte die **Tangentenschnittpunkte** sind (PI, englisch point of intersection). In jedem Schnittpunkt ändert sich die Richtung um den **Ablenkungswinkel** \`α\`, der dem Zentriwinkel des gesamten Bogens entspricht. Der eingepasste Bogen muss die Richtung genau um \`α\` ändern; bei zwei gleichen Übergangsbögen dreht sich der Kreisbogen selbst nur um \`α − L/R\`. Wird dieser Wert negativ, passen Radius und Übergangsbogenlängen nicht in die Ecke, und Radius, Übergangsbögen oder Polygon müssen geändert werden.
+Der Entwurf beginnt meist mit dem **Tangentenpolygon**: einer Folge von Geraden, deren Schnittpunkte die **Tangentenschnittpunkte** sind (PI, englisch point of intersection). In jedem Schnittpunkt ändert sich die Richtung um den Winkel \`α\`. Diese **Richtungsänderung** entspricht dem Zentriwinkel des gesamten Bogens. Der eingepasste Bogen muss die Richtung genau um \`α\` ändern; bei zwei gleichen Übergangsbögen dreht sich der Kreisbogen selbst nur um \`α − L/R\`. Wird dieser Wert negativ, passen Radius und Übergangsbogenlängen nicht in die Ecke, und Radius, Übergangsbögen oder Polygon müssen geändert werden.
 
 ## Stetigkeit
 

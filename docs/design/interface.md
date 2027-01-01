@@ -114,7 +114,7 @@ the words of the trade. In the Launcher:
   work depends on them.
 - The short name of this program is **the Launcher**, Launcher in Czech and German, with a capital letter like Feeder or
   Speed.
-- German terms nobody has confirmed yet are listed in [`german-terms.md`](german-terms.md), with the other possibilities. A
+- German terms with several possibilities are in [`german-terms.md`](german-terms.md), with the reason and what is still open. A
   new uncertain word gets a row there.
 
 ## What the manual does not have yet
