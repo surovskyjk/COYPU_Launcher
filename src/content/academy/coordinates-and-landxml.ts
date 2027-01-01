@@ -48,7 +48,7 @@ Body se zapisují jako čísla oddělená mezerou v pořadí **severní souřadn
 
 ## Jak to využívají nástroje COYPU
 
-COYPU Feeder exportuje proloženou osu a její niveletu do LandXML 1.2. COYPU tento soubor načítá pro návrh převýšení, výpočet dovolených rychlostí a simulaci jízdní doby a COYPU Builder (v rané fázi vývoje) jej používá jako osu svého 3D modelu. Protože jsou prvky uloženy s přesnými parametry, a ne jako hustá lomená čára, rekonstruuje každý nástroj stejnou geometrii.`,
+COYPU Feeder exportuje proloženou osu a její niveletu do LandXML 1.2. COYPU Speed tento soubor načítá pro návrh převýšení, výpočet dovolených rychlostí a simulaci jízdní doby a COYPU Builder (v rané fázi vývoje) jej používá jako osu svého 3D modelu. Protože jsou prvky uloženy s přesnými parametry, a ne jako hustá lomená čára, rekonstruuje každý nástroj stejnou geometrii.`,
     en: `## Degrees are not metres
 
 **WGS 84** (EPSG:4326) gives positions as latitude and longitude in degrees on an ellipsoid. That is how GNSS receivers, web maps and OpenStreetMap store data. Degrees, however, are angles: one degree of latitude is about 111 km, one degree of longitude only about 72 km at 50° N, and the ratio changes with latitude. Radii, transition lengths and deviations cannot be computed sensibly in such units.
@@ -82,7 +82,7 @@ Points are written as space-separated numbers in the order **northing, easting**
 
 ## How the COYPU tools use it
 
-COYPU Feeder exports the fitted alignment and its grade line as LandXML 1.2. COYPU reads that file for cant design, permissible speeds and running-time simulation, and COYPU Builder (in early development) uses it as the axis of its 3D model. Because the elements are stored with exact parameters rather than as a dense polyline, every tool reconstructs the same geometry.`,
+COYPU Feeder exports the fitted alignment and its grade line as LandXML 1.2. COYPU Speed reads that file for cant design, permitted speeds and running-time simulation, and COYPU Builder (in early development) uses it as the axis of its 3D model. Because the elements are stored with exact parameters rather than as a dense polyline, every tool reconstructs the same geometry.`,
     de: `## Grad sind keine Meter
 
 **WGS 84** (EPSG:4326) gibt Positionen als geografische Breite und Länge in Grad auf einem Ellipsoid an. So speichern GNSS-Empfänger, Webkarten und OpenStreetMap ihre Daten. Grad sind jedoch Winkel: Ein Breitengrad entspricht etwa 111 km, ein Längengrad auf 50° N nur etwa 72 km, und das Verhältnis ändert sich mit der Breite. Radien, Übergangsbogenlängen und Abweichungen lassen sich in solchen Einheiten nicht sinnvoll berechnen.
@@ -116,7 +116,7 @@ Punkte werden als durch Leerzeichen getrennte Zahlen in der Reihenfolge **Nordwe
 
 ## Wie die COYPU-Werkzeuge es nutzen
 
-COYPU Feeder exportiert die angepasste Achse und ihre Gradiente als LandXML 1.2. COYPU liest diese Datei für die Überhöhungsplanung, die zulässigen Geschwindigkeiten und die Fahrzeitsimulation, und COYPU Builder (in früher Entwicklung) verwendet sie als Achse seines 3D-Modells. Weil die Elemente mit exakten Parametern statt als dichte Polylinie gespeichert sind, rekonstruiert jedes Werkzeug dieselbe Geometrie.`,
+COYPU Feeder exportiert die angepasste Achse und ihre Gradiente als LandXML 1.2. COYPU Speed liest diese Datei für die Überhöhungsplanung, die zulässigen Geschwindigkeiten und die Fahrzeitsimulation, und COYPU Builder (in früher Entwicklung) verwendet sie als Achse seines 3D-Modells. Weil die Elemente mit exakten Parametern statt als dichte Polylinie gespeichert sind, rekonstruiert jedes Werkzeug dieselbe Geometrie.`,
   },
   sources: [epsg5514, epsg4326, landXml],
 };

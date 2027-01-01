@@ -41,7 +41,7 @@ Alles lässt sich später ändern: die Sprache unter **Einstellungen** › **Spr
 - \`COYPU\` — projekty \`.coypu\` a zprávy,
 - \`Karto/Data/CZ\` — soubory \`.coypu\`, které kreslí COYPU Karto; \`Karto/Exports\` — jeho mapy PDF, PNG a HTML,
 - \`Builder\` — dokumenty COYPU Builder,
-- \`TrackDesignUtility\` — mezipaměť katastrálních dat nástroje TrackDesignUtility.
+- \`TrackDesignUtility\` — uložená katastrální data nástroje COYPU Cadastre.
 
 Zároveň připraví soubor nastavení pro Karto, aby Karto četlo a zapisovalo právě do těchto složek. Ukládejte výstupy nástrojů sem a objeví se na kartě **Soubory**.`,
           en: `Open **Data & folders** and click **Create workspace folders**. The launcher creates one subfolder per hand-over in your workspace:
@@ -50,7 +50,7 @@ Zároveň připraví soubor nastavení pro Karto, aby Karto četlo a zapisovalo 
 - \`COYPU\` — \`.coypu\` projects and reports,
 - \`Karto/Data/CZ\` — the \`.coypu\` files COYPU Karto draws; \`Karto/Exports\` — its PDF, PNG and HTML maps,
 - \`Builder\` — COYPU Builder documents,
-- \`TrackDesignUtility\` — the cadastral data cache of TrackDesignUtility.
+- \`TrackDesignUtility\` — the cadastral data stored by COYPU Cadastre.
 
 It also prepares a settings file for Karto, so that Karto reads and writes exactly these folders. Save the outputs of the tools here and they appear in the **Files** tab.`,
           de: `Öffnen Sie **Daten & Ordner** und klicken Sie auf **Arbeitsordner anlegen**. Der Launcher legt im Arbeitsordner für jede Übergabe einen Unterordner an:
@@ -59,7 +59,7 @@ It also prepares a settings file for Karto, so that Karto reads and writes exact
 - \`COYPU\` — \`.coypu\`-Projekte und Berichte,
 - \`Karto/Data/CZ\` — die \`.coypu\`-Dateien, die COYPU Karto zeichnet; \`Karto/Exports\` — seine PDF-, PNG- und HTML-Karten,
 - \`Builder\` — Dokumente von COYPU Builder,
-- \`TrackDesignUtility\` — der Katasterdaten-Cache von TrackDesignUtility.
+- \`TrackDesignUtility\` — die gespeicherten Katasterdaten von COYPU Cadastre.
 
 Außerdem legt er eine Einstellungsdatei für Karto an, damit Karto genau diese Ordner liest und beschreibt. Speichern Sie die Ergebnisse der Werkzeuge dort, dann erscheinen sie im Bereich **Dateien**.`,
         },
@@ -72,15 +72,15 @@ Außerdem legt er eine Einstellungsdatei für Karto an, damit Karto genau diese 
         id: 'install-tools',
         title: { cs: 'Nainstalujte nástroje', en: 'Install the tools', de: 'Werkzeuge installieren' },
         body: {
-          cs: `Otevřete **Nástroje** a nejprve klikněte na **Zkontrolovat aktualizace**: launcher se zeptá GitHubu na nejnovější vydání. Potom klikněte na **Nainstalovat** u **COYPU Feeder** a **COYPU**. Každý balíček se před rozbalením porovná s kontrolním součtem SHA-256, který GitHub zveřejňuje; balíček, který nesouhlasí, se nenainstaluje. Nástroje se instalují jen pro váš účet Windows, bez práv správce.
+          cs: `Otevřete **Nástroje** a nejprve klikněte na **Zkontrolovat aktualizace**: launcher se zeptá GitHubu na nejnovější vydání. Potom klikněte na **Nainstalovat** u **COYPU Feeder** a **COYPU Speed**. Každý balíček se před rozbalením porovná s kontrolním součtem SHA-256, který GitHub zveřejňuje; balíček, který nesouhlasí, se nenainstaluje. Nástroje se instalují jen pro váš účet Windows, bez práv správce.
 
-Některé nástroje vyžadují jiný postup. **COYPU Karto** a **TrackDesignUtility** ukazují **Zatím neveřejné**: pokud jste jejich balíček dostali, použijte **Nainstalovat ze staženého souboru…**. **COYPU Builder** nemá vydání a spouští se ze zdrojového kódu (viz jeho vlastní návod). **COYPU Designer** je zašedlý se stavem **Připravujeme**.`,
-          en: `Open **Tools** and first click **Check for updates**: the launcher asks GitHub for the latest releases. Then click **Install** on **COYPU Feeder** and **COYPU**. Every package is checked against the SHA-256 checksum GitHub publishes before it is unpacked; a package that does not match is not installed. The tools are installed for your Windows account only, without administrator rights.
+Některé nástroje vyžadují jiný postup. **COYPU Karto** a **COYPU Cadastre** ukazují **Zatím neveřejné**: pokud jste jejich balíček dostali, použijte **Nainstalovat ze staženého souboru…**. **COYPU Builder** nemá vydání a spouští se ze zdrojového kódu (viz jeho vlastní návod). **COYPU Designer** je zašedlý se stavem **Připravujeme**.`,
+          en: `Open **Tools** and first click **Check for updates**: the launcher asks GitHub for the latest releases. Then click **Install** on **COYPU Feeder** and **COYPU Speed**. Every package is checked against the SHA-256 checksum GitHub publishes before it is unpacked; a package that does not match is not installed. The tools are installed for your Windows account only, without administrator rights.
 
-Some tools need another way in. **COYPU Karto** and **TrackDesignUtility** show **Not public yet**: if you received their package, use **Install from a downloaded file…**. **COYPU Builder** has no release and runs from a source checkout (see its own guide). **COYPU Designer** is greyed out and marked **Coming soon**.`,
-          de: `Öffnen Sie **Werkzeuge** und klicken Sie zuerst auf **Nach Updates suchen**: Der Launcher fragt GitHub nach den neuesten Releases. Klicken Sie dann bei **COYPU Feeder** und **COYPU** auf **Installieren**. Jedes Paket wird vor dem Entpacken mit der SHA-256-Prüfsumme verglichen, die GitHub veröffentlicht; ein abweichendes Paket wird nicht installiert. Die Werkzeuge werden nur für Ihr Windows-Konto installiert, ohne Administratorrechte.
+Some tools need another way in. **COYPU Karto** and **COYPU Cadastre** show **Not public yet**: if you received their package, use **Install from a downloaded file…**. **COYPU Builder** has no release and runs from a source checkout (see its own guide). **COYPU Designer** is greyed out and marked **Coming soon**.`,
+          de: `Öffnen Sie **Werkzeuge** und klicken Sie zuerst auf **Nach Updates suchen**: Der Launcher fragt GitHub nach den neuesten Releases. Klicken Sie dann bei **COYPU Feeder** und **COYPU Speed** auf **Installieren**. Jedes Paket wird vor dem Entpacken mit der SHA-256-Prüfsumme verglichen, die GitHub veröffentlicht; ein abweichendes Paket wird nicht installiert. Die Werkzeuge werden nur für Ihr Windows-Konto installiert, ohne Administratorrechte.
 
-Manche Werkzeuge brauchen einen anderen Weg. **COYPU Karto** und **TrackDesignUtility** zeigen **Noch nicht öffentlich**: Wenn Sie das Paket erhalten haben, nutzen Sie **Aus heruntergeladener Datei installieren…**. **COYPU Builder** hat kein Release und läuft aus einem Quellcode-Ordner (siehe eigene Anleitung). **COYPU Designer** ist ausgegraut und als **Demnächst** markiert.`,
+Manche Werkzeuge brauchen einen anderen Weg. **COYPU Karto** und **COYPU Cadastre** zeigen **Noch nicht öffentlich**: Wenn Sie das Paket erhalten haben, nutzen Sie **Aus heruntergeladener Datei installieren…**. **COYPU Builder** hat kein Release und läuft aus einem Quellcode-Ordner (siehe eigene Anleitung). **COYPU Designer** ist ausgegraut und als **Demnächst** markiert.`,
         },
         actions: [
           { kind: 'tools' },
@@ -96,21 +96,21 @@ Manche Werkzeuge brauchen einen anderen Weg. **COYPU Karto** und **TrackDesignUt
 
 - **Pracovní složka** — vaše projekty a soubory, které si nástroje předávají. Aktualizace ani odinstalace nástroje na ni nesáhne. Launcher ji jen čte; zapisuje do ní pouze na váš pokyn (vytvoření složek, přidání projektu do Karto).
 - **Nainstalované nástroje** — programové soubory, jedna složka pro každý nástroj a verzi. Lze je smazat: launcher je umí nainstalovat znovu.
-- **Data nástrojů** — nastavení a mezipaměti, které si nástroje zapisují samy, například katalog vozidel COYPU nebo seznam českých tratí ve Feederu.
+- **Data nástrojů** — nastavení a dočasná data, která si nástroje zapisují samy, například katalog vozidel COYPU Speed nebo seznam českých tratí ve Feederu.
 
 Zálohujte pracovní složku; je v ní vše, co je vaše. Karta **Soubory** ukazuje její obsah a každý soubor zobrazí v náhledu.`,
           en: `**Data & folders** lists three kinds of folders:
 
 - **Workspace** — your projects and the files the tools exchange. Updating or uninstalling a tool never touches it. The launcher only reads it; it writes there only when you ask (creating folders, adding a project to Karto).
 - **Installed tools** — the program files, one folder per tool and version. Safe to delete: the launcher can reinstall them.
-- **Tool data** — settings and caches the tools write themselves, for example COYPU's vehicle catalogue or Feeder's list of Czech lines.
+- **Tool data** — settings and temporary data the tools write themselves, for example COYPU Speed's vehicle catalogue or Feeder's list of Czech lines.
 
 Back up the workspace; it holds everything that is yours. The **Files** tab shows its content and previews each file.`,
           de: `**Daten & Ordner** zeigt drei Arten von Ordnern:
 
 - **Arbeitsordner** — Ihre Projekte und die Dateien, die die Werkzeuge austauschen. Updates und Deinstallationen lassen ihn unberührt. Der Launcher liest ihn nur; er schreibt dort nur auf Ihren Wunsch (Ordner anlegen, Projekt zu Karto hinzufügen).
 - **Installierte Werkzeuge** — die Programmdateien, ein Ordner je Werkzeug und Version. Sie dürfen gelöscht werden: Der Launcher installiert sie neu.
-- **Werkzeugdaten** — Einstellungen und Caches, die die Werkzeuge selbst schreiben, etwa der Fahrzeugkatalog von COYPU oder die tschechische Streckenliste des Feeders.
+- **Werkzeugdaten** — Einstellungen und temporäre Daten, die die Werkzeuge selbst schreiben, etwa der Fahrzeugkatalog von COYPU Speed oder die tschechische Streckenliste des Feeders.
 
 Sichern Sie den Arbeitsordner; er enthält alles, was Ihnen gehört. Der Bereich **Dateien** zeigt seinen Inhalt mit Vorschau.`,
         },
@@ -122,15 +122,15 @@ Sichern Sie den Arbeitsordner; er enthält alles, was Ihnen gehört. Der Bereich
         id: 'updates-and-rollback',
         title: { cs: 'Aktualizace a návrat k předchozí verzi', en: 'Update, and go back if needed', de: 'Aktualisieren und bei Bedarf zurück' },
         body: {
-          cs: `Občas klikněte v **Nástrojích** na **Zkontrolovat aktualizace**, nebo v **Nastavení** zaškrtněte **Při spuštění launcheru kontrolovat nová vydání**. Má-li nástroj nové vydání, launcher u něj nabídne **Aktualizovat na** s číslem verze; nástroj nejprve zavřete a pak klikněte. Každá verze se instaluje do vlastní složky a soubory, které si nástroj drží vedle programu (nastavení a vozidla COYPU, nastavení a data Karto), se do ní přenesou.
+          cs: `Občas klikněte v **Nástrojích** na **Zkontrolovat aktualizace**, nebo v **Nastavení** zaškrtněte **Při spuštění launcheru kontrolovat nová vydání**. Má-li nástroj nové vydání, launcher u něj nabídne **Aktualizovat na** s číslem verze; nástroj nejprve zavřete a pak klikněte. Každá verze se instaluje do vlastní složky a soubory, které si nástroj drží vedle programu (nastavení a vozidla COYPU Speed, nastavení a data Karto), se do ní přenesou.
 
 Je-li v **Nastavení** zaškrtnuto **Ponechat předchozí verzi každého nástroje pro návrat** (výchozí stav), zůstane předchozí verze nainstalovaná. Pokud nová nefunguje, jak má, otevřete u nástroje **Nainstalované verze** a klikněte na **Používat tuto verzi**.`,
           en: `Click **Check for updates** in **Tools** now and then, or tick **Check for new releases when the launcher starts** in **Settings**. When a tool has a new release, the launcher offers **Update to** and the version; close the tool first, then click it. Each version is installed into its own folder, and the files a tool keeps next to its program (COYPU's settings and vehicles, Karto's settings and data) are carried over into it.
 
-With **Keep the previous version of each tool for rollback** ticked in **Settings** (the default), the version you had before stays installed. If the new one misbehaves, open **Installed versions** under the tool and click **Use this version**.`,
-          de: `Klicken Sie unter **Werkzeuge** ab und zu auf **Nach Updates suchen**, oder aktivieren Sie in den **Einstellungen** **Beim Start des Launchers nach neuen Releases suchen**. Hat ein Werkzeug ein neues Release, bietet der Launcher **Auf … aktualisieren** an; schließen Sie das Werkzeug zuerst und klicken Sie dann darauf. Jede Version wird in einen eigenen Ordner installiert, und die Dateien, die ein Werkzeug neben seinem Programm ablegt (Einstellungen und Fahrzeuge von COYPU, Einstellungen und Daten von Karto), werden übernommen.
+With **Keep the previous version of each tool, so that you can go back to it** ticked in **Settings** (the default), the version you had before stays installed. If the new one misbehaves, open **Installed versions** under the tool and click **Use this version**.`,
+          de: `Klicken Sie unter **Werkzeuge** ab und zu auf **Nach Updates suchen**, oder aktivieren Sie in den **Einstellungen** **Beim Start des Launchers nach neuen Releases suchen**. Hat ein Werkzeug ein neues Release, bietet der Launcher **Auf … aktualisieren** an; schließen Sie das Werkzeug zuerst und klicken Sie dann darauf. Jede Version wird in einen eigenen Ordner installiert, und die Dateien, die ein Werkzeug neben seinem Programm ablegt (Einstellungen und Fahrzeuge von COYPU Speed, Einstellungen und Daten von Karto), werden übernommen.
 
-Ist in den **Einstellungen** **Vorherige Version jedes Werkzeugs für ein Zurücksetzen behalten** aktiv (Standard), bleibt die bisherige Version installiert. Macht die neue Probleme, öffnen Sie beim Werkzeug **Installierte Versionen** und klicken Sie auf **Diese Version verwenden**.`,
+Ist in den **Einstellungen** **Vorherige Version jedes Werkzeugs behalten, um zu ihr zurückkehren zu können** aktiv (Standard), bleibt die bisherige Version installiert. Macht die neue Probleme, öffnen Sie beim Werkzeug **Installierte Versionen** und klicken Sie auf **Diese Version verwenden**.`,
         },
         actions: [
           { kind: 'tools' },
@@ -141,15 +141,15 @@ Ist in den **Einstellungen** **Vorherige Version jedes Werkzeugs für ein Zurüc
         id: 'manuals',
         title: { cs: 'Kde najdete příručky', en: 'Find the manuals', de: 'Die Handbücher finden' },
         body: {
-          cs: `Každý nástroj má ve svém repozitáři podrobnou příručku v angličtině a češtině; němečtí čtenáři dostanou anglickou. Otevřete je v **Akademie** › **Příručky**, nebo tlačítky **Příručka** v krocích těchto návodů, která vedou rovnou na správnou kapitolu. Před prvním spuštěním nástroje si přečtěte jeho kapitolu o instalaci: uvádí systémové požadavky a místo, kam nástroj ukládá svá nastavení.
+          cs: `Každý nástroj má podrobnou příručku v angličtině a češtině; němečtí čtenáři dostanou anglickou. Otevřete je v **Akademie** › **Příručky**, nebo tlačítky **Příručka** v krocích těchto návodů, která vedou rovnou na správnou kapitolu. Před prvním spuštěním nástroje si přečtěte jeho kapitolu o instalaci: uvádí systémové požadavky a místo, kam nástroj ukládá svá nastavení.
 
-Nástroje mají i vlastní nápovědu: COYPU otevře panel nápovědy klávesou **F1**, COYPU Feeder má nabídku **Help**. Výsledky všech nástrojů COYPU jsou inženýrskou pomůckou — před použitím v projektu je zkontrolujte.`,
-          en: `Every tool has a step-by-step manual in English and Czech in its repository; German readers get the English one. Open the manuals from **Academy** › **Manuals**, or with the **Manual** buttons in the steps of these guides, which lead straight to the right chapter. Read a tool's installation chapter before its first start: it lists the system requirements and where the tool keeps its settings.
+Nástroje mají i vlastní nápovědu: COYPU Speed otevře panel nápovědy klávesou **F1**, COYPU Feeder má nabídku **Help**. Výsledky všech nástrojů COYPU jsou inženýrskou pomůckou — před použitím v projektu je zkontrolujte.`,
+          en: `Every tool has a step-by-step manual in English and Czech; German readers get the English one. Open the manuals from **Academy** › **Manuals**, or with the **Manual** buttons in the steps of these guides, which lead straight to the right chapter. Read a tool's installation chapter before its first start: it lists the system requirements and where the tool keeps its settings.
 
-The tools have help of their own as well: COYPU opens its help panel with **F1**, COYPU Feeder has the **Help** menu. The results of all COYPU tools are engineering aids — check them before you use them in a design.`,
-          de: `Jedes Werkzeug hat in seinem Repository ein Schritt-für-Schritt-Handbuch auf Englisch und Tschechisch; deutschsprachige Leser erhalten das englische. Sie öffnen die Handbücher unter **Akademie** › **Handbücher** oder über die Schaltflächen **Handbuch** in den Schritten dieser Anleitungen, die direkt zum passenden Kapitel führen. Lesen Sie vor dem ersten Start eines Werkzeugs sein Installationskapitel: Es nennt die Systemanforderungen und den Ort seiner Einstellungen.
+The tools have help of their own as well: COYPU Speed opens its help panel with **F1**, COYPU Feeder has the **Help** menu. The results of all COYPU tools are engineering aids — check them before you use them in a design.`,
+          de: `Jedes Werkzeug hat ein Schritt-für-Schritt-Handbuch auf Englisch und Tschechisch; deutschsprachige Leser erhalten das englische. Sie öffnen die Handbücher unter **Akademie** › **Handbücher** oder über die Schaltflächen **Handbuch** in den Schritten dieser Anleitungen, die direkt zum passenden Kapitel führen. Lesen Sie vor dem ersten Start eines Werkzeugs sein Installationskapitel: Es nennt die Systemanforderungen und den Ort seiner Einstellungen.
 
-Die Werkzeuge haben auch eigene Hilfe: COYPU öffnet sein Hilfefenster mit **F1**, COYPU Feeder hat das Menü **Help**. Die Ergebnisse aller COYPU-Werkzeuge sind Hilfsmittel für Ingenieure — prüfen Sie sie, bevor Sie sie in einem Entwurf verwenden.`,
+Die Werkzeuge haben auch eigene Hilfe: COYPU Speed öffnet sein Hilfefenster mit **F1**, COYPU Feeder hat das Menü **Help**. Die Ergebnisse aller COYPU-Werkzeuge sind Hilfsmittel für Ingenieure — prüfen Sie sie, bevor Sie sie in einem Entwurf verwenden.`,
         },
         actions: [
           {
@@ -165,7 +165,7 @@ Die Werkzeuge haben auch eigene Hilfe: COYPU öffnet sein Hilfefenster mit **F1*
             ref: {
               tool: 'coypu',
               file: '01-installation.md',
-              label: { cs: 'COYPU: Instalace', en: 'COYPU: Installation', de: 'COYPU: Installation' },
+              label: { cs: 'COYPU Speed: Instalace', en: 'COYPU Speed: Installation', de: 'COYPU Speed: Installation' },
             },
           },
           {
@@ -182,11 +182,11 @@ Die Werkzeuge haben auch eigene Hilfe: COYPU öffnet sein Hilfefenster mit **F1*
   },
   {
     id: 'osm-to-map',
-    title: { cs: 'Z OpenStreetMap do mapy jízdních dob', en: 'From OpenStreetMap to a travel-time map', de: 'Von OpenStreetMap zur Fahrzeitenkarte' },
+    title: { cs: 'Z OpenStreetMap do mapy jízdních dob', en: 'From OpenStreetMap to a running-time map', de: 'Von OpenStreetMap zur Fahrzeitenkarte' },
     summary: {
-      cs: 'Hlavní řetězec: proložte osu trati v COYPU Feeder, navrhněte převýšení a nasimulujte jízdy v COYPU a v COYPU Karto vykreslete a exportujte jízdní doby.',
-      en: 'The main chain: fit the alignment of a line in COYPU Feeder, design cant and simulate the runs in COYPU, then draw and export the travel times in COYPU Karto.',
-      de: 'Die Hauptkette: die Achse einer Strecke in COYPU Feeder einpassen, in COYPU die Überhöhung entwerfen und Fahrten simulieren, dann in COYPU Karto die Fahrzeiten zeichnen und exportieren.',
+      cs: 'Hlavní řetězec: proložte osu trati v COYPU Feeder, navrhněte převýšení a nasimulujte jízdy v COYPU Speed a v COYPU Karto vykreslete a exportujte jízdní doby.',
+      en: 'The main chain: fit the alignment of a line in COYPU Feeder, design cant and simulate the runs in COYPU Speed, then draw and export the running times in COYPU Karto.',
+      de: 'Die Hauptkette: die Achse einer Strecke in COYPU Feeder einpassen, in COYPU Speed die Überhöhung entwerfen und Fahrten simulieren, dann in COYPU Karto die Fahrzeiten zeichnen und exportieren.',
     },
     tools: ['feeder', 'coypu', 'karto'],
     steps: [
@@ -303,21 +303,21 @@ Prüfen Sie, dass das richtige Gleis gewählt ist, und klicken Sie auf **Next �
 - **Level 2 — Lines + Arcs** — přímé a kružnicové oblouky se spojitou tečnou (C1);
 - **Level 3 — Lines + Spirals + Arcs** — navíc přechodnice tvaru klotoidy.
 
-Počkejte na *3/3 algorithms succeeded*. Porovnejte na kartách **Max deviation:**, **RMSE:**, **Elements:** a **C1 mismatch:** (zelená hodnota C1 znamená méně než 0,1°). Pro COYPU zvolte **Level 3 — Lines + Spirals + Arcs** a klikněte na **Select This** (Vybrat tuto). Tlačítkem **← Back to Configure** se vrátíte ke změně hodnot.`,
+Počkejte na *3/3 algorithms succeeded*. Porovnejte na kartách **Max deviation:**, **RMSE:**, **Elements:** a **C1 mismatch:** (zelená hodnota C1 znamená méně než 0,1°). Pro COYPU Speed zvolte **Level 3 — Lines + Spirals + Arcs** a klikněte na **Select This** (Vybrat tuto). Tlačítkem **← Back to Configure** se vrátíte ke změně hodnot.`,
           en: `**Step 4 — Candidates** computes three alignment levels in the background and draws each on the map:
 
 - **Level 1 — OSM Polyline** — the raw OSM line, a reference only;
 - **Level 2 — Lines + Arcs** — straights and circular curves with a continuous tangent (C1);
 - **Level 3 — Lines + Spirals + Arcs** — adds clothoid transition curves.
 
-Wait for *3/3 algorithms succeeded*. Compare **Max deviation:**, **RMSE:**, **Elements:** and **C1 mismatch:** on the cards (a green C1 means less than 0.1°). For COYPU choose **Level 3 — Lines + Spirals + Arcs** and click **Select This**. **← Back to Configure** takes you back to change the values.`,
+Wait for *3/3 algorithms succeeded*. Compare **Max deviation:**, **RMSE:**, **Elements:** and **C1 mismatch:** on the cards (a green C1 means less than 0.1°). For COYPU Speed choose **Level 3 — Lines + Spirals + Arcs** and click **Select This**. **← Back to Configure** takes you back to change the values.`,
           de: `**Step 4 — Candidates** (Varianten) berechnet im Hintergrund drei Achsstufen und zeichnet jede in die Karte:
 
 - **Level 1 — OSM Polyline** — die rohe OSM-Linie, nur als Referenz;
 - **Level 2 — Lines + Arcs** — Geraden und Kreisbögen mit stetiger Tangente (C1);
 - **Level 3 — Lines + Spirals + Arcs** — zusätzlich Übergangsbögen als Klothoiden.
 
-Warten Sie auf *3/3 algorithms succeeded*. Vergleichen Sie auf den Karten **Max deviation:**, **RMSE:**, **Elements:** und **C1 mismatch:** (ein grünes C1 heißt unter 0,1°). Für COYPU wählen Sie **Level 3 — Lines + Spirals + Arcs** und klicken auf **Select This**. Mit **← Back to Configure** ändern Sie die Werte und rechnen neu.`,
+Warten Sie auf *3/3 algorithms succeeded*. Vergleichen Sie auf den Karten **Max deviation:**, **RMSE:**, **Elements:** und **C1 mismatch:** (ein grünes C1 heißt unter 0,1°). Für COYPU Speed wählen Sie **Level 3 — Lines + Spirals + Arcs** und klicken auf **Select This**. Mit **← Back to Configure** ändern Sie die Werte und rechnen neu.`,
         },
         actions: [],
       },
@@ -369,29 +369,29 @@ Edits that would break the tangent polygon or C1 continuity are refused; **Undo*
 
 1. Klikněte na **⚡ Auto-detect**. Stanice, zastávky a místa zastavení z OpenStreetMap do 100 m od osy se objeví v tabulce pod mapou.
 2. Klikněte na **🏛 Municipality & population** (Obec a počet obyvatel) — podle počtu obyvatel se určí zastavení spěšných vlaků.
-3. Zkontrolujte zastavovací vzory ve sloupcích **Os**, **Sp** a **Ex**: Os staví všude, Sp v koncových zastávkách a v obcích nad **Sp threshold:** (výchozí 2 000 obyvatel), Ex v koncových zastávkách. Vlastní zaškrtnutí Sp nebo Ex je ruční přepis pravidla.
+3. Zkontrolujte zastavovací vzory ve sloupcích **Os**, **Sp** a **Ex**: Os staví všude, Sp v koncových zastávkách a v obcích nad **Sp threshold:** (výchozí 2 000 obyvatel), Ex v koncových zastávkách. Vlastní zaškrtnutí Sp nebo Ex je ruční přepis pravidla.
 4. Chybějící zastávky doplňte tlačítkem **📍 Place on map** nebo **＋ Add row**.
 5. Klikněte na **Next →** (Další).
 
-Při exportu se seznam uloží vedle souboru LandXML jako CSV zastávek pro COYPU.`,
+Při exportu se seznam uloží vedle souboru LandXML jako CSV zastávek pro COYPU Speed.`,
           en: `In **Step 6 — Stations**:
 
 1. Click **⚡ Auto-detect**. OpenStreetMap stations, halts and stop positions within 100 m of the alignment appear in the table under the map.
 2. Click **🏛 Municipality & population** — the number of inhabitants decides where semi-fast trains stop.
-3. Check the stopping patterns in the **Os**, **Sp** and **Ex** columns: Os stops everywhere, Sp at the end stops and in municipalities above the **Sp threshold:** (default 2 000 inhabitants), Ex at the end stops. A tick you set yourself in Sp or Ex is a manual override.
+3. Check the stopping patterns in the **Os**, **Sp** and **Ex** columns: Os stops everywhere, Sp at the end stops and in municipalities above the **Sp threshold:** (default 2,000 inhabitants), Ex at the end stops. A tick you set yourself in Sp or Ex is a manual override.
 4. Add missing stops with **📍 Place on map** or **＋ Add row**.
 5. Click **Next →**.
 
-The export writes the list next to the LandXML as COYPU's stops CSV.`,
+The export writes the list next to the LandXML as COYPU Speed's stops CSV.`,
           de: `In **Step 6 — Stations** (Bahnhöfe):
 
 1. Klicken Sie auf **⚡ Auto-detect**. Bahnhöfe, Haltepunkte und Haltepositionen aus OpenStreetMap bis 100 m von der Achse erscheinen in der Tabelle unter der Karte.
 2. Klicken Sie auf **🏛 Municipality & population** (Gemeinde und Einwohner) — die Einwohnerzahl entscheidet, wo Eilzüge halten.
-3. Prüfen Sie die Haltemuster in den Spalten **Os**, **Sp** und **Ex**: Os hält überall, Sp an den Endhalten und in Gemeinden über **Sp threshold:** (Standard 2 000 Einwohner), Ex an den Endhalten. Ein selbst gesetztes Häkchen bei Sp oder Ex ist eine manuelle Übersteuerung.
+3. Prüfen Sie die Haltemuster in den Spalten **Os**, **Sp** und **Ex**: Os hält überall, Sp an den Endhalten und in Gemeinden über **Sp threshold:** (Standard 2 000 Einwohner), Ex an den Endhalten. Ein selbst gesetztes Häkchen bei Sp oder Ex ist eine manuelle Übersteuerung.
 4. Fehlende Halte ergänzen Sie mit **📍 Place on map** oder **＋ Add row**.
 5. Klicken Sie auf **Next →**.
 
-Der Export schreibt die Liste als Halte-CSV für COYPU neben die LandXML.`,
+Der Export schreibt die Liste als Halte-CSV für COYPU Speed neben die LandXML.`,
         },
         actions: [
           {
@@ -453,28 +453,28 @@ In **Step 8 — Vertical Profile** (Längsschnitt):
         body: {
           cs: `V kroku **Step 9 — Export**:
 
-1. V poli **Preset:** zvolte **S-JTSK / Krovak East North (EPSG:5514)** — COYPU čte LandXML ve výchozím stavu v EPSG:5514. Volbu **Force all coordinates positive** nechte nezaškrtnutou.
+1. V poli **Preset:** zvolte **S-JTSK / Krovak East North (EPSG:5514)** — COYPU Speed čte LandXML ve výchozím stavu v EPSG:5514. Volbu **Force all coordinates positive** nechte nezaškrtnutou.
 2. Klikněte na **Browse…** (Procházet), otevřete složku \`Feeder\` v pracovní složce, zadejte název souboru a potvrďte uložení.
 3. Volitelně soubor zkontrolujte tlačítkem **👁 Preview LandXML**.
 4. Klikněte na **▶ Start Export** a počkejte na **Export complete!**.
 
-Složka teď obsahuje soubor LandXML 1.2 a, pokud existují stanice, i stejnojmenné CSV. Převýšení se zapíše jako nulové zástupné hodnoty; navrhne ho až COYPU. Nakonec uložte relaci přes **File ▸ Save project** (Ctrl+S) jako \`.coypuf\` do stejné složky.`,
+Složka teď obsahuje soubor LandXML 1.2 a, pokud existují stanice, i stejnojmenné CSV. Převýšení se zapíše jako nulové zástupné hodnoty; navrhne ho až COYPU Speed. Nakonec uložte relaci přes **File › Save project** (Ctrl+S) jako \`.coypuf\` do stejné složky.`,
           en: `In **Step 9 — Export**:
 
-1. Under **Preset:** choose **S-JTSK / Krovak East North (EPSG:5514)** — COYPU reads LandXML in EPSG:5514 by default. Leave **Force all coordinates positive** unticked.
+1. Under **Preset:** choose **S-JTSK / Krovak East North (EPSG:5514)** — COYPU Speed reads LandXML in EPSG:5514 by default. Leave **Force all coordinates positive** unticked.
 2. Click **Browse…**, open the \`Feeder\` folder of your workspace, type a file name and save.
 3. Optionally check the file with **👁 Preview LandXML**.
 4. Click **▶ Start Export** and wait for **Export complete!**.
 
-The folder now holds the LandXML 1.2 file and, when there are stations, a CSV of the same name. Cant is written as 0 mm placeholders; COYPU designs it. Finally save the session with **File ▸ Save project** (Ctrl+S) as a \`.coypuf\` in the same folder.`,
+The folder now holds the LandXML 1.2 file and, when there are stations, a CSV of the same name. Cant is written as 0 mm placeholders; COYPU Speed designs it. Finally save the session with **File › Save project** (Ctrl+S) as a \`.coypuf\` in the same folder.`,
           de: `In **Step 9 — Export**:
 
-1. Wählen Sie unter **Preset:** **S-JTSK / Krovak East North (EPSG:5514)** — COYPU liest LandXML standardmäßig in EPSG:5514. Lassen Sie **Force all coordinates positive** deaktiviert.
+1. Wählen Sie unter **Preset:** **S-JTSK / Krovak East North (EPSG:5514)** — COYPU Speed liest LandXML standardmäßig in EPSG:5514. Lassen Sie **Force all coordinates positive** deaktiviert.
 2. Klicken Sie auf **Browse…**, öffnen Sie den Ordner \`Feeder\` im Arbeitsordner, geben Sie einen Dateinamen ein und speichern Sie.
 3. Optional prüfen Sie die Datei mit **👁 Preview LandXML**.
 4. Klicken Sie auf **▶ Start Export** und warten Sie auf **Export complete!**.
 
-Der Ordner enthält nun die LandXML-1.2-Datei und, wenn es Halte gibt, eine gleichnamige CSV. Die Überhöhung wird mit 0 mm als Platzhalter geschrieben; COYPU entwirft sie. Speichern Sie zuletzt die Sitzung mit **File ▸ Save project** (Strg+S) als \`.coypuf\` im selben Ordner.`,
+Der Ordner enthält nun die LandXML-1.2-Datei und, wenn es Halte gibt, eine gleichnamige CSV. Die Überhöhung wird mit 0 mm als Platzhalter geschrieben; COYPU Speed entwirft sie. Speichern Sie zuletzt die Sitzung mit **File › Save project** (Strg+S) als \`.coypuf\` im selben Ordner.`,
         },
         actions: [
           { kind: 'folder', folder: 'Feeder' },
@@ -492,14 +492,14 @@ Der Ordner enthält nun die LandXML-1.2-Datei und, wenn es Halte gibt, eine glei
         id: 'files-preview-landxml',
         title: { cs: 'Zkontrolujte LandXML na kartě Soubory', en: 'Check the LandXML in the Files tab', de: 'LandXML im Bereich Dateien prüfen' },
         body: {
-          cs: `Vraťte se do launcheru a otevřete **Soubory**. Export najdete v seznamu **Soubory v pracovní složce** (pokud tam ještě není, klikněte na **Znovu načíst**). Vyberte soubor \`.xml\`. Náhled ukáže:
+          cs: `Vraťte se do launcheru a otevřete **Soubory**. Export najdete v seznamu **Soubory v pracovní složce** (pokud tam ještě není, klikněte na **Načíst znovu**). Vyberte soubor \`.xml\`. Náhled ukáže:
 
 - **Situace** osy obarvená podle druhu prvků a **Podélný profil (polygon lomových bodů nivelety)**;
 - **Délka**, **Počáteční staničení**, **Nejmenší poloměr** a **Prvky** (počty přímých, přechodnic a oblouků);
 - **Souřadnicový systém** a program v řádku **Vytvořil**.
 
 Ověřte, že souřadnicový systém je EPSG:5514 a že soubor obsahuje podélný profil. CSV zastávek se otevře jako tabulka, projekt \`.coypuf\` s referenční linií z OSM a tečnovým polygonem.`,
-          en: `Back in the launcher, open **Files**. Your export is listed under **Workspace files** (click **Rescan** if it is not there yet). Select the \`.xml\` file. The preview shows:
+          en: `Back in the launcher, open **Files**. Your export is listed under **Workspace files** (click **Load again** if it is not there yet). Select the \`.xml\` file. The preview shows:
 
 - the **Plan view** of the alignment, coloured by element type, and the **Vertical profile (PVI polygon)**;
 - **Length**, **Start chainage**, **Smallest radius** and **Elements** (the numbers of straights, transitions and curves);
@@ -509,7 +509,7 @@ Check that the coordinate system is EPSG:5514 and that the profile is there. The
           de: `Wechseln Sie zurück in den Launcher und öffnen Sie **Dateien**. Ihr Export steht unter **Dateien im Arbeitsordner** (fehlt er noch, klicken Sie auf **Neu einlesen**). Wählen Sie die \`.xml\`-Datei. Die Vorschau zeigt:
 
 - den **Lageplan** der Achse, nach Elementtyp eingefärbt, und den **Längsschnitt (Polygon der Neigungswechsel)**;
-- **Länge**, **Anfangsstation**, **Kleinster Radius** und **Elemente** (Anzahl der Geraden, Übergangsbögen und Kreisbögen);
+- **Länge**, **Anfang der Kilometrierung**, **Kleinster Radius** und **Elemente** (Anzahl der Geraden, Übergangsbögen und Kreisbögen);
 - das **Koordinatensystem** und das Programm unter **Erstellt mit**.
 
 Prüfen Sie, dass das Koordinatensystem EPSG:5514 ist und der Längsschnitt vorhanden ist. Die Halte-CSV öffnet sich als Tabelle, das \`.coypuf\`-Projekt mit OSM-Referenzlinie und Tangentenpolygon.`,
@@ -521,25 +521,25 @@ Prüfen Sie, dass das Koordinatensystem EPSG:5514 ist und der Längsschnitt vorh
       },
       {
         id: 'coypu-load',
-        title: { cs: 'Otevřete LandXML v COYPU', en: 'Open the LandXML in COYPU', de: 'LandXML in COYPU öffnen' },
+        title: { cs: 'Otevřete LandXML v COYPU Speed', en: 'Open the LandXML in COYPU Speed', de: 'LandXML in COYPU Speed öffnen' },
         body: {
-          cs: `Spusťte COYPU. Rozhraní je česky, anglicky a německy (karta **Nastavení** › skupina **Jazyk**).
+          cs: `Spusťte COYPU Speed; jeho okno se zatím může jmenovat jen COYPU. Rozhraní je česky, anglicky a německy (karta **Nastavení** › skupina **Jazyk**).
 
-1. Zkontrolujte souřadnicový systém: karta **Nastavení** › **Konfigurace** › **Mapa** › **Souřadnicový systém LandXML na vstupu** musí být \`EPSG:5514\` (výchozí). COYPU ho ze souboru nečte.
+1. Zkontrolujte souřadnicový systém: karta **Nastavení** › **Konfigurace** › **Mapa** › **Souřadnicový systém LandXML na vstupu** musí být \`EPSG:5514\` (výchozí). COYPU Speed ho ze souboru nečte.
 2. Na kartě **Projekt** klikněte ve skupině **Otevřít** na **LandXML** (popisek *Otevřít a zpracovat LandXML*, Ctrl+L).
 3. Vyberte soubor \`.xml\` ze složky \`Feeder\` v pracovní složce a otevřete ho. Obsahuje-li soubor více os, zvolte jednu v dialogu **Výběr osy**.
 
 Osa se zobrazí v mapě a v grafech a krok **1. Načíst LandXML** v panelu **Postup práce** zezelená.`,
-          en: `Start COYPU. Its interface is available in English, Czech and German (**Settings** tab › **Language** group).
+          en: `Start COYPU Speed; its window may still be called just COYPU. Its interface is available in English, Czech and German (**Settings** tab › **Language** group).
 
-1. Check the coordinate system: **Settings** tab › **Configuration** › **Map** › **Input EPSG coordinate system of LandXML** must be \`EPSG:5514\` (the default). COYPU does not take it from the file.
+1. Check the coordinate system: **Settings** tab › **Configuration** › **Map** › **Input EPSG coordinate system of LandXML** must be \`EPSG:5514\` (the default). COYPU Speed does not take it from the file.
 2. On the **Project** tab, click **LandXML** in the **Open** group (tooltip *Open and Parse LandXML*, Ctrl+L).
 3. Choose the \`.xml\` file from the workspace \`Feeder\` folder and open it. If the file holds several alignments, pick one in the **Select Alignment** dialog.
 
 The alignment appears on the map and in the plots, and step **1. Load LandXML** in the **Workflow** panel turns green.`,
-          de: `Starten Sie COYPU. Die Oberfläche gibt es auf Deutsch, Englisch und Tschechisch (Reiter **Einstellungen** › Gruppe **Sprache**).
+          de: `Starten Sie COYPU Speed; sein Fenster heißt möglicherweise noch einfach COYPU. Die Oberfläche gibt es auf Deutsch, Englisch und Tschechisch (Reiter **Einstellungen** › Gruppe **Sprache**).
 
-1. Prüfen Sie das Koordinatensystem: Reiter **Einstellungen** › **Konfiguration** › **Karte** › **Eingabe-EPSG-Koordinatensystem von LandXML** muss \`EPSG:5514\` sein (Standard). COYPU liest es nicht aus der Datei.
+1. Prüfen Sie das Koordinatensystem: Reiter **Einstellungen** › **Konfiguration** › **Karte** › **Eingabe-EPSG-Koordinatensystem von LandXML** muss \`EPSG:5514\` sein (Standard). COYPU Speed liest es nicht aus der Datei.
 2. Klicken Sie im Reiter **Projekt** in der Gruppe **Öffnen** auf **LandXML** (Tooltip *LandXML öffnen und verarbeiten*, Strg+L).
 3. Wählen Sie die \`.xml\`-Datei aus dem Ordner \`Feeder\` des Arbeitsordners und öffnen Sie sie. Enthält die Datei mehrere Achsen, wählen Sie eine im Dialog **Achse auswählen**.
 
@@ -561,24 +561,24 @@ Die Achse erscheint in Karte und Diagrammen, und Schritt **1. LandXML laden** im
         id: 'coypu-cant',
         title: { cs: 'Navrhněte převýšení a rychlosti', en: 'Design cant and speeds', de: 'Überhöhung und Geschwindigkeiten entwerfen' },
         body: {
-          cs: `LandXML z Feederu nese převýšení jen jako nulové zástupné hodnoty, takže ho teď navrhne COYPU.
+          cs: `LandXML z Feederu nese převýšení jen jako nulové zástupné hodnoty, takže ho teď navrhne COYPU Speed.
 
 1. Volitelně si na kartě **Geometrie** ve skupině **Konfigurace** prohlédněte zásady návrhu: **Mezní hodnoty** a **Přístup**.
 2. Ve skupině **Výpočet** klikněte na **Návrh** (Ctrl+G; celý název *Vypočítat D, I a odpovídající rychlosti*).
 
-COYPU navrhne převýšení D a nedostatek převýšení I v každém oblouku a vypočte dovolené rychlosti rychlostních profilů V100, V130, V150 a VK (vozidla s naklápěcí skříní). Stavový řádek ukáže *Geometrie spočtena* a panel **GPK a rychlostní profil** zobrazí převýšení, nedostatek převýšení a rychlosti podél staničení.`,
-          en: `The LandXML from Feeder carries cant only as 0 mm placeholders, so COYPU designs it now.
+COYPU Speed navrhne převýšení D a nedostatek převýšení I v každém oblouku a vypočte dovolené rychlosti rychlostních profilů V100, V130, V150 a VK (vozidla s naklápěcí skříní). Stavový řádek ukáže *Geometrie spočtena* a panel **GPK a rychlostní profil** zobrazí převýšení, nedostatek převýšení a rychlosti podél staničení.`,
+          en: `The LandXML from Feeder carries cant only as 0 mm placeholders, so COYPU Speed designs it now.
 
 1. Optionally review the design rules on the **Geometry** tab, **Configuration** group: **Norm limits** and **Approach**.
 2. Click **Design** in the **Calculate** group (Ctrl+G; full name *Calculate D, I and respective speeds*).
 
-COYPU designs the cant D and the cant deficiency I of every curve and computes the permissible speeds of the speed profiles V100, V130, V150 and VK (tilting trains). The status bar reports *Geometry calculated*, and the **Track geometry and speed profile** panel shows cant, cant deficiency and the speeds along the chainage.`,
-          de: `Die LandXML aus dem Feeder enthält die Überhöhung nur als 0-mm-Platzhalter; COYPU entwirft sie jetzt.
+COYPU Speed designs the cant D and the cant deficiency I of every curve and computes the permitted speeds of the speed profiles V100, V130, V150 and VK (tilting trains). The status bar reports *Geometry calculated*, and the **Track geometry and speed profile** panel shows cant, cant deficiency and the speeds along the chainage.`,
+          de: `Die LandXML aus dem Feeder enthält die Überhöhung nur als 0-mm-Platzhalter; COYPU Speed entwirft sie jetzt.
 
 1. Prüfen Sie bei Bedarf im Reiter **Geometrie**, Gruppe **Konfiguration**, die Entwurfsregeln: **Grenzwerte** und **Ansatz**.
 2. Klicken Sie in der Gruppe **Berechnung** auf **Entwurf** (Strg+G; voller Name *Berechnen u, u_f und Geschwindigkeiten*).
 
-COYPU entwirft in jedem Bogen die Überhöhung und den Überhöhungsfehlbetrag und berechnet die zulässigen Geschwindigkeiten der Profile V100, V130, V150 und VK (Neigetechnik). Die Statusleiste meldet *Geometrie berechnet*, und das Fenster **Gleisgeometrie und Geschwindigkeitsprofil** zeigt Überhöhung, Fehlbetrag und Geschwindigkeiten entlang der Stationierung.`,
+COYPU Speed entwirft in jedem Bogen die Überhöhung und den Überhöhungsfehlbetrag und berechnet die zulässigen Geschwindigkeiten der Profile V100, V130, V150 und VK (Neigetechnik). Die Statusleiste meldet *Geometrie berechnet*, und das Fenster **Gleisgeometrie und Geschwindigkeitsprofil** zeigt Überhöhung, Fehlbetrag und Geschwindigkeiten entlang der Stationierung.`,
         },
         actions: [
           {
@@ -637,16 +637,16 @@ Jedes Muster braucht mindestens zwei Halte.`,
 COYPU Karto kreslí mapu z matice scénářů — bez ní má trať v Karto stav *bez jízdních dob*.`,
           en: `Still on the **Simulation** tab:
 
-1. Choose the **Stopping pattern** and the **Speed profile**, then click **Run simulation** in the **Calculate** group (Ctrl+R). When the status bar says *Simulation finished*, the **Track Statistics** panel shows the **Total travel time** of each vehicle.
+1. Choose the **Stopping pattern** and the **Speed profile**, then click **Run simulation** in the **Calculate** group (Ctrl+R). When the status bar says *Simulation finished*, the **Track Statistics** panel shows the **Total running time** of each vehicle.
 2. Click **Scenario matrix**. Tick the **Speed profiles (GPK tiers)**, **Vehicles** and **Stopping patterns** you want on the map and click **OK**. Profiles for which no vehicle is certified cannot be ticked.
 
-COYPU Karto draws its map from the scenario matrix — without it, Karto lists the line with the status *no travel times*.`,
+COYPU Karto draws its map from the scenario matrix — without it, Karto lists the line with the status *no running times*.`,
           de: `Weiter im Reiter **Simulation**:
 
 1. Wählen Sie **Haltemuster** und **Geschwindigkeitsprofil** und klicken Sie in der Gruppe **Berechnung** auf **Simulation starten** (Strg+R). Meldet die Statusleiste *Simulation beendet*, zeigt das Fenster **Streckenstatistik** die **Gesamtfahrzeit** jedes Fahrzeugs.
 2. Klicken Sie auf **Szenariomatrix**. Kreuzen Sie unter **Geschwindigkeitsprofile (GPK-Stufen)**, **Fahrzeuge** und **Haltemuster** an, was auf der Karte erscheinen soll, und klicken Sie auf **OK**. Profile ohne zugelassenes Fahrzeug lassen sich nicht ankreuzen.
 
-COYPU Karto zeichnet seine Karte aus der Szenariomatrix — ohne sie führt Karto die Strecke mit dem Status *no travel times*.`,
+COYPU Karto zeichnet seine Karte aus der Szenariomatrix — ohne sie führt Karto die Strecke mit dem Status *no running times*.`,
         },
         actions: [
           {
@@ -654,7 +654,7 @@ COYPU Karto zeichnet seine Karte aus der Szenariomatrix — ohne sie führt Kart
             ref: {
               tool: 'coypu',
               file: '07-simulation.md',
-              label: { cs: 'Simulace jízdy, grafy a jízdní doby', en: 'Run simulation, plots and travel times', de: 'Fahrsimulation, Diagramme und Fahrzeiten' },
+              label: { cs: 'Simulace jízdy, grafy a jízdní doby', en: 'Run simulation, plots and running times', de: 'Fahrsimulation, Diagramme und Fahrzeiten' },
             },
           },
         ],
@@ -700,19 +700,19 @@ Jedes Speichern schreibt auch den Karto-Datensatz in die \`.coypu\`-Datei; einen
         body: {
           cs: `V launcheru otevřete **Soubory** a vyberte nový soubor \`.coypu\` ze složky \`COYPU\`. Náhled ukáže **Trať**, **Kategorie**, **Zastávky** na schematické mapě a kdy byl soubor **Uloženo**.
 
-Hledejte řádek **Obsahuje data pro COYPU Karto**. Pokud náhled hlásí, že data pro Karto chybí, otevřete projekt v COYPU, proveďte výpočet a uložte ho znovu.
+Hledejte řádek **Obsahuje data pro COYPU Karto**. Pokud náhled hlásí, že data pro Karto chybí, otevřete projekt v COYPU Speed, proveďte výpočet a uložte ho znovu.
 
-Klikněte na **Přidat do COYPU Karto**. Launcher zkopíruje soubor do složky \`Karto/Data/CZ\` a oznámí, kam ho uložil. Originál ve složce \`COYPU\` zůstane beze změny. Karto čte jen soubory \`.coypu\` a nikdy je nemění; po další úpravě v COYPU soubor přidejte znovu.`,
+Klikněte na **Přidat do COYPU Karto**. Launcher zkopíruje soubor do složky \`Karto/Data/CZ\` a oznámí, kam ho uložil. Originál ve složce \`COYPU\` zůstane beze změny. Karto čte jen soubory \`.coypu\` a nikdy je nemění; po další úpravě v COYPU Speed soubor přidejte znovu.`,
           en: `In the launcher, open **Files** and select the new \`.coypu\` file from the \`COYPU\` folder. The preview shows the **Line**, its **Category**, the **Stops** on a schematic map and when the file was **Saved**.
 
-Look for the line **Contains the COYPU Karto dataset**. If the preview says there is no Karto dataset, open the project in COYPU, run the calculation and save it again.
+Look for the line **Contains the COYPU Karto dataset**. If the preview says there is no Karto dataset, open the project in COYPU Speed, run the calculation and save it again.
 
-Click **Add to COYPU Karto**. The launcher copies the file into \`Karto/Data/CZ\` and tells you where. The original in \`COYPU\` stays as it is. Karto reads only \`.coypu\` files and never changes them; after a further change in COYPU, add the file again.`,
+Click **Add to COYPU Karto**. The launcher copies the file into \`Karto/Data/CZ\` and tells you where. The original in \`COYPU\` stays as it is. Karto reads only \`.coypu\` files and never changes them; after a further change in COYPU Speed, add the file again.`,
           de: `Öffnen Sie im Launcher **Dateien** und wählen Sie die neue \`.coypu\`-Datei aus dem Ordner \`COYPU\`. Die Vorschau zeigt **Strecke**, **Kategorie**, die **Halte** auf einer schematischen Karte und wann die Datei **Gespeichert** wurde.
 
-Achten Sie auf die Zeile **Enthält den Datensatz für COYPU Karto**. Meldet die Vorschau, dass der Karto-Datensatz fehlt, öffnen Sie das Projekt in COYPU, rechnen Sie und speichern Sie erneut.
+Achten Sie auf die Zeile **Enthält den Datensatz für COYPU Karto**. Meldet die Vorschau, dass der Karto-Datensatz fehlt, öffnen Sie das Projekt in COYPU Speed, rechnen Sie und speichern Sie erneut.
 
-Klicken Sie auf **Zu COYPU Karto hinzufügen**. Der Launcher kopiert die Datei nach \`Karto/Data/CZ\` und nennt den Zielort. Das Original in \`COYPU\` bleibt unverändert. Karto liest nur \`.coypu\`-Dateien und ändert sie nie; nach einer weiteren Änderung in COYPU fügen Sie die Datei erneut hinzu.`,
+Klicken Sie auf **Zu COYPU Karto hinzufügen**. Der Launcher kopiert die Datei nach \`Karto/Data/CZ\` und nennt den Zielort. Das Original in \`COYPU\` bleibt unverändert. Karto liest nur \`.coypu\`-Dateien und ändert sie nie; nach einer weiteren Änderung in COYPU Speed fügen Sie die Datei erneut hinzu.`,
         },
         actions: [
           { kind: 'files' },
@@ -732,7 +732,7 @@ Klicken Sie auf **Zu COYPU Karto hinzufügen**. Der Launcher kopiert die Datei n
 
 1. Type a line number or a station into **Search line, station or municipality…** and pick a result.
 2. In the side panel under **Scenario**, keep **Travel time source** on **Scenario matrix**; choose a vehicle, the **Stopping pattern**, the **Speed profile**, the **Travel time** (**Timetable (T_sch)** or **Theoretical (T_raw-th)**) and the **Direction**.
-3. Point at a section to see its travel time. The **Lines** tab shows the status of every file (**ok**).`,
+3. Point at a section to see its running time. The **Lines** tab shows the status of every file (**ok**).`,
           de: `Starten Sie COYPU Karto. Es läuft in einem Konsolenfenster (Schließen beendet Karto) und öffnet sein Studio in einem Edge- oder Chrome-Fenster. Der Launcher stellt \`Karto/Data/CZ\` als Datenordner ein; während des Betriebs hinzugefügte Dateien liest Karto selbst ein. Das Studio startet tschechisch; wählen Sie im Kopfbereich **English**.
 
 1. Geben Sie in **Search line, station or municipality…** eine Streckennummer oder einen Bahnhof ein und wählen Sie ein Ergebnis.
@@ -808,9 +808,9 @@ Vom Launcher gestartet, speichert Karto alle Exporte im Ordner \`Karto/Exports\`
     id: 'to-builder',
     title: { cs: 'Trať v COYPU Builder', en: 'Take the line to COYPU Builder', de: 'Die Strecke in COYPU Builder' },
     summary: {
-      cs: 'Spusťte COYPU Builder ze zdrojového kódu a otevřete osu v LandXML nebo projekt COYPU ve 3D, s přehráváním jízdy a terénem.',
-      en: 'Run COYPU Builder from a source checkout and open a LandXML alignment or a COYPU project in 3D, with run playback and terrain.',
-      de: 'COYPU Builder aus dem Quellcode starten und eine LandXML-Achse oder ein COYPU-Projekt in 3D öffnen, mit Fahrtwiedergabe und Gelände.',
+      cs: 'Spusťte COYPU Builder ze zdrojového kódu a otevřete osu v LandXML nebo projekt COYPU Speed ve 3D, s přehráváním jízdy a terénem.',
+      en: 'Run COYPU Builder from a source checkout and open a LandXML alignment or a COYPU Speed project in 3D, with run playback and terrain.',
+      de: 'COYPU Builder aus dem Quellcode starten und eine LandXML-Achse oder ein COYPU-Speed-Projekt in 3D öffnen, mit Fahrtwiedergabe und Gelände.',
     },
     tools: ['feeder', 'coypu', 'builder'],
     steps: [
@@ -818,7 +818,7 @@ Vom Launcher gestartet, speichert Karto alle Exporte im Ordner \`Karto/Exports\`
         id: 'builder-requirements',
         title: { cs: 'Co Builder potřebuje', en: 'Know what Builder needs', de: 'Was Builder braucht' },
         body: {
-          cs: `COYPU Builder zobrazí osu ve 3D a přehraje jízdu vlaku, kterou nasimulovalo COYPU. Je v rané fázi vývoje: nemá instalátor ani vydání, spouští se proto ze zdrojového kódu. Rozhraní je jen anglicky.
+          cs: `COYPU Builder zobrazí osu ve 3D a přehraje jízdu vlaku, kterou nasimuloval COYPU Speed. Je v rané fázi vývoje: nemá instalátor ani vydání, spouští se proto ze zdrojového kódu. Rozhraní je jen anglicky.
 
 Budete potřebovat:
 
@@ -828,7 +828,7 @@ Budete potřebovat:
 - Godot 4.7.2 (standardní sestavení) — stáhne ho za vás skript,
 - grafickou kartu, která zvládne renderer Forward+ enginu Godot,
 - připojení k internetu pro první nastavení a pro online terén.`,
-          en: `COYPU Builder shows an alignment in 3D and replays a train run that COYPU simulated. It is in early development: there is no installer and no release, so you run it from its source code. Its interface is in English only.
+          en: `COYPU Builder shows an alignment in 3D and replays a train run that COYPU Speed simulated. It is in early development: there is no installer and no release, so you run it from its source code. Its interface is in English only.
 
 You need:
 
@@ -838,7 +838,7 @@ You need:
 - Godot 4.7.2 (standard build) — a script downloads it for you,
 - a graphics card that runs Godot's Forward+ renderer,
 - internet access for the first set-up and for online terrain.`,
-          de: `COYPU Builder zeigt eine Achse in 3D und spielt eine Zugfahrt ab, die COYPU simuliert hat. Es ist in früher Entwicklung: Es gibt weder Installer noch Release, Sie starten es daher aus dem Quellcode. Die Oberfläche ist nur auf Englisch.
+          de: `COYPU Builder zeigt eine Achse in 3D und spielt eine Zugfahrt ab, die COYPU Speed simuliert hat. Es ist in früher Entwicklung: Es gibt weder Installer noch Release, Sie starten es daher aus dem Quellcode. Die Oberfläche ist nur auf Englisch.
 
 Sie brauchen:
 
@@ -908,7 +908,7 @@ Für spätere Updates schließen Sie Builder, führen \`git pull\` aus und wiede
           cs: `Otevřete **Nastavení** a v části **Zdrojový kód COYPU Builder** zvolte složku se zdrojovým kódem — tu, která obsahuje složky \`client\` a \`backend\`. Totéž umí tlačítko **Použít složku se zdrojovým kódem…** u Builderu v **Nástrojích**.
 
 Launcher složku přijme, jen když obsahuje klienta Godot (\`client/project.godot\`), a spouští program Godot, který najde ve složce \`tools\\godot\`. Jakmile je složka nastavená, launcher umí Builder spustit a karta **Soubory** nabídne u souborů LandXML, \`.coypu\` a \`.coypub\` tlačítko **Otevřít v COYPU Builder**.`,
-          en: `Open **Settings** and, under **COYPU Builder source checkout**, choose the checkout folder — the one that contains the \`client\` and \`backend\` folders. The button **Use source checkout…** next to Builder in **Tools** does the same.
+          en: `Open **Settings** and, under **Source code of COYPU Builder**, choose the checkout folder — the one that contains the \`client\` and \`backend\` folders. The button **Use a source code folder…** next to Builder in **Tools** does the same.
 
 The launcher accepts the folder only if it holds the Godot client (\`client/project.godot\`), and it starts the Godot program it finds in \`tools\\godot\`. Once the folder is set, the launcher can start Builder, and the **Files** tab offers **Open in COYPU Builder** for LandXML, \`.coypu\` and \`.coypub\` files.`,
           de: `Öffnen Sie die **Einstellungen** und wählen Sie unter **Quellcode-Ordner von COYPU Builder** den Ordner, der die Ordner \`client\` und \`backend\` enthält. Die Schaltfläche **Quellcode-Ordner verwenden…** bei Builder unter **Werkzeuge** tut dasselbe.
@@ -995,23 +995,23 @@ Ein Klick auf eine Zeile in **Layers** zeigt ihre Eigenschaften im **Inspector**
       },
       {
         id: 'builder-playback',
-        title: { cs: 'Přehrajte jízdu z COYPU', en: 'Play the COYPU run', de: 'Die COYPU-Fahrt abspielen' },
+        title: { cs: 'Přehrajte jízdu z COYPU Speed', en: 'Play a run from COYPU Speed', de: 'Eine Fahrt aus COYPU Speed abspielen' },
         body: {
-          cs: `Projekt \`.coypu\` přináší nasimulované jízdy; Builder přehraje **první jízdu** na první ose přesně tak, jak ji spočítalo COYPU, včetně převýšení a sklonu.
+          cs: `Projekt \`.coypu\` přináší nasimulované jízdy; Builder přehraje **první jízdu** na první ose přesně tak, jak ji spočítal COYPU Speed, včetně převýšení a sklonu.
 
 1. Stiskněte **Space** (mezerník) nebo klikněte na tlačítko přehrávání na záložce **Timeline**. Údaj ukazuje čas, staničení (*km …*) a rychlost.
 2. V seznamu rychlosti přehrávání zvolte vyšší násobek (**1×** až **16×**).
 3. Kliknutím do časové osy skočíte v čase; **Ctrl+Right** / **Ctrl+Left** skočí na další / předchozí zastávku.
 
 Builder kreslí vlak jen pro vozidla ze svého malého katalogu: *DMU BR 650 (CD 840)*, *Generic BEMU* a *Generic low-floor tram*. Používá-li první jízda jiné vozidlo, časová osa zůstane prázdná.`,
-          en: `A \`.coypu\` project brings the simulated runs; Builder plays the **first run** on the first alignment exactly as COYPU computed it, with cant and gradient applied.
+          en: `A \`.coypu\` project brings the simulated runs; Builder plays the **first run** on the first alignment exactly as COYPU Speed computed it, with cant and gradient applied.
 
 1. Press **Space** or click the play button in the **Timeline** tab. The readout shows the time, the chainage (*km …*) and the speed.
 2. Choose a faster rate in the rate list (**1×** to **16×**).
 3. Click the scrub row to jump in time; **Ctrl+Right** / **Ctrl+Left** jump to the next / previous stop.
 
 Builder draws a train only for vehicles in its small catalogue: *DMU BR 650 (CD 840)*, *Generic BEMU* and *Generic low-floor tram*. If the first run uses another vehicle, the timeline stays empty.`,
-          de: `Ein \`.coypu\`-Projekt bringt die simulierten Fahrten mit; Builder spielt die **erste Fahrt** auf der ersten Achse genau so ab, wie COYPU sie berechnet hat, mit Überhöhung und Neigung.
+          de: `Ein \`.coypu\`-Projekt bringt die simulierten Fahrten mit; Builder spielt die **erste Fahrt** auf der ersten Achse genau so ab, wie COYPU Speed sie berechnet hat, mit Überhöhung und Neigung.
 
 1. Drücken Sie **Space** (Leertaste) oder klicken Sie im Reiter **Timeline** auf Wiedergabe. Die Anzeige zeigt Zeit, Station (*km …*) und Geschwindigkeit.
 2. Wählen Sie in der Liste der Wiedergabegeschwindigkeit einen höheren Faktor (**1×** bis **16×**).
@@ -1066,7 +1066,7 @@ Die \`.coypub\`-Datei enthält Achse, Fahrten, Kopien importierter Dateien und d
   },
   {
     id: 'parcels',
-    title: { cs: 'Dotčené pozemky v TrackDesignUtility', en: 'Affected land parcels with TrackDesignUtility', de: 'Betroffene Flurstücke mit TrackDesignUtility' },
+    title: { cs: 'Dotčené pozemky v COYPU Cadastre', en: 'Affected land parcels with COYPU Cadastre', de: 'Betroffene Flurstücke mit COYPU Cadastre' },
     summary: {
       cs: 'Doprovodný nástroj: najděte pozemky českého katastru, kterých se stavba dotkne, se zábory, zprávami a exporty. S údaji o vlastnících zacházejte opatrně.',
       en: 'A companion tool: find the Czech cadastral parcels a construction touches, with take areas, reports and exports. Handle owner data with care.',
@@ -1078,13 +1078,13 @@ Die \`.coypub\`-Datei enthält Achse, Fahrten, Kopien importierter Dateien und d
         id: 'tdu-input',
         title: { cs: 'Připravte geometrii stavby', en: 'Prepare the construction geometry', de: 'Die Baugeometrie vorbereiten' },
         body: {
-          cs: `TrackDesignUtility pracuje samostatně: nečte soubory LandXML ani \`.coypu\` z řetězce COYPU. Potřebuje **plochy** stavby (trvalý a dočasný zábor, pásy věcných břemen, ochranná pásma) a případně **linie** (kabely, potrubí, osu koleje) v S-JTSK.
+          cs: `COYPU Cadastre (dříve TrackDesignUtility, tak se zatím jmenuje jeho soubor i složka) pracuje samostatně: nečte soubory LandXML ani \`.coypu\` z řetězce COYPU. Potřebuje **plochy** stavby (trvalý a dočasný zábor, pásy věcných břemen, ochranná pásma) a případně **linie** (kabely, potrubí, osu koleje) v S-JTSK.
 
 Podporované formáty: **DXF**, **GeoJSON**, text **WKT** a **Shapefile** zabalený v ZIP. Výkresy DWG a DGN nejprve uložte jako DXF. Názvy vrstev, které říkají, co objekt je — například \`ZABOR_TRVALY_101\` pro trvalý zábor stavebního objektu SO 101 — umožní importu automaticky určit kategorii a číslo SO. Katastrální mapu si aplikace stáhne sama.`,
-          en: `TrackDesignUtility works on its own: it does not read LandXML or \`.coypu\` files from the COYPU chain. It needs the **areas** of the construction (permanent and temporary take, easement strips, protection zones) and optionally **lines** (cables, pipes, the track axis), in S-JTSK.
+          en: `COYPU Cadastre (formerly TrackDesignUtility, still the name of its file and folder) works on its own: it does not read LandXML or \`.coypu\` files from the COYPU chain. It needs the **areas** of the construction (permanent and temporary take, easement strips, protection zones) and optionally **lines** (cables, pipes, the track axis), in S-JTSK.
 
 Supported formats: **DXF**, **GeoJSON**, **WKT** text and **Shapefile** packed in a ZIP. Save DWG or DGN drawings as DXF first. Layer names that say what an object is — for example \`ZABOR_TRVALY_101\` for the permanent take of construction object SO 101 — let the import set the category and the SO number automatically. The application downloads the cadastral map itself.`,
-          de: `TrackDesignUtility arbeitet eigenständig: Es liest keine LandXML- oder \`.coypu\`-Dateien aus der COYPU-Kette. Es braucht die **Flächen** des Bauvorhabens (dauerhafte und vorübergehende Inanspruchnahme, Dienstbarkeitsstreifen, Schutzzonen) und optional **Linien** (Kabel, Leitungen, Gleisachse) in S-JTSK.
+          de: `COYPU Cadastre (früher TrackDesignUtility, so heißen Datei und Ordner noch) arbeitet eigenständig: Es liest keine LandXML- oder \`.coypu\`-Dateien aus der COYPU-Kette. Es braucht die **Flächen** des Bauvorhabens (dauerhafte und vorübergehende Inanspruchnahme, Dienstbarkeitsstreifen, Schutzzonen) und optional **Linien** (Kabel, Leitungen, Gleisachse) in S-JTSK.
 
 Unterstützte Formate: **DXF**, **GeoJSON**, **WKT**-Text und **Shapefile** in einer ZIP-Datei. Speichern Sie DWG- oder DGN-Zeichnungen zuerst als DXF. Layernamen, die sagen, was ein Objekt ist — etwa \`ZABOR_TRVALY_101\` für die dauerhafte Inanspruchnahme des Bauobjekts SO 101 —, lassen den Import Kategorie und SO-Nummer selbst setzen. Die Katasterkarte lädt die Anwendung selbst herunter.`,
         },
@@ -1103,15 +1103,15 @@ Unterstützte Formate: **DXF**, **GeoJSON**, **WKT**-Text und **Shapefile** in e
         id: 'tdu-install-start',
         title: { cs: 'Nainstalujte a spusťte nástroj', en: 'Install and start it', de: 'Installieren und starten' },
         body: {
-          cs: `Repozitář zatím není veřejný, v **Nástrojích** má proto stav **Zatím neveřejné**. Pokud jste balíček dostali, klikněte na **Nainstalovat ze staženého souboru…**. Launcher ho nemůže porovnat se zveřejněným kontrolním součtem, instalujte ho tedy jen z důvěryhodného zdroje.
+          cs: `Program zatím není veřejný, v **Nástrojích** má proto stav **Zatím neveřejné**. Pokud jste balíček dostali, klikněte na **Nainstalovat ze staženého souboru…**. Launcher ho nemůže porovnat se zveřejněným kontrolním součtem, instalujte ho tedy jen z důvěryhodného zdroje.
 
-Klikněte na **Spustit**. TrackDesignUtility běží v okně konzole — jeho zavřením aplikaci ukončíte — a rozhraní (mapu a boční panel) otevře ve webovém prohlížeči. Launcher mu jako datovou složku předá složku \`TrackDesignUtility\` v pracovní složce; ukládají se tam stažená katastrální data a protokol přístupů. Jazyk přepnete tlačítky **CZ** / **EN** vpravo nahoře.`,
-          en: `The repository is not public yet, so its state in **Tools** is **Not public yet**. If you received the package, click **Install from a downloaded file…**. The launcher cannot compare it with a published checksum, so install it only if you trust where it came from.
+Klikněte na **Spustit**. COYPU Cadastre běží v okně konzole — jeho zavřením aplikaci ukončíte — a rozhraní (mapu a boční panel) otevře ve webovém prohlížeči. Launcher mu jako datovou složku předá složku \`TrackDesignUtility\` v pracovní složce; ukládají se tam stažená katastrální data a protokol přístupů. Jazyk přepnete tlačítky **CZ** / **EN** vpravo nahoře.`,
+          en: `The program is not public yet, so its state in **Tools** is **Not public yet**. If you received the package, click **Install from a downloaded file…**. The launcher cannot compare it with a published checksum, so install it only if you trust where it came from.
 
-Click **Start**. TrackDesignUtility runs in a console window — closing it stops the application — and opens its interface, a map and a side panel, in your web browser. The launcher passes the workspace folder \`TrackDesignUtility\` as its data folder, so the downloaded cadastral data and the access log are kept there. Switch the language with **CZ** / **EN** in the top right corner.`,
-          de: `Das Repository ist noch nicht öffentlich, daher steht es unter **Werkzeuge** mit dem Status **Noch nicht öffentlich**. Wenn Sie das Paket erhalten haben, klicken Sie auf **Aus heruntergeladener Datei installieren…**. Der Launcher kann es mit keiner veröffentlichten Prüfsumme vergleichen; installieren Sie es also nur aus vertrauenswürdiger Quelle.
+Click **Start**. COYPU Cadastre runs in a console window — closing it stops the application — and opens its interface, a map and a side panel, in your web browser. The launcher passes the workspace folder \`TrackDesignUtility\` as its data folder, so the downloaded cadastral data and the access log are kept there. Switch the language with **CZ** / **EN** in the top right corner.`,
+          de: `Das Programm ist noch nicht öffentlich, daher steht es unter **Werkzeuge** mit dem Status **Noch nicht öffentlich**. Wenn Sie das Paket erhalten haben, klicken Sie auf **Aus heruntergeladener Datei installieren…**. Der Launcher kann es mit keiner veröffentlichten Prüfsumme vergleichen; installieren Sie es also nur aus vertrauenswürdiger Quelle.
 
-Klicken Sie auf **Starten**. TrackDesignUtility läuft in einem Konsolenfenster — Schließen beendet die Anwendung — und öffnet seine Oberfläche, Karte und Seitenbereich, im Webbrowser. Der Launcher übergibt den Ordner \`TrackDesignUtility\` des Arbeitsordners als Datenordner; dort liegen die heruntergeladenen Katasterdaten und das Zugriffsprotokoll. Stellen Sie oben rechts mit **EN** auf Englisch um; die folgenden Schritte nennen die englischen Beschriftungen.`,
+Klicken Sie auf **Starten**. COYPU Cadastre läuft in einem Konsolenfenster — Schließen beendet die Anwendung — und öffnet seine Oberfläche, Karte und Seitenbereich, im Webbrowser. Der Launcher übergibt den Ordner \`TrackDesignUtility\` des Arbeitsordners als Datenordner; dort liegen die heruntergeladenen Katasterdaten und das Zugriffsprotokoll. Stellen Sie oben rechts mit **EN** auf Englisch um; die folgenden Schritte nennen die englischen Beschriftungen.`,
         },
         actions: [
           { kind: 'tools' },
@@ -1298,23 +1298,23 @@ Tlačítkem **Uložit projekt** v horní liště uložíte práci jako soubor \`
     id: 'designer-preview',
     title: { cs: 'COYPU Designer (připravujeme)', en: 'COYPU Designer (coming later)', de: 'COYPU Designer (in Vorbereitung)' },
     summary: {
-      cs: 'Co bude plánovaný nástroj pro železniční spodek dělat a kde se objeví.',
-      en: 'What the planned substructure tool is about and where it will appear.',
-      de: 'Worum es beim geplanten Werkzeug für den Unterbau geht und wo es erscheinen wird.',
+      cs: 'Co bude plánovaný nástroj pro železniční spodek a svršek dělat a kde se objeví.',
+      en: 'What the planned tool for the railway substructure and superstructure is about and where it will appear.',
+      de: 'Worum es beim geplanten Werkzeug für Unterbau und Oberbau geht und wo es erscheinen wird.',
     },
     tools: ['designer'],
     steps: [
       {
         id: 'designer-planned',
-        title: { cs: 'Návrh a posouzení železničního spodku', en: 'Substructure design and analysis', de: 'Entwurf und Nachweis des Unterbaus' },
+        title: { cs: 'Železniční spodek a svršek', en: 'Railway substructure and superstructure', de: 'Unterbau und Oberbau' },
         body: {
-          cs: `COYPU Designer je plánovaný člen řetězce pro návrh a posouzení železničního spodku — zemního tělesa, které nese železniční svršek. Připravujeme ho a zatím není k dispozici.
+          cs: `COYPU Designer je plánovaný člen řetězce pro návrh a posouzení železničního spodku — zemního tělesa — a svršku, který na něm leží: kolejnic, pražců a kolejového lože. Připravujeme ho a zatím není k dispozici.
 
 V **Nástrojích** má stav **Připravujeme**. Až vyjde, objeví se tam s tlačítkem **Nainstalovat** jako ostatní nástroje a tento návod i jeho příručka se doplní. Do té doby není co instalovat ani připravovat; pokračujte s osami, jízdami a 3D modely ostatních nástrojů.`,
-          en: `COYPU Designer is the planned member of the chain for designing and analysing the railway substructure — the earth structure that carries the track. It is being prepared and is not available yet.
+          en: `COYPU Designer is the planned member of the chain for the design and assessment of the railway substructure — the earth structure — and of the superstructure on it: rails, sleepers and ballast. It is being prepared and is not available yet.
 
 In **Tools** its state is **Coming soon**. When it is released, it will appear there with an **Install** button like the other tools, and this guide and its manual will be completed. Until then there is nothing to install or prepare; keep working with the alignments, runs and 3D models of the other tools.`,
-          de: `COYPU Designer ist das geplante Glied der Kette für Entwurf und Nachweis des Bahnunterbaus — des Erdkörpers, der den Oberbau trägt. Es ist in Vorbereitung und noch nicht verfügbar.
+          de: `COYPU Designer ist das geplante Glied der Kette für Entwurf und Nachweis des Unterbaus — des Erdkörpers — und des Oberbaus darauf: Schienen, Schwellen und Schotterbett. Es ist in Vorbereitung und noch nicht verfügbar.
 
 Unter **Werkzeuge** hat es den Status **Demnächst**. Sobald es erscheint, steht es dort wie die anderen Werkzeuge mit der Schaltfläche **Installieren** bereit, und diese Anleitung sowie sein Handbuch werden ergänzt. Bis dahin gibt es nichts zu installieren oder vorzubereiten; arbeiten Sie mit den Achsen, Fahrten und 3D-Modellen der anderen Werkzeuge weiter.`,
         },

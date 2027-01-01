@@ -17,8 +17,8 @@ There are three ways to open a file:
 - pick it from **Workspace files**, the list of files in your workspace.
 
 **Workspace files** lists the files in the workspace and its subfolders, newest first. The buttons
-above the list filter it by type (**All**, **COYPU project**, **CSV table**, **LandXML alignment** and so
-on); each shows how many files of that type there are. The arrows in the header of the panel (**Rescan**)
+above the list filter it by type (**All**, **COYPU Speed project**, **CSV table**, **LandXML alignment** and so
+on); each shows how many files of that type there are. The arrows in the header of the panel (**Load again**)
 read the workspace again, for example after a tool has saved a new file.
 
 Folders of projects are not listed here; see [Projects](08-projects.md).
@@ -30,7 +30,7 @@ The launcher only reads the files. It never changes them.
 | File | Preview |
 |---|---|
 | LandXML alignment (`.xml`) | Program that wrote it, coordinate system; for every alignment its length, start chainage, number of straights, transition curves and circular curves, the smallest radius, the **plan view** and the **vertical profile** |
-| COYPU project (`.coypu`) | COYPU version, format version, when it was saved, the project properties (title, date, standard, coordinate system…), whether it contains the COYPU Karto dataset, and the line with its length, stops and a schematic map |
+| COYPU Speed project (`.coypu`) | COYPU Speed version, format version, when it was saved, the project properties (title, date, standard, coordinate system…), whether it contains the COYPU Karto dataset, and the line with its length, stops and a schematic map |
 | COYPU Feeder project (`.coypuf`) | Project name, Feeder version, format version, working coordinate system, the step it was saved at, the OSM reference line with the tangent polygon |
 | CSV table (for example COYPU Feeder's stations) | The first rows as a table and the number of rows |
 | JSON, text | A summary and the beginning of the text |
@@ -48,15 +48,15 @@ line; the full dot marks the start of the alignment, the open one its end. Trans
 PI — the plan view is for orientation, not for measurement. The **vertical profile** shows the PVI polygon of
 the alignment's profile, with the elevation and the chainage on the axes.
 
-### COYPU project
+### COYPU Speed project
 
-![A COYPU project](../img/en/07-files-coypu.png)
+![A COYPU Speed project](../img/en/07-files-coypu.png)
 
-A COYPU project saved in format 2 carries a dataset for COYPU Karto. The preview says
-**Contains the COYPU Karto dataset**, or tells you to open the project in COYPU and save it again after a
+A COYPU Speed project saved in format 2 carries a dataset for COYPU Karto. The preview says
+**Contains the COYPU Karto dataset**, or tells you to open the project in COYPU Speed and save it again after a
 calculation.
 
-![The line of a COYPU project](../img/en/08-files-coypu-map.png)
+![The line of a COYPU Speed project](../img/en/08-files-coypu-map.png)
 
 The map of the line is schematic (WGS 84, no basemap) and shows the stops; **Stops** unfolds their list with
 their kilometres.
@@ -79,4 +79,4 @@ scripts or shortcuts this way.
 ## Limits
 
 Large files are read only as far as a preview needs: LandXML up to 512 MB, images up to 20 MB, the first
-256 kB of a text file. Plots are thinned to 20 000 points; the shape stays the same.
+256 kB of a text file. Plots are thinned to 20,000 points; the shape stays the same.

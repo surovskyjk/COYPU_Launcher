@@ -22,8 +22,8 @@ příčinou není: launcher ho pak ignoruje a spustí se jako poprvé.)
 | Hlášení | Co dělat |
 |---|---|
 | **Nelze se připojit. Zkontrolujte připojení k internetu.** / **Vypršel časový limit spojení.** | Zkontrolujte připojení, proxy nebo bránu firewall, která blokuje `api.github.com`. |
-| **Limit GitHubu pro anonymní dotazy je vyčerpán. Zkuste to později.** | GitHub povoluje z jedné IP adresy (kterou může sdílet například celá kancelář) jen omezený počet anonymních dotazů za hodinu. Počkejte nejvýše hodinu. |
-| **Tento repozitář zatím není veřejný.** | Nástroj zatím nelze stáhnout. Balíček, který jste dostali, nainstalujte přes **Nainstalovat ze staženého souboru…**. |
+| **GitHub teď další dotazy bez přihlášení nepřijímá. Zkuste to za hodinu.** | GitHub povoluje z jedné IP adresy (kterou může sdílet například celá kancelář) jen omezený počet dotazů bez přihlášení za hodinu. Počkejte nejvýše hodinu. |
+| **Program zatím není veřejný, nelze ho stáhnout.** | Nástroj zatím nelze stáhnout. Balíček, který jste dostali, nainstalujte přes **Nainstalovat ze staženého souboru…**. |
 | **GitHub odpověděl chybou (…).** | Dočasný problém na straně GitHubu. Zkuste to později. |
 
 ## Instalace a aktualizace nástrojů
@@ -33,11 +33,11 @@ příčinou není: launcher ho pak ignoruje a spustí se jako poprvé.)
 | **Kontrolní součet nesouhlasí. Balíček nebyl nainstalován.** | Stažený soubor se cestou poškodil nebo změnil; launcher ho smazal. Instalujte znovu. Opakuje-li se to, nahlaste to (viz níže). |
 | **Vydání nezveřejňuje kontrolní součet tohoto balíčku, nelze jej ověřit.** | GitHub pro soubor nezveřejňuje kontrolní součet a vydání nemá `SHA256SUMS`, launcher ho proto nestáhne. Požádejte autora nástroje o zveřejnění součtů, nebo balíček stáhněte ze stránky vydání a použijte **Nainstalovat ze staženého souboru…**, pokud mu důvěřujete. |
 | **Stahování nebylo úplné. Zkuste to znovu.** | Zkuste to znovu; launcher začne stahovat od začátku. |
-| **Balíček obsahuje nebezpečné cesty a byl odmítnut.** | Archiv se pokusil zapisovat mimo svou složku. Nepoužívejte ho a nahlaste to. |
+| **Balíček by zapisoval mimo svou složku, proto byl odmítnut.** | Archiv se pokusil zapisovat mimo svou složku. Nepoužívejte ho a nahlaste to. |
 | **Tento soubor není balíčkem tohoto nástroje (…).** | Vybrali jste balíček jiného nástroje nebo jiný druh souboru. |
 | **Vydání neobsahuje balíček pro Windows.** | Nejnovější vydání nemá soubor, který launcher rozpozná. Počkejte na další vydání nebo balíček nainstalujte ručně. |
-| **Nejprve nástroj ukončete.** | Nástroj nebo jeho starší verze běží, nebo je v jeho složce otevřené okno konzole. Nástroj zůstal beze změny. Ukončete ho (u COYPU Karto a TrackDesignUtility zavřete jejich okno konzole) a zkuste to znovu. |
-| **Zvolte jinou složku. Ve složce nástrojů a v mezipaměti stahování launcher maže soubory, …** | Pracovní složka by ležela ve složce nástrojů, nebo jedna z nich v mezipaměti stahování. Zvolte pro nástroje samostatnou prázdnou složku. Stejná zpráva se objeví, když projekt zakládáte v mezipaměti stahování nebo ve složce nainstalované verze. |
+| **Nejprve nástroj ukončete.** | Nástroj nebo jeho starší verze běží, nebo je v jeho složce otevřené okno konzole. Nástroj zůstal beze změny. Ukončete ho (u COYPU Karto a COYPU Cadastre zavřete jejich okno konzole) a zkuste to znovu. |
+| **Zvolte jinou složku. Ve složce nástrojů a ve složce stažených balíčků launcher maže soubory, …** | Pracovní složka by ležela ve složce nástrojů, nebo jedna z nich ve složce stažených balíčků. Zvolte pro nástroje samostatnou prázdnou složku. Stejná zpráva se objeví, když projekt zakládáte v mezipaměti stahování nebo ve složce nainstalované verze. |
 | **Pro tento nástroj ještě běží jiná operace.** | Počkejte, až se dokončí probíhající instalace. |
 | **Program nebyl v instalační složce nalezen. Nainstalujte nástroj znovu.** | Instalace není úplná, například když antivirový program odstranil soubor. Nástroj odinstalujte a nainstalujte znovu. |
 
@@ -56,21 +56,21 @@ dokumenty a data, nikdy programy ani skripty. Pokud souboru důvěřujete, otev�
 **Tato adresa není na seznamu stránek povolených launcherem.** — launcher otevírá odkazy jen na známé stránky
 (GitHub, zdroje Akademie). Pokud adrese důvěřujete, zkopírujte ji do prohlížeče.
 
-**Do COYPU Karto lze přidat jen projekty COYPU (.coypu).** — COYPU Karto čte jen projekty `.coypu`.
+**Do COYPU Karto lze přidat jen projekty COYPU Speed (.coypu).** — COYPU Karto čte jen projekty `.coypu`.
 
-**Nový soubor z nástroje se na obrazovce Soubory neobjeví.** Klikněte na **Znovu načíst**. Seznam ukazuje jen
+**Nový soubor z nástroje se na obrazovce Soubory neobjeví.** Klikněte na **Načíst znovu**. Seznam ukazuje jen
 soubory uvnitř pracovní složky; ukládejte a exportujte do jejích podsložek, nebo soubor otevřete přes
 **Otevřít soubor…**.
 
 **COYPU Karto nezobrazí přidanou trať.** Projekt musí obsahovat data pro COYPU Karto: náhled musí uvádět
-**Obsahuje data pro COYPU Karto**. Pokud ne, otevřete projekt v COYPU, proveďte výpočet a znovu ho uložte. Pak
+**Obsahuje data pro COYPU Karto**. Pokud ne, otevřete projekt v COYPU Speed, proveďte výpočet a znovu ho uložte. Pak
 v COYPU Karto data znovu načtěte.
 
 ## Projekty
 
 | Hlášení | Co dělat |
 |---|---|
-| **Tato složka není projekt COYPU (…).** | Vyberte složku, ve které je `coypu-project.json`, ne složku nad ní nebo pod ní. |
+| **Tato složka není složkou projektu (…).** | Vyberte složku, ve které je `coypu-project.json`, ne složku nad ní nebo pod ní. |
 | **Mezitím to někdo změnil. Teď vidíte nejnovější stav; zkuste to prosím znovu.** | Podívejte se na nový stav a změnu zopakujte. |
 | **Dva lidé změnili tento soubor ve stejnou chvíli** | Vyberte změnu, která platí (viz [Projekty](08-projects.md#spolupráce-v-jedné-složce)). |
 | **Historie není úplná (…).** | Složka se nejspíš ještě synchronizuje. Počkejte a klikněte na **Obnovit**. Pokud hlášení zůstane, vraťte složku `history` ze zálohy. |

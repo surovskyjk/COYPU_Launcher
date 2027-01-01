@@ -17,7 +17,7 @@ export const verticalAlignment: Article = {
   body: {
     cs: `## Sklon
 
-Výškové řešení – **niveleta** – popisuje výšku koleje v závislosti na staničení. Železniční sklony jsou malé, a proto se udávají v promilích (‰): kolik metrů výškového rozdílu připadá na 1000 m vodorovné délky. Sklon 12 ‰ znamená stoupání 12 m na kilometr. Oproti silnici snese železnice jen mírné sklony, protože ocelové kolo na ocelové kolejnici přenáší jen omezenou tažnou a brzdnou sílu; nejcitlivější jsou těžké nákladní vlaky.
+Výškové řešení – **niveleta** – popisuje výšku koleje v závislosti na staničení. Železniční sklony jsou malé, a proto se udávají v promilích (‰): kolik metrů výškového rozdílu připadá na 1 000 m vodorovné délky. Sklon 12 ‰ znamená stoupání 12 m na kilometr. Oproti silnici snese železnice jen mírné sklony, protože ocelové kolo na ocelové kolejnici přenáší jen omezenou tažnou a brzdnou sílu; nejcitlivější jsou těžké nákladní vlaky.
 
 ## Polygon nivelety
 
@@ -29,7 +29,7 @@ Výškový oblouk je kružnicové (v praxi parabolické) zaoblení o poloměru \
 
 \`T = R_v · |s₁ − s₂| / 2000\`
 
-a oblouk se od lomového bodu vzdálí o \`y = T² / (2 · R_v)\`. Příklad: \`R_v = 10 000 m\`, sklony +8 ‰ a −4 ‰ → \`T = 10 000 · 12 / 2000 = 60 m\`, \`y = 60² / 20 000 = 0,18 m\`.
+a oblouk se od lomového bodu vzdálí o \`y = T² / (2 · R_v)\`. Příklad: \`R_v = 10 000 m\`, sklony +8 ‰ a −4 ‰ → \`T = 10 000 · 12 / 2 000 = 60 m\`, \`y = 60² / 20 000 = 0,18 m\`.
 
 Výškové oblouky omezují svislé zrychlení \`v² / R_v\`, které ovlivňuje pohodlí cestujících a na vrcholech i zatížení kol. Normy stanoví nejmenší poloměry a pravidla pro souběh výškových oblouků s přechodnicemi a výhybkami; tento článek je neuvádí.
 
@@ -54,7 +54,7 @@ Výsledkem je věrohodná první niveleta, nikoli projekt: je jen tak dobrá jak
 Odpor ze sklonu v N na kN tíhy vlaku se rovná sklonu v ‰, takže dlouhé stoupání přímo snižuje rychlost, kterou těžký vlak udrží. Nejnepříznivější stoupání, které musí vlak v úseku překonat – **rozhodující sklon** –, často určuje největší hmotnost vlaku, kterou lokomotiva utáhne. Niveleta tak přímo vstupuje do výpočtu jízdní doby.`,
     en: `## Gradient
 
-The vertical alignment – the **grade line** – describes the height of the track along its chainage. Railway gradients are small, so they are given in per mille (‰): metres of rise per 1000 m of horizontal distance. A 12 ‰ gradient climbs 12 m per kilometre. Compared with roads, railways tolerate only gentle gradients, because a steel wheel on a steel rail transmits limited tractive and braking forces; heavy freight trains are the most sensitive.
+The vertical alignment – the **grade line** – describes the height of the track along its chainage. Railway gradients are small, so they are given in per mille (‰): metres of rise per 1,000 m of horizontal distance. A 12 ‰ gradient climbs 12 m per kilometre. Compared with roads, railways tolerate only gentle gradients, because a steel wheel on a steel rail transmits limited tractive and braking forces; heavy freight trains are the most sensitive.
 
 ## PVI polygon
 
@@ -66,7 +66,7 @@ A vertical curve is a circular (in practice parabolic) rounding with radius \`R_
 
 \`T = R_v · |s₁ − s₂| / 2000\`
 
-and the curve departs from the PVI by \`y = T² / (2 · R_v)\`. Example: \`R_v = 10 000 m\`, gradients +8 ‰ and −4 ‰ → \`T = 10 000 · 12 / 2000 = 60 m\`, \`y = 60² / 20 000 = 0.18 m\`.
+and the curve departs from the PVI by \`y = T² / (2 · R_v)\`. Example: \`R_v = 10,000 m\`, gradients +8 ‰ and −4 ‰ → \`T = 10,000 · 12 / 2,000 = 60 m\`, \`y = 60² / 20,000 = 0.18 m\`.
 
 Vertical curves limit the vertical acceleration \`v² / R_v\`, which affects passenger comfort and, on crests, the wheel loads. Standards set minimum radii and rules for combining vertical curves with transition curves and turnouts; this article does not quote them.
 
@@ -91,7 +91,7 @@ The result is a plausible first grade line, not a design: it is only as good as 
 Gradient resistance in N per kN of train weight equals the gradient in ‰, so a long climb directly reduces the speed a heavy train can hold. The steepest climb a train must master on a section – the **ruling gradient** – often decides the heaviest train a locomotive can haul. The grade line therefore feeds straight into the running-time calculation.`,
     de: `## Längsneigung
 
-Der Höhenplan – die **Gradiente** – beschreibt die Höhe des Gleises entlang der Stationierung. Längsneigungen von Bahnen sind klein und werden deshalb in Promille (‰) angegeben: Meter Höhenunterschied je 1000 m horizontaler Länge. 12 ‰ bedeuten 12 m Steigung je Kilometer. Im Vergleich zur Straße verträgt die Eisenbahn nur flache Neigungen, weil Stahlrad auf Stahlschiene nur begrenzte Zug- und Bremskräfte überträgt; am empfindlichsten sind schwere Güterzüge.
+Der Höhenplan – die **Gradiente** – beschreibt die Höhe des Gleises entlang der Stationierung. Längsneigungen von Bahnen sind klein und werden deshalb in Promille (‰) angegeben: Meter Höhenunterschied je 1 000 m horizontaler Länge. 12 ‰ bedeuten 12 m Steigung je Kilometer. Im Vergleich zur Straße verträgt die Eisenbahn nur flache Neigungen, weil Stahlrad auf Stahlschiene nur begrenzte Zug- und Bremskräfte überträgt; am empfindlichsten sind schwere Güterzüge.
 
 ## Polygon der Neigungswechsel
 
@@ -103,7 +103,7 @@ Eine Ausrundung ist ein kreisförmiger (in der Praxis parabolischer) Übergang m
 
 \`T = R_v · |s₁ − s₂| / 2000\`
 
-und der Bogen entfernt sich vom Neigungswechsel um \`y = T² / (2 · R_v)\`. Beispiel: \`R_v = 10 000 m\`, Neigungen +8 ‰ und −4 ‰ → \`T = 10 000 · 12 / 2000 = 60 m\`, \`y = 60² / 20 000 = 0,18 m\`.
+und der Bogen entfernt sich vom Neigungswechsel um \`y = T² / (2 · R_v)\`. Beispiel: \`R_v = 10 000 m\`, Neigungen +8 ‰ und −4 ‰ → \`T = 10 000 · 12 / 2 000 = 60 m\`, \`y = 60² / 20 000 = 0,18 m\`.
 
 Ausrundungen begrenzen die Vertikalbeschleunigung \`v² / R_v\`, die den Fahrkomfort und auf Kuppen auch die Radlasten beeinflusst. Normen legen Mindestradien und Regeln für das Zusammentreffen von Ausrundungen mit Übergangsbögen und Weichen fest; dieser Artikel gibt sie nicht wieder.
 

@@ -24,7 +24,7 @@
     },
     {
       "id": "coypu",
-      "name": "COYPU",
+      "name": "COYPU Speed",
       "group": "chain",
       "stage": 2,
       "status": "released",
@@ -97,7 +97,7 @@
     },
     {
       "id": "tdu",
-      "name": "TrackDesignUtility",
+      "name": "COYPU Cadastre",
       "group": "companion",
       "stage": 0,
       "status": "released",

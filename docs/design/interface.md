@@ -19,6 +19,20 @@ Nobody edits the copies. [`src/coypu/README.md`](../../src/coypu/README.md) says
 The program icon in `src-tauri/icons/` is made from the logo of the Launcher: 16 px from `logo/icon-16`, 24 and 32 px from
 `logo/icon-small`, bigger ones from `logo/icon`.
 
+## Texts, numbers and units
+
+[`docs/language.md`](https://github.com/surovskyjk/COYPU_UI/blob/main/docs/language.md) of the manual holds the rules and
+the words of the trade. In the Launcher:
+
+- All texts are in `src/i18n/` (Czech first, then English and German) and `src/content/`. A label that a guide or the user
+  manual quotes changes there too.
+- Numbers go through `src/i18n/index.ts`: `fmtNumber`, `fmtUnit`, `fmtLength` ("18,185 km"), `fmtPlace` ("km 6,450") and
+  `fmtBytes`. Nothing else puts a number on the screen.
+- COYPU alone is the name of the family. The tools are COYPU Speed and COYPU Cadastre, but their ids (`coypu`, `tdu`), their
+  programs (`COYPU.exe`, `TrackDesignUtility.exe`) and their folders in the workspace keep the earlier names, because saved
+  work depends on them.
+- The German terms still need a check by someone who works with them.
+
 ## What the manual does not have yet
 
 These values and drawings are the Launcher's own until the manual has them:
@@ -29,7 +43,7 @@ These values and drawings are the Launcher's own until the manual has them:
 
 ## Theme
 
-**Settings**, **Theme**: automatic (the default, follows Windows), always light, always dark. The frame of the window
+**Settings**, **Theme**: same as the system (the default), light or dark. The frame of the window
 follows it. The canvases are drawn again when the theme changes. The manual also has a paper theme, a high-contrast theme,
 four accents and three sets of chart colours. The styles are ready for them; the settings do not offer them yet.
 

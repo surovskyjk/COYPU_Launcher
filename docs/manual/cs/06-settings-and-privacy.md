@@ -20,12 +20,12 @@ nástrojů existují česky a anglicky; při němčině launcher otevírá angli
   verze, ze které jste aktualizovali, nainstalovaná a na obrazovce **Nástroje** se k ní můžete vrátit (**Používat tuto
   verzi**).
 
-**Motiv** — **Systémový (auto)**, **Vždy světlý** nebo **Vždy tmavý**, stejně jako v COYPU. Výchozí volba se řídí
+**Motiv** — **Podle systému**, **Světlý** nebo **Tmavý**, stejně jako v COYPU Speed. Výchozí volba se řídí
 režimem aplikací ve Windows (**Nastavení → Přizpůsobení → Barvy**).
 
 ![Úvodní obrazovka v tmavém motivu](../img/cs/01-home-dark.png)
 
-**Animace** — **Podle nastavení systému** (výchozí), **Omezené** nebo **Vypnuté**. Týká se vlaků
+**Animace** — **Podle systému** (výchozí), **Omezené** nebo **Vypnuté**. Týká se vlaků
 a vykreslování mapy sítě.
 
 **Zdrojový kód COYPU Builder** — složka git repozitáře COYPU Builder, ze které ho launcher spouští (viz
@@ -41,10 +41,10 @@ složku** vazbu zruší.
    launcherem**.
 3. Potvrďte tlačítkem **Odstranit data launcheru**.
 
-Launcher smaže své nastavení, seznam posledních projektů, uložené informace o vydáních a mezipaměť stahování
+Launcher smaže své nastavení, seznam posledních projektů, uložené informace o vydáních a stažené balíčky
 (a pokud jste to zaškrtli, i nainstalované nástroje a jejich seznam) a spustí se jako poprvé. Vaší pracovní složky
 ani projektů se nikdy nedotkne, stejně jako dat, která si nástroje ukládají samy. Jedinou výjimku popisují
-[Data a složky](05-data-and-folders.md#data-nástrojů): co mají COYPU a COYPU Karto ve své instalaci, odejde
+[Data a složky](05-data-and-folders.md#data-nástrojů): co mají COYPU Speed a COYPU Karto ve své instalaci, odejde
 s nástroji. Pokud nástroje zůstanou, launcher si ponechá i zvolenou složku nástrojů.
 
 ## Ochrana soukromí
@@ -61,7 +61,7 @@ Obrazovka **O aplikaci** obsahuje úplné informace o ochraně soukromí. Struč
   IP adresu; na to se vztahují jeho vlastní zásady ochrany osobních údajů. Launcher neposílá žádný token, klíč
   ani identifikátor.
 - Kontrola aktualizací je vypnutá, dokud ji nezapnete.
-- Nastavení, seznam nainstalovaných nástrojů a mezipaměti se ukládají jen v tomto počítači, ve vašem
+- Nastavení, seznam nainstalovaných nástrojů a dočasná data se ukládají jen v tomto počítači, ve vašem
   uživatelském profilu. **Odstranit data launcheru** je smaže.
 - Rozhraní launcheru nic nenačítá z internetu: obrázky, texty i písmo jsou součástí aplikace.
   Vynucuje to přísná Content Security Policy.
@@ -76,7 +76,7 @@ repozitáři.
 
 Nástroje, které launcher instaluje, jsou samostatné programy s vlastním přístupem k síti, popsaným v jejich
 příručkách. Dva příklady: COYPU Feeder stahuje data OpenStreetMap z veřejných serverů Overpass
-a TrackDesignUtility zpracovává data katastru nemovitostí, která mohou obsahovat osobní údaje vlastníků — jeho
+a COYPU Cadastre zpracovává data katastru nemovitostí, která mohou obsahovat osobní údaje vlastníků — jeho
 příručka vysvětluje, jak s nimi podle GDPR zacházet.
 
 ## Soulad s předpisy

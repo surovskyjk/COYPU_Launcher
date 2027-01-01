@@ -19,7 +19,7 @@ export const czechNetwork: Article = {
 
 Většinu železniční sítě v Česku vlastní stát a spravuje ji **Správa železnic** (SŽ), státní organizace, která do roku 2020 působila pod názvem SŽDC. SŽ odpovídá za výstavbu, údržbu a provozování infrastruktury a přiděluje kapacitu dráhy; osobní a nákladní vlaky provozují samostatní dopravci. Dopravní politiku a priority financování určuje Ministerstvo dopravy.
 
-Síť spravovaná SŽ měří zhruba **9 400 km** a vzhledem k rozloze státu patří k nejhustším v Evropě. Zahrnuje dvoukolejné elektrizované hlavní tratě i jednokolejné regionální tratě se slabým provozem. Používají se dvě hlavní napájecí soustavy – stejnosměrná 3 kV převážně na severu a střídavá 25 kV 50 Hz na jihu – a plánuje se postupný přechod na střídavou soustavu 25 kV.
+Síť spravovaná SŽ měří zhruba **9 400 km** a vzhledem k rozloze státu patří k nejhustším v Evropě. Zahrnuje dvoukolejné elektrizované hlavní tratě i jednokolejné regionální tratě se slabým provozem. Používají se dvě hlavní napájecí soustavy – stejnosměrná 3 kV převážně na severu a střídavá 25 kV 50 Hz na jihu – a plánuje se postupný přechod na střídavou soustavu 25 kV.
 
 ## Tranzitní železniční koridory
 
@@ -74,12 +74,12 @@ The **Trans-European Transport Network** is defined by Regulation (EU) 2024/1679
 
 ## Why this matters for COYPU Karto
 
-Travel-time maps show how long it takes to reach places by train. They change when a corridor section is upgraded, a curve is eased or a new line opens. COYPU Karto displays such travel times on the Czech network. Their credibility depends on realistic running times – and those depend on line speeds and, ultimately, on the alignment geometry.`,
+Running-time maps show how long it takes to reach places by train. They change when a corridor section is upgraded, a curve is eased or a new line opens. COYPU Karto displays such running times on the Czech network. Their credibility depends on realistic running times – and those depend on line speeds and, ultimately, on the alignment geometry.`,
     de: `## Der Infrastrukturbetreiber
 
 Der größte Teil des tschechischen Eisenbahnnetzes gehört dem Staat und wird von der **Správa železnic** (SŽ) verwaltet, einer staatlichen Organisation, die bis 2020 unter dem Namen SŽDC firmierte. Die SŽ ist für Bau, Instandhaltung und Betrieb der Infrastruktur zuständig und vergibt deren Kapazität; Personen- und Güterzüge fahren eigenständige Eisenbahnverkehrsunternehmen. Verkehrspolitik und Finanzierungsprioritäten legt das Verkehrsministerium fest.
 
-Das von der SŽ verwaltete Netz ist rund **9.400 km** lang und gehört, gemessen an der Landesfläche, zu den dichtesten Europas. Es reicht von zweigleisigen elektrifizierten Hauptstrecken bis zu eingleisigen Regionalstrecken mit schwachem Verkehr. Es gibt zwei Hauptstromsysteme – 3 kV Gleichstrom überwiegend im Norden und 25 kV 50 Hz Wechselstrom im Süden –, und eine schrittweise Umstellung auf 25 kV Wechselstrom ist geplant.
+Das von der SŽ verwaltete Netz ist rund **9 400 km** lang und gehört, gemessen an der Landesfläche, zu den dichtesten Europas. Es reicht von zweigleisigen elektrifizierten Hauptstrecken bis zu eingleisigen Regionalstrecken mit schwachem Verkehr. Es gibt zwei Hauptstromsysteme – 3 kV Gleichstrom überwiegend im Norden und 25 kV 50 Hz Wechselstrom im Süden –, und eine schrittweise Umstellung auf 25 kV Wechselstrom ist geplant.
 
 ## Transitkorridore
 

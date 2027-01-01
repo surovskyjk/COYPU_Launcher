@@ -71,16 +71,33 @@ export function plural(forms: string, n: number, values: Record<string, string |
   return fmt(form, { ...values, n: fmtNumber(n) });
 }
 
+/** Decimal comma and thousands with a narrow space in Czech and German, a point and a comma in English; a real minus. */
 export function fmtNumber(n: number, digits = 0): string {
-  return new Intl.NumberFormat(locale(), { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n);
+  const parts = new Intl.NumberFormat(locale(), { maximumFractionDigits: digits, minimumFractionDigits: digits, signDisplay: 'negative' }).formatToParts(n);
+  return parts.map((p) => (p.type === 'minusSign' ? '\u2212' : p.type === 'group' && current !== 'en' ? '\u202f' : p.value)).join('');
+}
+
+/** A value with its unit; the two stay on one line. */
+export function fmtUnit(n: number, unit: string, digits = 0): string {
+  return `${fmtNumber(n, digits)}\u00a0${unit}`;
+}
+
+/** A length of a line, from metres: `18,185 km`. */
+export function fmtLength(m: number): string {
+  return fmtUnit(m / 1000, dict.units.km, 3);
+}
+
+/** A place on a line, from metres: `km 6,450`. */
+export function fmtPlace(m: number): string {
+  return `${dict.units.km}\u00a0${fmtNumber(m / 1000, 3)}`;
 }
 
 export function fmtBytes(n: number): string {
   const u = dict.units;
-  if (n < 1024) return `${n} ${u.B}`;
-  if (n < 1024 ** 2) return `${fmtNumber(n / 1024, 0)} ${u.kB}`;
-  if (n < 1024 ** 3) return `${fmtNumber(n / 1024 ** 2, 1)} ${u.MB}`;
-  return `${fmtNumber(n / 1024 ** 3, 2)} ${u.GB}`;
+  if (n < 1024) return fmtUnit(n, u.B);
+  if (n < 1024 ** 2) return fmtUnit(n / 1024, u.kB);
+  if (n < 1024 ** 3) return fmtUnit(n / 1024 ** 2, u.MB, 1);
+  return fmtUnit(n / 1024 ** 3, u.GB, 2);
 }
 
 export function fmtDate(iso: string | null | undefined, withTime = false): string {

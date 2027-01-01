@@ -3,7 +3,7 @@ import { open } from '@tauri-apps/plugin-dialog';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { api, type Preview, type WorkspaceFile } from '../api';
 import { clear, h, toast } from '../dom';
-import { fmt, fmtBytes, fmtDate, t } from '../i18n';
+import { fmt, fmtBytes, fmtDate, fmtNumber, t } from '../i18n';
 import { icon } from '../icons';
 import { errorText, store, tool, toolState } from '../state';
 import { renderPreview, previewTypeKey, typeLabel } from './preview';
@@ -11,7 +11,13 @@ import type { View } from './view';
 
 const OPENABLE = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'svg', 'csv', 'txt', 'md', 'html', 'htm', 'json', 'geojson', 'xml', 'landxml', 'xlsx', 'docx', 'dxf'];
 const BUILDER_TYPES = ['landxml', 'coypu', 'coypub'];
-const SHORT: Record<string, string> = { landxml: 'LandXML', coypu: 'COYPU', coypuf: 'Feeder', coypub: 'Builder', 'tdu-project': 'TDU', image: 'Image', other: 'File' };
+const SHORT: Record<string, string> = { landxml: 'LandXML', coypu: 'Speed', coypuf: 'Feeder', coypub: 'Builder', 'tdu-project': 'Cadastre' };
+
+/** A word for the narrow column: the tool that writes the file, or the ending of its name. */
+function shortType(f: WorkspaceFile): string {
+  if (f.typeKey === 'image') return typeLabel('image');
+  return SHORT[f.typeKey] ?? (f.typeKey === 'other' ? f.name.split('.').pop()! : f.typeKey).toUpperCase();
+}
 
 let lastPath: string | null = null;
 let filter = 'all';
@@ -36,7 +42,7 @@ export function filesView(params: string[]): View {
     const types = [...new Set(files.map((f) => f.typeKey))].sort();
     for (const k of ['all', ...types]) {
       chips.append(h('button', { type: 'button', class: `chip${filter === k ? ' active' : ''}`, 'aria-pressed': filter === k ? 'true' : 'false', onclick: () => { filter = k; renderList(); } },
-        k === 'all' ? d.files.filterAll : typeLabel(k), h('small', null, String(k === 'all' ? files.length : files.filter((f) => f.typeKey === k).length))));
+        k === 'all' ? d.files.filterAll : typeLabel(k), h('small', null, fmtNumber(k === 'all' ? files.length : files.filter((f) => f.typeKey === k).length))));
     }
     const shown = files.filter((f) => filter === 'all' || f.typeKey === filter);
     if (!shown.length) {
@@ -51,7 +57,7 @@ export function filesView(params: string[]): View {
         'aria-selected': f.path === lastPath ? 'true' : 'false',
         onclick: () => show(f.path),
       },
-        h('span', { class: 'ftype' }, SHORT[f.typeKey] ?? f.typeKey.toUpperCase()),
+        h('span', { class: 'ftype' }, shortType(f)),
         h('span', { class: 'fname' }, h('strong', null, f.name), h('small', null, `${f.folder}, ${fmtBytes(f.bytes)}, ${fmtDate(f.modified)}`))));
     }
   };
