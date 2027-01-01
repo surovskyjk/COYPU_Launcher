@@ -29,7 +29,7 @@ The interface is in **Czech, English and German**.
 | **COYPU Karto** | Draws running-time maps of the Czech network from `.coypu` projects. | install, update, start |
 | **COYPU Builder** | 3D model and open BIM (IFC 4.3). Early development. | start from a source checkout |
 | **COYPU Designer** | Railway substructure and superstructure. | announced, no program to download yet |
-| **COYPU Cadastre** | Companion tool: land parcels of the Czech cadastre affected by a construction. | install, update, start |
+| **COYPU Cadastre** | Check beside the model: land parcels of the Czech cadastre affected by a construction. | install, update, start |
 
 A tool that is not public yet is marked **Not public yet**. If you received its package, you
 can still install it with **Install from a downloaded file…** (see [Home and tools](02-home-and-tools.md)).

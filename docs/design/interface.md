@@ -46,6 +46,18 @@ One filled button: **Open the project**, or **New project…** when there is non
 COYPU Designer covers substructure and superstructure. Later it is meant to cover all dimensioning and calculation tasks
 about railway structures. The Launcher shows what it does, not what is planned.
 
+## Tools
+
+The list with actions of the manual. One tool is one row: badge, name and what it does, its state, one plain button for the
+next step, and an arrow that unfolds the details and the less frequent commands. No filled button, because no tool is more
+important than the others. An update is a link under the version, so a tool with an update can still be started.
+
+## Commands that are not available
+
+They keep their place and the focus, and their tooltip says why: `unless(why, act)` in [`src/dom.ts`](../../src/dom.ts)
+instead of `disabled`. A list that is drawn again while something is running goes through `redraw`, which gives the focus
+back.
+
 ## Texts, numbers and units
 
 [`docs/language.md`](https://github.com/surovskyjk/COYPU_UI/blob/main/docs/language.md) of the manual holds the rules and
@@ -78,8 +90,8 @@ four accents and three sets of chart colours. The styles are ready for them; the
 
 ## Not converted yet
 
-The home screen and the frame follow the manual. The other screens keep their older arrangement inside the new frame: icons
-over labels in the bar of commands, several filled buttons on **Tools**. They change one by one.
+The frame, the home screen and **Tools** follow the manual. The other screens keep their older details inside the new frame.
+They change one by one.
 
 ## Pictures of the manual
 

@@ -81,7 +81,7 @@ export const en = {
     },
     tdu: {
       role: 'Affected land and land take',
-      summary: 'Companion tool for railway, tram and road designers: finds the parcels of the Czech cadastre a construction touches, with areas by category and construction object, reports and exports.',
+      summary: 'For designers of railways, trams and roads: finds the parcels of the Czech cadastre a construction touches, with areas by category and construction object, reports and exports.',
     },
   },
   statusbar: {
@@ -166,8 +166,6 @@ export const en = {
   tools: {
     title: 'Tools',
     lead: 'Install, update and start the COYPU tools. Every package is checked against the SHA-256 checksum GitHub publishes before it is unpacked.',
-    chain: 'COYPU chain',
-    companion: 'Companion tools',
     checkUpdates: 'Check for updates',
     checking: 'Looking for new versions…',
     install: 'Install',
@@ -184,6 +182,11 @@ export const en = {
     versions: 'Installed versions',
     activate: 'Use this version',
     active: 'active',
+    check: 'Check',
+    details: 'Details',
+    fromFile: 'From a file…',
+    chooseFolder: 'Choose the folder…',
+    unverified: 'No published checksum',
     folder: 'Installation folder',
     phase: {
       download: 'Downloading {p}',

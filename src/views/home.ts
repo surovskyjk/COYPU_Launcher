@@ -4,7 +4,7 @@ import { open } from '@tauri-apps/plugin-dialog';
 import { api, type Tool } from '../api';
 import { guides } from '../content/guides';
 import type { Guide } from '../content/types';
-import { clear, h, toast } from '../dom';
+import { clear, h, toast, unless } from '../dom';
 import { lineLength } from '../geo';
 import { czechOf, fmt, fmtDate, fmtUnit, loc, plural, t } from '../i18n';
 import { badge, icon, type IconName } from '../icons';
@@ -12,7 +12,7 @@ import { RailwayMap } from '../map';
 import { lastLines, readOwnLines, type OwnLine } from '../own-lines';
 import { lineName, linePieces, lines as railway, linesAlong, linesAt, pieces, type Place } from '../railway';
 import { searchField } from '../search';
-import { checkUpdates, errorText, launcherUpdate, openUrl, store, tool, toolState } from '../state';
+import { checkUpdates, errorText, launcherUpdate, openUrl, store, tool, toolGroups, toolState } from '../state';
 import { stripView } from '../strip';
 import { CHECKS, MAIN, step, type Step, type StepId } from '../workflow';
 import { typeLabel } from './preview';
@@ -224,7 +224,7 @@ export function homeView(): View {
     }
     if (!store.info.settings.autoCheckUpdates && Object.keys(store.releases).length === 0) {
       banners.append(h('div', { class: 'banner' }, icon('info', 16), h('span', null, d.updatesOff),
-        h('button', { class: 'btn small', type: 'button', disabled: store.checking, onclick: () => checkUpdates().catch(err) },
+        h('button', { class: 'btn small', ...unless(store.checking ? t().tools.checking : null, () => checkUpdates().catch(err)) },
           store.checking ? t().tools.checking : d.checkNow)));
     }
   };
@@ -241,7 +241,7 @@ export function homeView(): View {
 
   const toolButton = (tl: Tool) => {
     const s = toolState(tl);
-    if (s.canLaunch) return h('button', { class: 'btn small', type: 'button', 'aria-label': `${t().tools.launch} ${tl.name}`, disabled: s.running && tl.id !== 'karto', onclick: () => launch(tl) }, t().tools.launch);
+    if (s.canLaunch) return h('button', { class: 'btn small', 'aria-label': `${t().tools.launch} ${tl.name}`, ...unless(s.running && tl.id !== 'karto' ? t().errors.running : null, () => launch(tl)) }, t().tools.launch);
     const guide = guides.find((g) => g.id === (tl.id === 'builder' ? 'to-builder' : tl.id === 'designer' ? 'designer-preview' : ''));
     if (guide) return h('a', { class: 'btn small', href: `#/guides/${guide.id}` }, tl.status === 'planned' ? d.whatIsPlanned : d.howToStart);
     return h('a', { class: 'btn small', href: `#/tools/${tl.id}`, 'aria-label': `${t().tools.install} ${tl.name}` }, t().tools.install);
@@ -266,9 +266,7 @@ export function homeView(): View {
     if (now === shown) return;
     shown = now;
     const focused = bar.contains(document.activeElement) ? document.activeElement?.closest<HTMLElement>('[data-tool]')?.dataset.tool : null;
-    const tools = store.info.catalog.tools;
-    const checks = ['tdu', 'designer'].map((x) => tools.find((tl) => tl.id === x)).filter((x) => x !== undefined);
-    const main = tools.filter((x) => !checks.includes(x)).sort((a, b) => a.stage - b.stage);
+    const { main, checks } = toolGroups();
     const group = (title: string, list: Tool[]) => h('div', { class: 'group' }, h('h2', null, title), h('ul', null, ...list.map(cell)));
     clear(bar);
     bar.append(group(d.main, main), group(d.checks, checks));

@@ -17,7 +17,7 @@ in the **Academy**. Czech, English and German.
 | **COYPU Karto** | Running-time maps of the Czech network (PDF, PNG, HTML) | install, update, start; “Add to COYPU Karto” |
 | **COYPU Builder** | 3D model and open BIM (IFC 4.3) — early development | start from a source checkout; “Open in COYPU Builder” |
 | **COYPU Designer** | Railway substructure and superstructure | announced, no program to download yet |
-| **COYPU Cadastre** | Companion tool: affected land parcels from the Czech cadastre | install, update, start |
+| **COYPU Cadastre** | Check beside the model: affected land parcels from the Czech cadastre | install, update, start |
 
 **Projects** supports work by ISO 19650 on your own computer or a shared folder, without a server or an account: files
 are work in progress, shared, published or archived, each with a revision, a check, an approval and a SHA-256, and the
@@ -103,7 +103,7 @@ na kterém nástroje stojí. Česky, anglicky a německy.
 | **COYPU Karto** | mapy cestovních dob po české síti (PDF, PNG, HTML) | instalace, aktualizace, spuštění; „Přidat do COYPU Karto“ |
 | **COYPU Builder** | 3D model a otevřený BIM (IFC 4.3) — v rané fázi vývoje | spuštění ze zdrojového kódu; „Otevřít v COYPU Builder“ |
 | **COYPU Designer** | železniční spodek a svršek | ohlášen, program ke stažení zatím není |
-| **COYPU Cadastre** | doprovodný nástroj: dotčené pozemky z katastru nemovitostí | instalace, aktualizace, spuštění |
+| **COYPU Cadastre** | kontrola vedle modelu: dotčené pozemky z katastru nemovitostí | instalace, aktualizace, spuštění |
 
 **Projekty** podporují práci podle ISO 19650 ve vašem počítači nebo ve sdílené složce, bez serveru a bez účtu: soubory
 jsou rozpracované, sdílené, publikované nebo archivované, každý s revizí, kontrolou, schválením a SHA-256, a launcher

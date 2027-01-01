@@ -82,7 +82,7 @@ export const cs: Dict = {
     },
     tdu: {
       role: 'Dotčené pozemky a zábory',
-      summary: 'Doprovodný nástroj pro projektanty železnic, tramvají a silnic: najde parcely katastru nemovitostí, kterých se stavba dotýká, s výměrami podle kategorií a stavebních objektů, se zprávami a exporty.',
+      summary: 'Pro projektanty železnic, tramvají a silnic: najde parcely katastru nemovitostí, kterých se stavba dotýká, s výměrami podle kategorií a stavebních objektů, se zprávami a exporty.',
     },
   },
   statusbar: {
@@ -167,8 +167,6 @@ export const cs: Dict = {
   tools: {
     title: 'Nástroje',
     lead: 'Instalujte, aktualizujte a spouštějte nástroje COYPU. Každý balíček se před rozbalením ověří proti kontrolnímu součtu SHA-256, který zveřejňuje GitHub.',
-    chain: 'Řetězec COYPU',
-    companion: 'Doprovodné nástroje',
     checkUpdates: 'Zkontrolovat aktualizace',
     checking: 'Zjišťuji nové verze…',
     install: 'Nainstalovat',
@@ -185,6 +183,11 @@ export const cs: Dict = {
     versions: 'Nainstalované verze',
     activate: 'Používat tuto verzi',
     active: 'aktivní',
+    check: 'Zkontrolovat',
+    details: 'Podrobnosti',
+    fromFile: 'Ze souboru…',
+    chooseFolder: 'Vybrat složku…',
+    unverified: 'Bez zveřejněného kontrolního součtu',
     folder: 'Instalační složka',
     phase: {
       download: 'Stahuji {p}',

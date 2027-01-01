@@ -82,6 +82,33 @@ export function toast(message: string, kind: 'info' | 'ok' | 'error' = 'info', m
   }, ms);
 }
 
+/**
+ * Draws a list again and gives the focus back. Installing a tool redraws its row many times a second,
+ * and without this whoever works by keyboard would be sent to the start of the page each time.
+ * Items are found by their id; when the command itself is gone, the first one of the item takes over.
+ */
+export function redraw(root: HTMLElement, draw: () => void): void {
+  const had = document.activeElement;
+  const item = had instanceof HTMLElement && root.contains(had) ? had.closest<HTMLElement>('[id]:not(button)') : null;
+  const commands = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('button, a[href], summary')];
+  const name = (el: Element) => el.getAttribute('aria-label') ?? el.textContent;
+  draw();
+  if (!item || had?.isConnected) return;
+  const now = document.getElementById(item.id);
+  if (!now) return;
+  if (had === item) return now.focus({ preventScroll: true });
+  const same = commands(now);
+  (same.find((el) => name(el) === name(had!)) ?? same[0] ?? now).focus({ preventScroll: true });
+}
+
+/**
+ * The attributes of a command that may be unavailable. It keeps its place and can be reached by keyboard,
+ * and its tooltip says why it does nothing (COYPU_UI, docs/handoff.md, "Not available").
+ */
+export function unless(why: string | null, act: () => unknown): Attrs {
+  return why === null ? { type: 'button', onclick: act } : { type: 'button', 'aria-disabled': 'true', title: why };
+}
+
 /** A modal dialog using <dialog>; resolves with the value of the button pressed (or null on Escape). */
 export function modal<T extends string>(opts: {
   title: string;

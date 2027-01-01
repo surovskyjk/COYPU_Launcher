@@ -74,13 +74,13 @@ Außerdem legt er eine Einstellungsdatei für Karto an, damit Karto genau diese 
         body: {
           cs: `Otevřete **Nástroje** a nejprve klikněte na **Zkontrolovat aktualizace**: launcher se zeptá GitHubu na nejnovější vydání. Potom klikněte na **Nainstalovat** u **COYPU Feeder** a **COYPU Speed**. Každý balíček se před rozbalením porovná s kontrolním součtem SHA-256, který GitHub zveřejňuje; balíček, který nesouhlasí, se nenainstaluje. Nástroje se instalují jen pro váš účet Windows, bez práv správce.
 
-Některé nástroje vyžadují jiný postup. **COYPU Karto** a **COYPU Cadastre** ukazují **Zatím neveřejné**: pokud jste jejich balíček dostali, použijte **Nainstalovat ze staženého souboru…**. **COYPU Builder** nemá vydání a spouští se ze zdrojového kódu (viz jeho vlastní návod). **COYPU Designer** má stav **Zatím nevydán**.`,
+Některé nástroje vyžadují jiný postup. **COYPU Karto** a **COYPU Cadastre** ukazují **Zatím neveřejné**: pokud jste jejich balíček dostali, použijte **Ze souboru…**. **COYPU Builder** nemá vydání a spouští se ze zdrojového kódu (viz jeho vlastní návod). **COYPU Designer** má stav **Zatím nevydán**.`,
           en: `Open **Tools** and first click **Check for updates**: the launcher asks GitHub for the latest releases. Then click **Install** on **COYPU Feeder** and **COYPU Speed**. Every package is checked against the SHA-256 checksum GitHub publishes before it is unpacked; a package that does not match is not installed. The tools are installed for your Windows account only, without administrator rights.
 
-Some tools need another way in. **COYPU Karto** and **COYPU Cadastre** show **Not public yet**: if you received their package, use **Install from a downloaded file…**. **COYPU Builder** has no release and runs from a source checkout (see its own guide). **COYPU Designer** has the state **Not released yet**.`,
+Some tools need another way in. **COYPU Karto** and **COYPU Cadastre** show **Not public yet**: if you received their package, use **From a file…**. **COYPU Builder** has no release and runs from a source checkout (see its own guide). **COYPU Designer** has the state **Not released yet**.`,
           de: `Öffnen Sie **Werkzeuge** und klicken Sie zuerst auf **Nach Updates suchen**: Der Launcher fragt GitHub nach den neuesten Releases. Klicken Sie dann bei **COYPU Feeder** und **COYPU Speed** auf **Installieren**. Jedes Paket wird vor dem Entpacken mit der SHA-256-Prüfsumme verglichen, die GitHub veröffentlicht; ein abweichendes Paket wird nicht installiert. Die Werkzeuge werden nur für Ihr Windows-Konto installiert, ohne Administratorrechte.
 
-Manche Werkzeuge brauchen einen anderen Weg. **COYPU Karto** und **COYPU Cadastre** zeigen **Noch nicht öffentlich**: Wenn Sie das Paket erhalten haben, nutzen Sie **Aus heruntergeladener Datei installieren…**. **COYPU Builder** hat kein Release und läuft aus einem Quellcode-Ordner (siehe eigene Anleitung). **COYPU Designer** ist ausgegraut und als **Noch nicht erschienen** markiert.`,
+Manche Werkzeuge brauchen einen anderen Weg. **COYPU Karto** und **COYPU Cadastre** zeigen **Noch nicht öffentlich**: Wenn Sie das Paket erhalten haben, nutzen Sie **Aus Datei…**. **COYPU Builder** hat kein Release und läuft aus einem Quellcode-Ordner (siehe eigene Anleitung). **COYPU Designer** hat den Status **Noch nicht erschienen**.`,
         },
         actions: [
           { kind: 'tools' },
@@ -905,13 +905,13 @@ Für spätere Updates schließen Sie Builder, führen \`git pull\` aus und wiede
         id: 'builder-set-checkout',
         title: { cs: 'Nastavte launcheru složku se zdrojovým kódem', en: 'Point the launcher at the checkout', de: 'Den Launcher auf den Quellcode-Ordner verweisen' },
         body: {
-          cs: `Otevřete **Nastavení** a v části **Zdrojový kód COYPU Builder** zvolte složku se zdrojovým kódem — tu, která obsahuje složky \`client\` a \`backend\`. Totéž umí tlačítko **Použít složku se zdrojovým kódem…** u Builderu v **Nástrojích**.
+          cs: `Otevřete **Nastavení** a v části **Zdrojový kód COYPU Builder** zvolte složku se zdrojovým kódem — tu, která obsahuje složky \`client\` a \`backend\`. Totéž umí tlačítko **Vybrat složku…** u Builderu v **Nástrojích**.
 
 Launcher složku přijme, jen když obsahuje klienta Godot (\`client/project.godot\`), a spouští program Godot, který najde ve složce \`tools\\godot\`. Jakmile je složka nastavená, launcher umí Builder spustit a obrazovka **Soubory** nabídne u souborů LandXML, \`.coypu\` a \`.coypub\` tlačítko **Otevřít v COYPU Builder**.`,
-          en: `Open **Settings** and, under **Source code of COYPU Builder**, choose the checkout folder — the one that contains the \`client\` and \`backend\` folders. The button **Use a source code folder…** next to Builder in **Tools** does the same.
+          en: `Open **Settings** and, under **Source code of COYPU Builder**, choose the checkout folder — the one that contains the \`client\` and \`backend\` folders. The button **Choose the folder…** next to Builder in **Tools** does the same.
 
 The launcher accepts the folder only if it holds the Godot client (\`client/project.godot\`), and it starts the Godot program it finds in \`tools\\godot\`. Once the folder is set, the launcher can start Builder, and the **Files** screen offers **Open in COYPU Builder** for LandXML, \`.coypu\` and \`.coypub\` files.`,
-          de: `Öffnen Sie die **Einstellungen** und wählen Sie unter **Quellcode-Ordner von COYPU Builder** den Ordner, der die Ordner \`client\` und \`backend\` enthält. Die Schaltfläche **Quellcode-Ordner verwenden…** bei Builder unter **Werkzeuge** tut dasselbe.
+          de: `Öffnen Sie die **Einstellungen** und wählen Sie unter **Quellcode-Ordner von COYPU Builder** den Ordner, der die Ordner \`client\` und \`backend\` enthält. Die Schaltfläche **Ordner wählen…** bei Builder unter **Werkzeuge** tut dasselbe.
 
 Der Launcher akzeptiert den Ordner nur, wenn er den Godot-Client enthält (\`client/project.godot\`), und startet das Godot-Programm, das er in \`tools\\godot\` findet. Sobald der Ordner gesetzt ist, kann der Launcher Builder starten, und der Bereich **Dateien** bietet für LandXML-, \`.coypu\`- und \`.coypub\`-Dateien **In COYPU Builder öffnen** an.`,
         },
@@ -1068,9 +1068,9 @@ Die \`.coypub\`-Datei enthält Achse, Fahrten, Kopien importierter Dateien und d
     id: 'parcels',
     title: { cs: 'Dotčené pozemky v COYPU Cadastre', en: 'Affected land parcels with COYPU Cadastre', de: 'Betroffene Flurstücke mit COYPU Cadastre' },
     summary: {
-      cs: 'Doprovodný nástroj: najděte pozemky českého katastru, kterých se stavba dotkne, se zábory, zprávami a exporty. S údaji o vlastnících zacházejte opatrně.',
-      en: 'A companion tool: find the Czech cadastral parcels a construction touches, with take areas, reports and exports. Handle owner data with care.',
-      de: 'Ein Begleitwerkzeug: die tschechischen Katasterflurstücke finden, die ein Bauvorhaben berührt, mit Flächen, Berichten und Exporten. Eigentümerdaten sorgsam behandeln.',
+      cs: 'Najděte pozemky českého katastru, kterých se stavba dotkne, se zábory, zprávami a exporty. S údaji o vlastnících zacházejte opatrně.',
+      en: 'Find the Czech cadastral parcels a construction touches, with take areas, reports and exports. Handle owner data with care.',
+      de: 'Tschechische Katasterflurstücke finden, die ein Bauvorhaben berührt, mit Flächen, Berichten und Exporten. Eigentümerdaten sorgsam behandeln.',
     },
     tools: ['tdu'],
     steps: [
@@ -1103,13 +1103,13 @@ Unterstützte Formate: **DXF**, **GeoJSON**, **WKT**-Text und **Shapefile** in e
         id: 'tdu-install-start',
         title: { cs: 'Nainstalujte a spusťte nástroj', en: 'Install and start it', de: 'Installieren und starten' },
         body: {
-          cs: `Program zatím není veřejný, v **Nástrojích** má proto stav **Zatím neveřejné**. Pokud jste balíček dostali, klikněte na **Nainstalovat ze staženého souboru…**. Launcher ho nemůže porovnat se zveřejněným kontrolním součtem, instalujte ho tedy jen z důvěryhodného zdroje.
+          cs: `Program zatím není veřejný, v **Nástrojích** má proto stav **Zatím neveřejné**. Pokud jste balíček dostali, klikněte u něj na **Ze souboru…**. Launcher ho nemůže porovnat se zveřejněným kontrolním součtem, instalujte ho tedy jen z důvěryhodného zdroje.
 
 Klikněte na **Spustit**. COYPU Cadastre běží v okně konzole — jeho zavřením aplikaci ukončíte — a rozhraní (mapu a boční panel) otevře ve webovém prohlížeči. Launcher mu jako datovou složku předá složku \`TrackDesignUtility\` v pracovní složce; ukládají se tam stažená katastrální data a protokol přístupů. Jazyk přepnete tlačítky **CZ** / **EN** vpravo nahoře.`,
-          en: `The program is not public yet, so its state in **Tools** is **Not public yet**. If you received the package, click **Install from a downloaded file…**. The launcher cannot compare it with a published checksum, so install it only if you trust where it came from.
+          en: `The program is not public yet, so its state in **Tools** is **Not public yet**. If you received the package, click **From a file…** in its row. The launcher cannot compare it with a published checksum, so install it only if you trust where it came from.
 
 Click **Start**. COYPU Cadastre runs in a console window — closing it stops the application — and opens its interface, a map and a side panel, in your web browser. The launcher passes the workspace folder \`TrackDesignUtility\` as its data folder, so the downloaded cadastral data and the access log are kept there. Switch the language with **CZ** / **EN** in the top right corner.`,
-          de: `Das Programm ist noch nicht öffentlich, daher steht es unter **Werkzeuge** mit dem Status **Noch nicht öffentlich**. Wenn Sie das Paket erhalten haben, klicken Sie auf **Aus heruntergeladener Datei installieren…**. Der Launcher kann es mit keiner veröffentlichten Prüfsumme vergleichen; installieren Sie es also nur aus vertrauenswürdiger Quelle.
+          de: `Das Programm ist noch nicht öffentlich, daher steht es unter **Werkzeuge** mit dem Status **Noch nicht öffentlich**. Wenn Sie das Paket erhalten haben, klicken Sie in seiner Zeile auf **Aus Datei…**. Der Launcher kann es mit keiner veröffentlichten Prüfsumme vergleichen; installieren Sie es also nur aus vertrauenswürdiger Quelle.
 
 Klicken Sie auf **Starten**. COYPU Cadastre läuft in einem Konsolenfenster — Schließen beendet die Anwendung — und öffnet seine Oberfläche, Karte und Seitenbereich, im Webbrowser. Der Launcher übergibt den Ordner \`TrackDesignUtility\` des Arbeitsordners als Datenordner; dort liegen die heruntergeladenen Katasterdaten und das Zugriffsprotokoll. Stellen Sie oben rechts mit **EN** auf Englisch um; die folgenden Schritte nennen die englischen Beschriftungen.`,
         },
