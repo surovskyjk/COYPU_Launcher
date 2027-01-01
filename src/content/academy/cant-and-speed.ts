@@ -125,7 +125,7 @@ Mit \`V\` in km/h (\`v = V / 3,6\`) und \`g = 9,81 m/s²\` ergibt sich die Konst
 
 Auf einem realen Gleis fahren Züge mit unterschiedlichen Geschwindigkeiten, das Gleis hat aber nur eine Überhöhung.
 
-- **Überhöhungsfehlbetrag** \`I = D_eq − D\`: Der Zug fährt schneller, als es der vorhandenen Überhöhung entspricht. Die freie Seitenbeschleunigung beträgt etwa \`g · I / 1500\`; 100 mm Fehlbetrag entsprechen rund 0,65 m/s².
+- **Überhöhungsfehlbetrag** \`I = D_eq − D\`: Der Zug fährt schneller, als es der vorhandenen Überhöhung entspricht. Die unausgeglichene Seitenbeschleunigung beträgt etwa \`g · I / 1500\`; 100 mm Fehlbetrag entsprechen rund 0,65 m/s².
 - **Überhöhungsüberschuss** \`E = D − D_eq\`: Der Zug fährt langsamer – typischerweise ein Güterzug – und belastet die innere Schiene stärker.
 
 Durch Umstellen der Gleichung erhält man die Geschwindigkeit, die bei gegebener Überhöhung und zulässigem Fehlbetrag gefahren werden kann:
@@ -140,7 +140,7 @@ Angenommen, das Gleis ist tatsächlich mit \`D = 120 mm\` überhöht. Ein Reisez
 
 ## Warum es Grenzwerte gibt
 
-- **Fahrkomfort**: Die freie Seitenbeschleunigung spüren die Reisenden unmittelbar.
+- **Fahrkomfort**: Die unausgeglichene Seitenbeschleunigung spüren die Reisenden unmittelbar.
 - **Sicherheit bei niedriger Geschwindigkeit**: Auf stark überhöhtem Gleis drückt ein langsamer oder stehender Zug auf die innere Schiene und entlastet die äußeren Räder; zusammen mit Gleisverwindung steigt die Gefahr, dass ein Spurkranz auf die Schiene aufklettert.
 - **Güterzüge**: Schwere, langsame Züge überlasten bei großem Überschuss die innere Schiene, die dann schneller verschleißt und sich verformt.
 - **Gleiskräfte**: Ein großer Fehlbetrag erhöht die Querkräfte auf die äußere Schiene, die Verschleiß verursachen und die Gleislage verschlechtern. Neigetechnik verringert, was die Reisenden spüren, nicht aber die Kräfte auf das Gleis.
