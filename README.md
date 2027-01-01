@@ -74,7 +74,9 @@ npm run tauri build      # Windows installer in src-tauri/target/release/bundle/
 | `docs/manual/` | User manual, English and Czech |
 | `docs/design/` | Design of the projects and of the interface |
 
-Releases are built by GitHub Actions from a `v*.*.*` tag and published with a `SHA256SUMS` file.
+Releases come from two runs of the [Release](.github/workflows/release.yml) workflow on `main`. The first run gets only the
+version: it builds the installer and keeps it with the run for 30 days, so that it can be tested. The second run also gets the
+number of the first one and publishes exactly that installer, with a `SHA256SUMS` file.
 
 ## Licence
 
