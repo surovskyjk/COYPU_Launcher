@@ -177,7 +177,8 @@ export function toolsView(params: string[] = []): View {
     try {
       await during(d.tools.build.asking, askBuilderVersion());
       const build = builderVersion();
-      if (build) say(build.state === 'known' ? fmt(d.tools.build.known, { v: build.version, c: build.commit }) : d.tools.build[build.state]);
+      // The status bar also shows the version of the Launcher, so this one says whose it is
+      if (build) say(`COYPU Builder: ${build.state === 'known' ? fmt(d.tools.build.known, { v: build.version, c: build.commit }) : d.tools.build[build.state]}`);
     } catch (e) {
       err(e);
     }
