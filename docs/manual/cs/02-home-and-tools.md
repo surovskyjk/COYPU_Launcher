@@ -171,6 +171,12 @@ Aby ho mohl spouštět Launcher:
 3. **Spustit** teď spustí klienta Builderu z této složky a **Otevřít v COYPU Builder** na obrazovce
    **Soubory** v něm otevře soubory LandXML, `.coypu` a `.coypub`.
 
+**Zobrazit verzi** v podrobnostech se Builderu zeptá, které je to sestavení. V jeho řádku a na úvodní obrazovce pak stojí
+například **Verze 0.1.424** a v podrobnostech i commit. Číslo roste s každou změnou Builderu. Launcher k tomu spustí vlastní
+program Builderu, bez sítě, proto se ptá, jen když kliknete, a může to trvat až minutu. Po aktualizaci zdrojového kódu
+klikněte znovu. *Verze není známa* znamená, že Builder své sestavení nezjistí, například v kopii bez gitu. *Backend v této
+složce ještě není připravený…* znamená, že chybí krok z jeho příručky.
+
 **Zapomenout složku** v podrobnostech vazbu zruší; samotné složky se nedotkne.
 
 ### COYPU Designer

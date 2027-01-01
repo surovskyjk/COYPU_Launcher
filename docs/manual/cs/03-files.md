@@ -22,6 +22,11 @@ Tlačítka nad seznamem ho filtrují podle typu (**Vše**, **Projekt COYPU Speed
 
 Složky projektů tu nejsou; viz [Projekty](08-projects.md).
 
+Má-li COYPU Builder seznam nedávných projektů, je mezi tlačítky i **Nedávné v Builderu**. Ukáže projekty, které jste
+v něm naposledy otevřeli nebo uložili, nejnovější nahoře, i ty mimo pracovní složku. Projekt, jehož soubor už neexistuje
+nebo je na disku, který neodpovídá, se vynechá. Patří-li soubor do některého z vašich [Projektů](08-projects.md), kliknutí
+vede tam. Co bylo otevřeno jen pro čtení, v seznamu není. Launcher seznam jen čte; změníte ho v Builderu.
+
 Launcher soubory jen čte. Nikdy je nemění.
 
 ## Co náhled ukazuje
@@ -66,6 +71,7 @@ Tlačítka nad náhledem závisejí na typu souboru.
 |---|---|
 | **Přidat do COYPU Karto** (`.coypu`) | Zkopíruje projekt do datové složky COYPU Karto (výchozí `Karto\Data\CZ` v pracovní složce). Soubor stejného jména v ní nahradí. Trať na mapě uvidíte po spuštění COYPU Karto nebo po novém načtení jeho dat. |
 | **Otevřít v COYPU Builder** (LandXML, `.coypu`, `.coypub`) | Spustí COYPU Builder z jeho zdrojového kódu s tímto souborem. Dostupné, jakmile je složka se zdrojovým kódem nastavena (viz [Úvod a nástroje](02-home-and-tools.md#coypu-builder-ze-zdrojového-kódu)). |
+| **Otevřít jen pro čtení** (`.coypub`) | Spustí COYPU Builder s tímto projektem pro čtení. Builder soubor nezamkne, někdo jiný ho tedy může zároveň upravovat, a změny odmítne. **Save As…** vytvoří kopii, kterou upravovat lze. Platí to, dokud v okně neotevřete jiný soubor. Builder, který to ještě neumí, se nespustí. |
 | **Zobrazit ve složce** | Otevře složku v Průzkumníku Windows s vybraným souborem. |
 | **Otevřít ve výchozí aplikaci** | Otevře soubor v programu, který Windows pro daný typ používají. |
 

@@ -54,6 +54,14 @@ program, or the installation folder was moved. Reinstall the tool.
 [Home and tools](02-home-and-tools.md#coypu-builder-from-a-source-checkout)), or the chosen folder is not a
 COYPU Builder checkout.
 
+**This Builder cannot open a project read-only yet…** — an older Builder would open the project for editing, so the
+Launcher does not start it. Update the source code as Builder's manual describes (`git pull` and the steps after it).
+
+**COYPU Builder did not tell its version within a minute.** — Builder loads its whole backend before it answers, and the
+first time after a set-up takes longest. Try again.
+
+**COYPU Builder did not tell its version.** — its backend does not run. Repeat the step of Builder's manual that sets it up.
+
 **For your safety, the Launcher does not open this type of file.** — the Launcher opens only documents and
 data in their default program, never programs or scripts. Open the file in Windows Explorer if you trust it.
 

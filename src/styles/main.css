@@ -503,6 +503,7 @@ pre.code { margin: 0; max-height: 520px; overflow: auto; padding: 10px 12px; bac
 @container panel (max-width: 770px) {
   .versions-table, .versions-table :is(thead, tbody) { display: block; }
   .versions-table tr { display: grid; grid-template-columns: 74px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr) 34px; border-bottom: 1px solid var(--line); }
+  .versions-table.of-builder tr { grid-template-columns: 74px minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.1fr) 54px; }
   .versions-table tbody tr:last-child { border-bottom: 0; }
   .data.versions-table :is(td, th) { grid-row: 2; padding: 0 6px 5px 10px; border: 0; white-space: normal; overflow-wrap: anywhere; }
   .data.versions-table :is(td, th):is(:nth-child(1), :nth-child(2), :nth-child(4), :nth-child(8), :nth-child(9)) { grid-row: 1; padding-block: 5px 0; }

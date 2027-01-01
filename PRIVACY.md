@@ -28,6 +28,10 @@ name as you gave it, and the time. If the folder is shared, everyone who can rea
 a name in it cannot be removed later; initials or a role are enough. The launcher does not write the name of your Windows
 account, your computer or the path of the original file. Removing the launcher's data does not touch project folders.
 
+**COYPU Builder.** The **Files** screen shows the recent projects of COYPU Builder. For that the launcher reads the list Builder
+keeps in your user profile (`%LOCALAPPDATA%\COYPU Builder\recent-projects.json`): paths, times and project ids. It shows
+them on your screen only. It does not store them, send them, write them into a project or change the list.
+
 You can delete the launcher's data at any time in **Settings → Remove launcher data**; tick the box there to remove the
 installed tools and their list too. The uninstaller removes the program and, if you tick **Delete the application data**,
 the data of the web view. It leaves everything else in place.
@@ -93,6 +97,10 @@ souborů, jejich původní názvy, co jste zadali (včetně jmen lidí, kteří 
 jak jste ho uvedli, a čas. Je-li složka sdílená, přečte si to každý, kdo k ní má přístup. Do historie se jen přidává, jméno
 z ní proto později nelze odstranit; stačí iniciály nebo role. Jméno účtu Windows, počítače ani cestu k původnímu souboru
 launcher nezapisuje. Odstranění dat launcheru se složek projektů nedotkne.
+
+**COYPU Builder.** Obrazovka **Soubory** ukazuje nedávné projekty COYPU Builder. Launcher k tomu čte seznam, který si Builder
+vede ve vašem uživatelském profilu (`%LOCALAPPDATA%\COYPU Builder\recent-projects.json`): cesty, časy a identifikátory
+projektů. Ukáže je jen na vaší obrazovce. Neukládá je, neodesílá, nezapisuje do projektů a seznam nemění.
 
 Data launcheru můžete kdykoli smazat v **Nastavení → Odstranit data launcheru**; zaškrtnutím políčka tam odeberete
 i nainstalované nástroje a jejich seznam. Odinstalátor odebere program a po zaškrtnutí **Smazat data aplikace** také data

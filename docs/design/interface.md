@@ -55,6 +55,9 @@ The list with actions of the manual. One tool is one row: badge, name and what i
 next step, and an arrow that unfolds the details and the less frequent commands. No filled button, because no tool is more
 important than the others. An update is a link under the version, so a tool with an update can still be started.
 
+COYPU Builder runs from source code, so its version is not known until somebody asks: **Show version** is among its less frequent
+commands. The answer stands where the other tools have their version, here and on the home screen, and the details add the commit.
+
 ## Commands that are not available
 
 They keep their place and the focus, and their tooltip says why: `unless(why, act)` in [`src/dom.ts`](../../src/dom.ts)

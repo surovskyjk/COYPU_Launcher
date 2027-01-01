@@ -461,6 +461,42 @@ fn a_builder_document_names_its_sources() {
     assert_eq!(rename(&s.root, "Ann", &m, &s.get(&m).heads, &number("M3", "2")).unwrap_err().code, "open_in_builder");
 }
 
+/// A recorded version of a Builder project can be looked at, never edited.
+#[test]
+fn a_recorded_version_is_opened_for_reading_only() {
+    let s = site();
+    let demo = || Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/demo.coypub");
+    let m = s.add_file(demo(), "M3", vec![]);
+    let v = &s.get(&m).versions[0];
+    let file = version_to_view(&s.root, &m, &v.id).unwrap();
+    let working = s.working(&m);
+    assert!(file.ends_with(&v.path) && file != working);
+    let set = |readonly: bool| {
+        let mut p = fs::metadata(&file).unwrap().permissions();
+        #[allow(clippy::permissions_set_readonly_false)]
+        p.set_readonly(readonly);
+        fs::set_permissions(&file, p).unwrap();
+    };
+    // Somebody took the attribute away
+    set(false);
+    version_to_view(&s.root, &m, &v.id).unwrap();
+    assert!(fs::metadata(&file).unwrap().permissions().readonly());
+    // What was changed is not shown as the recorded version
+    set(false);
+    fs::write(&file, "x").unwrap();
+    assert_eq!(version_to_view(&s.root, &m, &v.id).unwrap_err().code, "recorded_changed");
+    assert_eq!(version_to_view(&s.root, &m, "0").unwrap_err().code, "unknown_container");
+
+    // Builder would import an alignment into a new project
+    let a = s.add("a.xml", "AL", XML, vec![]);
+    assert_eq!(version_to_view(&s.root, &a, &s.get(&a).versions[0].id).unwrap_err().code, "not_openable");
+
+    // The working file and the recorded versions lead back to their file of the project
+    let at = |p: &Path| container_at(&s.root, &crate::builder::below(&s.root, p).unwrap()).unwrap();
+    assert_eq!((at(&working), at(&file)), (Some(m.clone()), Some(m)));
+    assert_eq!(at(&working.with_file_name("other.coypub")), None);
+}
+
 /// Designer's input and result name their source files by SHA-256.
 #[test]
 fn a_designer_document_finds_its_sources() {

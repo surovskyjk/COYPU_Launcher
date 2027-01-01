@@ -176,6 +176,12 @@ its manual). To let the Launcher start it:
 3. **Start** now runs the Builder client from that folder, and **Open in COYPU Builder** on the **Files**
    screen opens LandXML, `.coypu` and `.coypub` files in it.
 
+**Show version** in its details asks Builder which build it is. Then **Version 0.1.424**, for example, stands in its row and on the
+home screen, and the details also show the commit. The number rises with every change of Builder. The Launcher starts Builder's own
+program for this, without network, so it asks only when you click, and it may take up to a minute. After you update the
+source code, click again. *Version not known* means that Builder cannot tell its build, for example in a copy without git. *Its
+backend is not set up…* means that a step of its manual is missing.
+
 **Forget the folder** in its details removes the link; the folder itself is not touched.
 
 ### COYPU Designer

@@ -1,32 +1,37 @@
 // Files: preview what the tools exchange and hand it on (to COYPU Karto, to COYPU Builder).
 import { open } from '@tauri-apps/plugin-dialog';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
-import { api, type Preview, type WorkspaceFile } from '../api';
+import { api, type Preview, type RecentInBuilder, type WorkspaceFile } from '../api';
 import { clear, h, listEntry, listKeys, nothing, redraw, unless } from '../dom';
 import { fmt, fmtBytes, fmtDate, fmtNumber, t } from '../i18n';
 import { icon } from '../icons';
 import { during, fail, failure, say } from '../messages';
 import { errorText, store, tool, toolState } from '../state';
 import { renderPreview, previewTypeKey, typeLabel } from './preview';
-import type { View } from './view';
+import { projectLink } from './projects';
+import { navigate, type View } from './view';
 
 const OPENABLE = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'svg', 'csv', 'txt', 'md', 'html', 'htm', 'json', 'geojson', 'xml', 'landxml', 'xlsx', 'docx', 'dxf'];
 const BUILDER_TYPES = ['landxml', 'coypu', 'coypub'];
 const SHORT: Record<string, string> = { landxml: 'LandXML', coypu: 'Speed', coypuf: 'Feeder', coypub: 'Builder', 'tdu-project': 'Cadastre' };
 
 /** A word for the narrow column: the tool that writes the file, or the ending of its name. */
-function shortType(f: WorkspaceFile): string {
+function shortType(f: Pick<WorkspaceFile, 'typeKey' | 'name'>): string {
   if (f.typeKey === 'image') return typeLabel('image');
   return SHORT[f.typeKey] ?? (f.typeKey === 'other' ? f.name.split('.').pop()! : f.typeKey).toUpperCase();
 }
 
 let lastPath: string | null = null;
+/** A type, `all`, or `recent` for the recent projects of COYPU Builder */
 let filter = 'all';
+/** Said once: the list of another program stays unreadable until that program writes it again */
+let recentFailed = false;
 
 export function filesView(params: string[]): View {
   const d = t();
   const err = (e: unknown) => fail(errorText(e));
   let files: WorkspaceFile[] = [];
+  let recent: RecentInBuilder[] = [];
   let scanning = false;
   let current: Preview | null = null;
   if (params[0]) lastPath = params[0];
@@ -44,28 +49,36 @@ export function filesView(params: string[]): View {
     clear(list);
     clear(chips);
     const types = [...new Set(files.map((f) => f.typeKey))].sort();
-    for (const k of ['all', ...types]) {
-      chips.append(h('button', { type: 'button', class: `chip${filter === k ? ' active' : ''}`, 'aria-pressed': filter === k ? 'true' : 'false', onclick: () => { filter = k; drawList(); } },
-        k === 'all' ? d.files.filterAll : typeLabel(k), h('small', null, fmtNumber(k === 'all' ? files.length : files.filter((f) => f.typeKey === k).length))));
+    // The list of Builder may be gone since it was chosen
+    const on = filter === 'recent' && !recent.length ? 'all' : filter;
+    const chip = (k: string, label: string, n: number) =>
+      chips.append(h('button', { type: 'button', class: `chip${on === k ? ' active' : ''}`, 'aria-pressed': on === k ? 'true' : 'false', onclick: () => { filter = k; drawList(); } }, label, h('small', null, fmtNumber(n))));
+    chip('all', d.files.filterAll, files.length);
+    if (recent.length) chip('recent', d.files.recentInBuilder, recent.length);
+    for (const k of types) chip(k, typeLabel(k), files.filter((f) => f.typeKey === k).length);
+    if (on === 'recent') {
+      for (const r of recent) {
+        const c = r.container;
+        row({ ...r, typeKey: 'coypub' }, [c ? fmt(d.files.inProject, { n: c.name }) : r.folder, r.usedAt ? fmt(d.files.usedAt, { d: fmtDate(r.usedAt, true) }) : ''],
+          () => (c ? navigate(projectLink(c.project, c.id)) : show(r.path)), r.path);
+      }
+      listEntry(list);
+      return;
     }
-    const shown = files.filter((f) => filter === 'all' || f.typeKey === filter);
+    const shown = files.filter((f) => on === 'all' || f.typeKey === on);
     if (!shown.length) {
       list.append(scanning ? h('p', { class: 'wait' }, d.common.loading)
         : nothing(d.files.empty.title, d.files.empty.help, h('button', { class: 'btn', type: 'button', onclick: () => api.openFolder(store.info.paths.workspace).catch(err) }, icon('open', 16), d.common.openFolder)));
       return;
     }
-    for (const f of shown) {
-      list.append(h('button', {
-        type: 'button',
-        role: 'option',
-        class: `file-row${f.path === lastPath ? ' active' : ''}`,
-        'aria-selected': f.path === lastPath ? 'true' : 'false',
-        onclick: () => show(f.path),
-      },
-        h('span', { class: 'ftype' }, shortType(f)),
-        h('span', { class: 'fname' }, h('strong', null, f.name), h('small', null, `${f.folder}, ${fmtBytes(f.bytes)}, ${fmtDate(f.modified)}`))));
-    }
+    for (const f of shown) row(f, [`${f.folder}, ${fmtBytes(f.bytes)}, ${fmtDate(f.modified)}`], () => show(f.path));
     listEntry(list);
+  };
+  const row = (f: Pick<WorkspaceFile, 'path' | 'name' | 'typeKey'>, notes: string[], onclick: () => void, title: string | null = null) => {
+    const active = f.path === lastPath;
+    list.append(h('button', { type: 'button', role: 'option', class: `file-row${active ? ' active' : ''}`, 'aria-selected': active ? 'true' : 'false', title, onclick },
+      h('span', { class: 'ftype' }, shortType(f)),
+      h('span', { class: 'fname' }, h('strong', null, f.name), ...notes.filter(Boolean).map((n) => h('small', null, n)))));
   };
 
   const renderPanel = (loading = false, error: string | null = null) => {
@@ -95,6 +108,9 @@ export function filesView(params: string[]): View {
       actions.push(h('button', {
         class: 'btn', ...unless(s.canLaunch ? null : d.errors.no_checkout, () => openInBuilder(p.info.path)),
       }, icon('model', 16), fmt(d.tools.openWith, { name: builder.name })));
+      if (key === 'coypub') {
+        actions.push(h('button', { class: 'btn', ...unless(s.canLaunch ? null : d.errors.no_checkout, () => openInBuilder(p.info.path, true)) }, icon('model', 16), d.tools.openReading));
+      }
     }
     actions.push(h('button', { class: 'btn', type: 'button', onclick: () => api.revealFile(p.info.path).catch(err) }, icon('open', 16), d.common.reveal));
     if (OPENABLE.includes(ext)) {
@@ -133,10 +149,10 @@ export function filesView(params: string[]): View {
     }
   }
 
-  async function openInBuilder(path: string) {
+  async function openInBuilder(path: string, readOnly = false) {
     try {
-      await api.launchTool('builder', path);
-      say(fmt(d.tools.launched, { name: 'COYPU Builder' }));
+      await api.launchTool('builder', path, readOnly);
+      say(fmt(readOnly ? d.tools.launchedReading : d.tools.launched, { name: 'COYPU Builder' }));
     } catch (e) {
       err(e);
     }
@@ -164,6 +180,15 @@ export function filesView(params: string[]): View {
       err(e);
     }
     scanning = false;
+    drawList();
+    try {
+      // Afterwards: a drive that is not connected answers slowly
+      recent = await api.builderRecent();
+    } catch (e) {
+      recent = [];
+      if (!recentFailed) err(e);
+      recentFailed = true;
+    }
     drawList();
   }
 
