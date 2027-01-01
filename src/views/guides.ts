@@ -3,7 +3,7 @@ import { api } from '../api';
 import { guides } from '../content/guides';
 import type { Guide, GuideAction } from '../content/types';
 import { clear, h, md, toast } from '../dom';
-import { fmt, lang, loc, plural, t } from '../i18n';
+import { czechOf, fmt, lang, loc, plural, t } from '../i18n';
 import { icon } from '../icons';
 import { errorText, manualUrl, openUrl, saveSettings, store, tool, toolState, workspacePath } from '../state';
 import { navigate, type View } from './view';
@@ -19,7 +19,7 @@ function progressBar(g: Guide): HTMLElement {
   const n = g.steps.length;
   const k = g.steps.filter((s) => done(g).has(s.id)).length;
   return h('div', { class: 'guide-progress' },
-    h('small', null, plural(t().guides.progress, n, { d: k })),
+    h('small', null, plural(t().guides.progress, n, { d: k, z: czechOf(n) })),
     k === 0 ? null : h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(n), 'aria-valuenow': String(k) },
       h('span', { style: `width:${(k / n) * 100}%` })));
 }

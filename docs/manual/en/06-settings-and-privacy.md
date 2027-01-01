@@ -8,7 +8,7 @@
 
 Every change is saved at once.
 
-**Language** — Čeština, English or Deutsch. The same as the **CS / EN / DE** switch in the status bar. The
+**Language** — Čeština, English or Deutsch. The same as **Language** at the lower end of the menu. The
 manuals of the tools exist in English and Czech; with German, the launcher opens the English manuals.
 
 **Updates**
@@ -24,8 +24,8 @@ app mode of Windows (**Settings → Personalisation → Colours**).
 
 ![The home screen in the dark theme](../img/en/01-home-dark.png)
 
-**Animations** — **Same as the system** (default), **Reduced** or **Off**. Affects the trains and the
-drawing of the network map.
+**Animations** — **Same as the system** (default), **Reduced** or **Off**. Affects the small
+movements of the interface.
 
 **Source code of COYPU Builder** — the folder of a COYPU Builder git checkout the launcher starts Builder
 from (see [Home and tools](02-home-and-tools.md#coypu-builder-from-a-source-checkout)). **Change…** chooses
@@ -100,7 +100,9 @@ the COYPU tools must be checked by a qualified person.
 ## Using the launcher with the keyboard
 
 - **Tab** and **Shift+Tab** move between controls; the focused control is outlined.
-- The first **Tab** on a screen offers **Skip to content**, which jumps past the tabs.
-- **Enter** or **Space** activates buttons and check boxes; **Enter** follows links and opens the **Tools**
-  screen from a row of the table on the home screen.
-- **Esc** closes a dialog.
+- The first **Tab** on a screen offers **Skip to content**, which jumps past the menu.
+- **Enter** or **Space** activates buttons and check boxes; **Enter** follows links.
+- On the railway map, the arrow keys move the map, **+** and **−** change the scale and **0** shows the whole network.
+  **Tab** goes to the lines of your projects, **Enter** opens the project. The search field finds every other line and
+  station.
+- **Esc** closes a dialog and the list of the search, and leaves a line chosen on the map.

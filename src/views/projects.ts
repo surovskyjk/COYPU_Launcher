@@ -14,7 +14,7 @@ import { navigate, type View } from './view';
 /** Types COYPU Builder opens; the Rust side reads the same list from the catalogue. */
 const BUILDER_TYPES = ['landxml', 'coypu', 'coypub'];
 const err = (e: unknown) => toast(errorText(e), 'error', 7000);
-const link = (path: string, id?: string) => `projects/${encodeURIComponent(path)}${id ? `/${id}` : ''}`;
+export const projectLink = (path: string, id?: string) => `projects/${encodeURIComponent(path)}${id ? `/${id}` : ''}`;
 
 export function projectsView(params: string[]): View {
   return params[0] ? projectView(params[0], params[1] ?? null) : listView();
@@ -39,11 +39,11 @@ function listView(): View {
 
   const card = (p: RecentProject) => h('article', { class: 'card project-card' },
     h('div', { class: 'project-main' },
-      h('h2', null, h('a', { href: `#/${link(p.path)}` }, p.name)),
+      h('h2', null, h('a', { href: `#/${projectLink(p.path)}` }, p.name)),
       h('code', { class: 'path' }, p.path),
       h('small', { class: 'muted' }, fmt(d.opened, { d: fmtDate(p.openedAt, true) }))),
     h('div', { class: 'actions' },
-      h('button', { class: 'btn primary', type: 'button', onclick: () => navigate(link(p.path)) }, t().common.open),
+      h('button', { class: 'btn primary', type: 'button', onclick: () => navigate(projectLink(p.path)) }, t().common.open),
       h('button', { class: 'icon-btn', type: 'button', title: t().common.openFolder, 'aria-label': `${t().common.openFolder}: ${p.name}`, onclick: () => api.openFolder(p.path).catch(err) }, icon('open', 17)),
       h('button', { class: 'icon-btn', type: 'button', title: d.forget, 'aria-label': `${d.forget}: ${p.name}`, onclick: () => forget(p) }, icon('close', 17))));
 
@@ -72,7 +72,7 @@ function listView(): View {
     try {
       const dir = await open({ directory: true, multiple: false, title: d.openTitle, defaultPath: store.info.paths.workspace });
       if (typeof dir !== 'string') return;
-      navigate(link((await api.projectOpen(dir)).path));
+      navigate(projectLink((await api.projectOpen(dir)).path));
     } catch (e) {
       err(e);
     }
@@ -82,7 +82,7 @@ function listView(): View {
     const p = await createProject();
     if (!p) return;
     toast(fmt(d.form.created, { p: p.path }), 'ok', 6000);
-    navigate(link(p.path));
+    navigate(projectLink(p.path));
   }
 
   renderYou();
@@ -200,7 +200,7 @@ function projectView(path: string, selectedId: string | null): View {
   };
 
   const sourceLine = (s: SourceView) => h('li', null,
-    s.name ? h('a', { href: `#/${link(path, s.container)}`, class: 'mono' }, s.name) : h('span', { class: 'mono' }, '?'), ' ', h('span', { class: 'mono' }, s.revision), ' ',
+    s.name ? h('a', { href: `#/${projectLink(path, s.container)}`, class: 'mono' }, s.name) : h('span', { class: 'mono' }, '?'), ' ', h('span', { class: 'mono' }, s.revision), ' ',
     h('span', { class: `pill small${s.status === 'current' ? ' good' : ' warn'}` }, fmt(d.source[s.status], { r: s.newer ?? '' })));
 
   const eventText = (e: HistoryEvent) => {
@@ -239,7 +239,7 @@ function projectView(path: string, selectedId: string | null): View {
     clear(panel);
     const s = transmittal();
     if (s && project) {
-      panel.append(...transmittalPanel(project, s, act, (id) => `#/${link(path, id)}`));
+      panel.append(...transmittalPanel(project, s, act, (id) => `#/${projectLink(path, id)}`));
       return;
     }
     const c = container();
@@ -282,7 +282,7 @@ function projectView(path: string, selectedId: string | null): View {
           c.description ? [h('dt', null, d.form.description), h('dd', { class: 'pre' }, c.description)] : null,
           h('dt', null, d.original), h('dd', null, c.originalName),
           h('dt', null, d.madeFrom), h('dd', null, newest?.sources.length ? h('ul', { class: 'plain' }, ...newest.sources.map(sourceLine)) : h('span', { class: 'muted' }, d.noSources)),
-          used.length ? [h('dt', null, d.usedIn), h('dd', null, h('ul', { class: 'plain' }, ...used.map((u) => h('li', null, h('a', { class: 'mono', href: `#/${link(path, u.id)}` }, u.name), ' ', u.title))))] : null),
+          used.length ? [h('dt', null, d.usedIn), h('dd', null, h('ul', { class: 'plain' }, ...used.map((u) => h('li', null, h('a', { class: 'mono', href: `#/${projectLink(path, u.id)}` }, u.name), ' ', u.title))))] : null),
         h('section', null, h('h3', null, d.versions),
           h('div', { class: 'table-wrap' }, h('table', { class: 'data versions-table' },
             h('thead', null, h('tr', null, ...[col.revision, col.state, col.suitability, col.date, col.by, col.person, col.note, col.sha, ''].map((x) => h('th', { scope: 'col' }, x)))),
@@ -318,7 +318,7 @@ function projectView(path: string, selectedId: string | null): View {
   function select(id: string) {
     selected = id;
     // The address follows, so the back button and a language change return here
-    history.replaceState(null, '', `#/${link(path, id)}`);
+    history.replaceState(null, '', `#/${projectLink(path, id)}`);
     renderList();
     renderSent();
     renderPanel();
@@ -378,7 +378,7 @@ function projectView(path: string, selectedId: string | null): View {
     const r = await addFile(project!);
     if (r?.id) {
       selected = r.id;
-      history.replaceState(null, '', `#/${link(path, r.id)}`);
+      history.replaceState(null, '', `#/${projectLink(path, r.id)}`);
     }
     return r?.project ?? null;
   }
@@ -387,7 +387,7 @@ function projectView(path: string, selectedId: string | null): View {
     const r = await createTransmittal(project!);
     if (r?.id) {
       selected = r.id;
-      history.replaceState(null, '', `#/${link(path, r.id)}`);
+      history.replaceState(null, '', `#/${projectLink(path, r.id)}`);
     }
     return r?.project ?? null;
   }

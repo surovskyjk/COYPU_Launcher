@@ -43,7 +43,7 @@ Alles lässt sich später ändern: die Sprache unter **Einstellungen** › **Spr
 - \`Builder\` — dokumenty COYPU Builder,
 - \`TrackDesignUtility\` — uložená katastrální data nástroje COYPU Cadastre.
 
-Zároveň připraví soubor nastavení pro Karto, aby Karto četlo a zapisovalo právě do těchto složek. Ukládejte výstupy nástrojů sem a objeví se na kartě **Soubory**.`,
+Zároveň připraví soubor nastavení pro Karto, aby Karto četlo a zapisovalo právě do těchto složek. Ukládejte výstupy nástrojů sem a objeví se na obrazovce **Soubory**.`,
           en: `Open **Data & folders** and click **Create workspace folders**. The launcher creates one subfolder per hand-over in your workspace:
 
 - \`Feeder\` — LandXML alignments, \`.coypuf\` projects and stops CSV from COYPU Feeder,
@@ -52,7 +52,7 @@ Zároveň připraví soubor nastavení pro Karto, aby Karto četlo a zapisovalo 
 - \`Builder\` — COYPU Builder documents,
 - \`TrackDesignUtility\` — the cadastral data stored by COYPU Cadastre.
 
-It also prepares a settings file for Karto, so that Karto reads and writes exactly these folders. Save the outputs of the tools here and they appear in the **Files** tab.`,
+It also prepares a settings file for Karto, so that Karto reads and writes exactly these folders. Save the outputs of the tools here and they appear in the **Files** screen.`,
           de: `Öffnen Sie **Daten & Ordner** und klicken Sie auf **Arbeitsordner anlegen**. Der Launcher legt im Arbeitsordner für jede Übergabe einen Unterordner an:
 
 - \`Feeder\` — LandXML-Achsen, \`.coypuf\`-Projekte und Halte-CSV aus COYPU Feeder,
@@ -74,13 +74,13 @@ Außerdem legt er eine Einstellungsdatei für Karto an, damit Karto genau diese 
         body: {
           cs: `Otevřete **Nástroje** a nejprve klikněte na **Zkontrolovat aktualizace**: launcher se zeptá GitHubu na nejnovější vydání. Potom klikněte na **Nainstalovat** u **COYPU Feeder** a **COYPU Speed**. Každý balíček se před rozbalením porovná s kontrolním součtem SHA-256, který GitHub zveřejňuje; balíček, který nesouhlasí, se nenainstaluje. Nástroje se instalují jen pro váš účet Windows, bez práv správce.
 
-Některé nástroje vyžadují jiný postup. **COYPU Karto** a **COYPU Cadastre** ukazují **Zatím neveřejné**: pokud jste jejich balíček dostali, použijte **Nainstalovat ze staženého souboru…**. **COYPU Builder** nemá vydání a spouští se ze zdrojového kódu (viz jeho vlastní návod). **COYPU Designer** je zašedlý se stavem **Připravujeme**.`,
+Některé nástroje vyžadují jiný postup. **COYPU Karto** a **COYPU Cadastre** ukazují **Zatím neveřejné**: pokud jste jejich balíček dostali, použijte **Nainstalovat ze staženého souboru…**. **COYPU Builder** nemá vydání a spouští se ze zdrojového kódu (viz jeho vlastní návod). **COYPU Designer** má stav **Zatím nevydán**.`,
           en: `Open **Tools** and first click **Check for updates**: the launcher asks GitHub for the latest releases. Then click **Install** on **COYPU Feeder** and **COYPU Speed**. Every package is checked against the SHA-256 checksum GitHub publishes before it is unpacked; a package that does not match is not installed. The tools are installed for your Windows account only, without administrator rights.
 
-Some tools need another way in. **COYPU Karto** and **COYPU Cadastre** show **Not public yet**: if you received their package, use **Install from a downloaded file…**. **COYPU Builder** has no release and runs from a source checkout (see its own guide). **COYPU Designer** is greyed out and marked **Coming soon**.`,
+Some tools need another way in. **COYPU Karto** and **COYPU Cadastre** show **Not public yet**: if you received their package, use **Install from a downloaded file…**. **COYPU Builder** has no release and runs from a source checkout (see its own guide). **COYPU Designer** has the state **Not released yet**.`,
           de: `Öffnen Sie **Werkzeuge** und klicken Sie zuerst auf **Nach Updates suchen**: Der Launcher fragt GitHub nach den neuesten Releases. Klicken Sie dann bei **COYPU Feeder** und **COYPU Speed** auf **Installieren**. Jedes Paket wird vor dem Entpacken mit der SHA-256-Prüfsumme verglichen, die GitHub veröffentlicht; ein abweichendes Paket wird nicht installiert. Die Werkzeuge werden nur für Ihr Windows-Konto installiert, ohne Administratorrechte.
 
-Manche Werkzeuge brauchen einen anderen Weg. **COYPU Karto** und **COYPU Cadastre** zeigen **Noch nicht öffentlich**: Wenn Sie das Paket erhalten haben, nutzen Sie **Aus heruntergeladener Datei installieren…**. **COYPU Builder** hat kein Release und läuft aus einem Quellcode-Ordner (siehe eigene Anleitung). **COYPU Designer** ist ausgegraut und als **Demnächst** markiert.`,
+Manche Werkzeuge brauchen einen anderen Weg. **COYPU Karto** und **COYPU Cadastre** zeigen **Noch nicht öffentlich**: Wenn Sie das Paket erhalten haben, nutzen Sie **Aus heruntergeladener Datei installieren…**. **COYPU Builder** hat kein Release und läuft aus einem Quellcode-Ordner (siehe eigene Anleitung). **COYPU Designer** ist ausgegraut und als **Noch nicht erschienen** markiert.`,
         },
         actions: [
           { kind: 'tools' },
@@ -907,10 +907,10 @@ Für spätere Updates schließen Sie Builder, führen \`git pull\` aus und wiede
         body: {
           cs: `Otevřete **Nastavení** a v části **Zdrojový kód COYPU Builder** zvolte složku se zdrojovým kódem — tu, která obsahuje složky \`client\` a \`backend\`. Totéž umí tlačítko **Použít složku se zdrojovým kódem…** u Builderu v **Nástrojích**.
 
-Launcher složku přijme, jen když obsahuje klienta Godot (\`client/project.godot\`), a spouští program Godot, který najde ve složce \`tools\\godot\`. Jakmile je složka nastavená, launcher umí Builder spustit a karta **Soubory** nabídne u souborů LandXML, \`.coypu\` a \`.coypub\` tlačítko **Otevřít v COYPU Builder**.`,
+Launcher složku přijme, jen když obsahuje klienta Godot (\`client/project.godot\`), a spouští program Godot, který najde ve složce \`tools\\godot\`. Jakmile je složka nastavená, launcher umí Builder spustit a obrazovka **Soubory** nabídne u souborů LandXML, \`.coypu\` a \`.coypub\` tlačítko **Otevřít v COYPU Builder**.`,
           en: `Open **Settings** and, under **Source code of COYPU Builder**, choose the checkout folder — the one that contains the \`client\` and \`backend\` folders. The button **Use a source code folder…** next to Builder in **Tools** does the same.
 
-The launcher accepts the folder only if it holds the Godot client (\`client/project.godot\`), and it starts the Godot program it finds in \`tools\\godot\`. Once the folder is set, the launcher can start Builder, and the **Files** tab offers **Open in COYPU Builder** for LandXML, \`.coypu\` and \`.coypub\` files.`,
+The launcher accepts the folder only if it holds the Godot client (\`client/project.godot\`), and it starts the Godot program it finds in \`tools\\godot\`. Once the folder is set, the launcher can start Builder, and the **Files** screen offers **Open in COYPU Builder** for LandXML, \`.coypu\` and \`.coypub\` files.`,
           de: `Öffnen Sie die **Einstellungen** und wählen Sie unter **Quellcode-Ordner von COYPU Builder** den Ordner, der die Ordner \`client\` und \`backend\` enthält. Die Schaltfläche **Quellcode-Ordner verwenden…** bei Builder unter **Werkzeuge** tut dasselbe.
 
 Der Launcher akzeptiert den Ordner nur, wenn er den Godot-Client enthält (\`client/project.godot\`), und startet das Godot-Programm, das er in \`tools\\godot\` findet. Sobald der Ordner gesetzt ist, kann der Launcher Builder starten, und der Bereich **Dateien** bietet für LandXML-, \`.coypu\`- und \`.coypub\`-Dateien **In COYPU Builder öffnen** an.`,
@@ -924,7 +924,7 @@ Der Launcher akzeptiert den Ordner nur, wenn er den Godot-Client enthält (\`cli
         id: 'builder-open-file',
         title: { cs: 'Otevřete soubor z karty Soubory', en: 'Open a file from the Files tab', de: 'Eine Datei aus dem Bereich Dateien öffnen' },
         body: {
-          cs: `Na kartě **Soubory** vyberte soubor a klikněte na **Otevřít v COYPU Builder**:
+          cs: `Na obrazovce **Soubory** vyberte soubor a klikněte na **Otevřít v COYPU Builder**:
 
 - projekt \`.coypu\` ze složky \`COYPU\` přinese osu, všechny nasimulované jízdy, zastávky a vlak;
 - LandXML \`.xml\` ze složky \`Feeder\` přinese jen osu s niveletou a převýšením — není co přehrávat. Samotné LandXML nelze otevřít z pásu karet Builderu, takže tohle je nejsnazší cesta.
@@ -1230,14 +1230,14 @@ Betroffene Flurstücke werden in der Karte gelb, benachbarte hellblau; der Berei
 2. Chcete-li podrobné mapy, zvolte **Mapové listy ve zprávě:** a **Podklad map ve zprávě:**.
 3. Klikněte na **PDF**, **Word**, **Excel**, **DXF**, **SHP**, **GeoPackage** nebo **GeoJSON**. Prohlížeč uloží soubor do své složky pro stažené soubory jako \`dotcene_pozemky_<datum>\` (v anglickém rozhraní \`affected_parcels_<datum>\`).
 
-Tlačítkem **Uložit projekt** v horní liště uložíte práci jako soubor \`.tdu.json\`; karta **Soubory** launcheru ho rozpozná. Údaje o vlastnících se do projektu nikdy neukládají.`,
+Tlačítkem **Uložit projekt** v horní liště uložíte práci jako soubor \`.tdu.json\`; obrazovka **Soubory** launcheru ho rozpozná. Údaje o vlastnících se do projektu nikdy neukládají.`,
           en: `The **Export** section at the bottom of the tab **3 Results** appears after the first analysis.
 
 1. Open **Project details (for the report)**, fill in **Project name** and the other fields and click **Save details**.
 2. For detail maps, choose **Map sheets in report:** and **Report map background:**.
 3. Click **PDF**, **Word**, **Excel**, **DXF**, **SHP**, **GeoPackage** or **GeoJSON**. The browser saves the file into its download folder as \`affected_parcels_<date>\` (\`dotcene_pozemky_<date>\` in the Czech interface).
 
-**Save project** in the top bar keeps your work as a \`.tdu.json\` file, which the launcher's **Files** tab recognises. Owner data are never saved in the project.`,
+**Save project** in the top bar keeps your work as a \`.tdu.json\` file, which the launcher's **Files** screen recognises. Owner data are never saved in the project.`,
           de: `Der Abschnitt **Export** unten im Reiter **3 Results** erscheint nach der ersten Analyse.
 
 1. Öffnen Sie **Project details (for the report)**, füllen Sie **Project name** und die weiteren Felder aus und klicken Sie auf **Save details**.
@@ -1310,13 +1310,13 @@ Tlačítkem **Uložit projekt** v horní liště uložíte práci jako soubor \`
         body: {
           cs: `COYPU Designer je plánovaný člen řetězce pro návrh a posouzení železničního spodku — zemního tělesa — a svršku, který na něm leží: kolejnic, pražců a kolejového lože. Připravujeme ho a zatím není k dispozici.
 
-V **Nástrojích** má stav **Připravujeme**. Až vyjde, objeví se tam s tlačítkem **Nainstalovat** jako ostatní nástroje a tento návod i jeho příručka se doplní. Do té doby není co instalovat ani připravovat; pokračujte s osami, jízdami a 3D modely ostatních nástrojů.`,
+V **Nástrojích** má stav **Zatím nevydán**. Až vyjde, objeví se tam s tlačítkem **Nainstalovat** jako ostatní nástroje a tento návod i jeho příručka se doplní. Do té doby není co instalovat ani připravovat; pokračujte s osami, jízdami a 3D modely ostatních nástrojů.`,
           en: `COYPU Designer is the planned member of the chain for the design and assessment of the railway substructure — the earth structure — and of the superstructure on it: rails, sleepers and ballast. It is being prepared and is not available yet.
 
-In **Tools** its state is **Coming soon**. When it is released, it will appear there with an **Install** button like the other tools, and this guide and its manual will be completed. Until then there is nothing to install or prepare; keep working with the alignments, runs and 3D models of the other tools.`,
+In **Tools** its state is **Not released yet**. When it is released, it will appear there with an **Install** button like the other tools, and this guide and its manual will be completed. Until then there is nothing to install or prepare; keep working with the alignments, runs and 3D models of the other tools.`,
           de: `COYPU Designer ist das geplante Glied der Kette für Entwurf und Nachweis des Unterbaus — des Erdkörpers — und des Oberbaus darauf: Schienen, Schwellen und Schotterbett. Es ist in Vorbereitung und noch nicht verfügbar.
 
-Unter **Werkzeuge** hat es den Status **Demnächst**. Sobald es erscheint, steht es dort wie die anderen Werkzeuge mit der Schaltfläche **Installieren** bereit, und diese Anleitung sowie sein Handbuch werden ergänzt. Bis dahin gibt es nichts zu installieren oder vorzubereiten; arbeiten Sie mit den Achsen, Fahrten und 3D-Modellen der anderen Werkzeuge weiter.`,
+Unter **Werkzeuge** hat es den Status **Noch nicht erschienen**. Sobald es erscheint, steht es dort wie die anderen Werkzeuge mit der Schaltfläche **Installieren** bereit, und diese Anleitung sowie sein Handbuch werden ergänzt. Bis dahin gibt es nichts zu installieren oder vorzubereiten; arbeiten Sie mit den Achsen, Fahrten und 3D-Modellen der anderen Werkzeuge weiter.`,
         },
         actions: [
           { kind: 'tools' },

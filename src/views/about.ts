@@ -10,6 +10,7 @@ const THIRD_PARTY: [string, string, string][] = [
   ['Rust crates: reqwest, tokio, serde, serde_json, zip, quick-xml, sha2, hex, dirs, thiserror, open, futures-util', 'MIT OR Apache-2.0 / MIT', ''],
   ['marked', 'MIT', ''],
   ['IBM Plex Sans, © 2017 IBM Corp.', 'SIL Open Font License 1.1', ''],
+  ['Railway map: © OpenStreetMap contributors, by way of Overture Maps', 'Open Database License 1.0', 'https://www.openstreetmap.org/copyright'],
   ['Natural Earth — country border, simplified', 'Public domain', 'https://www.naturalearthdata.com/'],
 ];
 

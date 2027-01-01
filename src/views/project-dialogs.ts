@@ -40,10 +40,10 @@ function infoFields(info: ProjectInfo) {
   };
 }
 
-export async function createProject(): Promise<ProjectView | null> {
+export async function createProject(name = ''): Promise<ProjectView | null> {
   if (!(await named())) return null;
   const d = t().projects.form;
-  const fields = infoFields({ name: '', code: '', description: '', pattern: DEFAULT_PATTERN });
+  const fields = infoFields({ name, code: '', description: '', pattern: DEFAULT_PATTERN });
   let parent = workspacePath('Projects');
   const place = h('code', { class: 'path' }, parent);
   let created: ProjectView | null = null;

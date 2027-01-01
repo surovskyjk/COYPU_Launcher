@@ -58,6 +58,8 @@ pub struct AlignmentPreview {
     pub min_radius: Option<f64>,
     /// Plan view: (easting, northing, element type 0 = line, 1 = spiral, 2 = curve)
     pub plan: Vec<[f64; 3]>,
+    /// Curvature: (distance from the start in metres, 1/radius; right curves positive), linear between two points
+    pub curvature: Vec<[f64; 2]>,
     /// Vertical profile: PVI (station, elevation)
     pub profile: Vec<[f64; 2]>,
     pub profile_name: Option<String>,
@@ -220,7 +222,47 @@ struct Element {
     center: Option<[f64; 2]>,
     pi: Option<[f64; 2]>,
     radius: Option<f64>,
+    /// Radii at the ends of a spiral; infinite where it meets a straight
+    spiral_radii: [Option<f64>; 2],
+    length: Option<f64>,
     rot_cw: bool,
+}
+
+/// The angle an arc turns, in radians, positive to the left.
+fn sweep(el: &Element, s: [f64; 2], e: [f64; 2], c: [f64; 2]) -> f64 {
+    let a = ((e[1] - c[1]).atan2(e[0] - c[0]) - (s[1] - c[1]).atan2(s[0] - c[0])).rem_euclid(std::f64::consts::TAU);
+    if el.rot_cw && a > 0.0 {
+        a - std::f64::consts::TAU
+    } else {
+        a
+    }
+}
+
+fn element_length(el: &Element) -> f64 {
+    let measured = || {
+        let (s, e) = (el.start?, el.end?);
+        match (el.kind, el.center, el.radius) {
+            (2, Some(c), Some(r)) => Some(sweep(el, s, e, c).abs() * r),
+            _ => Some((e[0] - s[0]).hypot(e[1] - s[1])),
+        }
+    };
+    el.length.or_else(measured).filter(|l| l.is_finite() && *l > 0.0).unwrap_or(0.0)
+}
+
+fn element_curvature(el: &Element, out: &mut Vec<[f64; 2]>) {
+    let side = if el.rot_cw { 1.0 } else { -1.0 };
+    let k = |r: Option<f64>| r.filter(|r| r.is_finite() && *r > 0.0).map_or(0.0, |r| side / r);
+    let [k0, k1] = match el.kind {
+        0 => [0.0, 0.0],
+        1 => el.spiral_radii.map(k),
+        _ => [k(el.radius); 2],
+    };
+    let from = out.last().map_or(0.0, |p| p[0]);
+    for p in [[from, k0], [from + element_length(el), k1]] {
+        if out.last() != Some(&p) {
+            out.push(p);
+        }
+    }
 }
 
 fn element_points(el: &Element, out: &mut Vec<[f64; 3]>) {
@@ -230,19 +272,8 @@ fn element_points(el: &Element, out: &mut Vec<[f64; 3]>) {
         2 => {
             if let Some(c) = el.center {
                 let a0 = (s[1] - c[1]).atan2(s[0] - c[0]);
-                let a1 = (e[1] - c[1]).atan2(e[0] - c[0]);
                 let r = ((s[0] - c[0]).hypot(s[1] - c[1]) + (e[0] - c[0]).hypot(e[1] - c[1])) / 2.0;
-                let mut sweep = a1 - a0;
-                let tau = std::f64::consts::TAU;
-                if el.rot_cw {
-                    while sweep > 0.0 {
-                        sweep -= tau;
-                    }
-                } else {
-                    while sweep < 0.0 {
-                        sweep += tau;
-                    }
-                }
+                let sweep = sweep(el, s, e, c);
                 let n = ((sweep.abs() * r / 5.0).ceil() as usize).clamp(2, 200);
                 for i in 0..=n {
                     let a = a0 + sweep * (i as f64) / (n as f64);
@@ -343,7 +374,14 @@ pub fn landxml_from_reader<R: std::io::BufRead>(src: R) -> AppResult<LandXmlPart
                                 }
                             }
                         }
-                        element = Some(Element { kind, radius: attr_f(&e, b"radius"), rot_cw: attr(&e, b"rot").as_deref() == Some("cw"), ..Default::default() });
+                        element = Some(Element {
+                            kind,
+                            radius: attr_f(&e, b"radius"),
+                            spiral_radii: [attr_f(&e, b"radiusStart"), attr_f(&e, b"radiusEnd")],
+                            length: attr_f(&e, b"length"),
+                            rot_cw: attr(&e, b"rot").as_deref() == Some("cw"),
+                            ..Default::default()
+                        });
                     }
                     b"Start" | b"End" | b"Center" | b"PI" if element.is_some() => point_tag = Some(name),
                     b"Profile" => {
@@ -389,8 +427,8 @@ pub fn landxml_from_reader<R: std::io::BufRead>(src: R) -> AppResult<LandXmlPart
                     b"Start" | b"End" | b"Center" | b"PI" => point_tag = None,
                     b"Line" | b"Spiral" | b"Curve" if !in_profile => {
                         if let (Some(el), Some(a)) = (element.take(), current.as_mut()) {
-                            let _ = el.radius;
                             element_points(&el, &mut a.plan);
+                            element_curvature(&el, &mut a.curvature);
                         }
                     }
                     b"PVI" | b"ParaCurve" | b"CircCurve" | b"UnsymParaCurve" => pvi_tag = false,
@@ -398,6 +436,7 @@ pub fn landxml_from_reader<R: std::io::BufRead>(src: R) -> AppResult<LandXmlPart
                     b"Alignment" => {
                         if let Some(mut a) = current.take() {
                             a.plan = thin(a.plan, MAX_PLOT_POINTS);
+                            a.curvature = thin(a.curvature, MAX_PLOT_POINTS);
                             a.profile = thin(a.profile, MAX_PLOT_POINTS);
                             alignments.push(a);
                         }
@@ -781,6 +820,20 @@ mod tests {
         // Negative S-JTSK values are taken as written: easting first in the plan
         assert_eq!(a.plan[0], [-700000.0, -1000000.0, 0.0]);
         assert!(a.plan.iter().any(|p| p[2] == 2.0));
+        // A straight of 100 m, 50 m of a transition, 100 m of a left curve with a radius of 500 m
+        assert_eq!(a.curvature, [[0.0, 0.0], [100.0, 0.0], [150.0, -0.002], [250.0, -0.002]]);
+    }
+
+    #[test]
+    fn curvature_of_an_arc_without_a_length_comes_from_its_points() {
+        let right = Element { kind: 2, start: Some([0.0, 0.0]), end: Some([100.0, 100.0]), center: Some([100.0, 0.0]), radius: Some(100.0), rot_cw: true, ..Default::default() };
+        let mut k = Vec::new();
+        element_curvature(&right, &mut k);
+        assert_eq!(k[0], [0.0, 0.01]);
+        assert!((k[1][0] - 157.0796).abs() < 0.001 && k[1][1] == 0.01, "{k:?}");
+        k.clear();
+        element_curvature(&Element { rot_cw: false, ..right }, &mut k);
+        assert!((k[1][0] - 471.2389).abs() < 0.001 && k[1][1] == -0.01, "{k:?}");
     }
 
     #[test]

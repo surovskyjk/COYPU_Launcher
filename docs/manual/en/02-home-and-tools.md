@@ -2,63 +2,64 @@
 
 [Contents](index.md) · Previous: [Installation](01-installation.md) · Next: [Files](03-files.md)
 
-The tabs at the top lead to every screen: **Home**, **Tools**, **Projects**, **Files**, **Guides**, **Academy**
-and **Data & folders**, and on the right **Settings** and **About**. Below the tabs every screen has a bar with its
-name and its commands.
+The menu on the left leads to every screen: **Home**, **Tools**, **Projects**, **Files**, **Guides**, **Academy** and
+**Data & folders**, and at its lower end **Settings**, **About** and the **Language**. In a window narrower than
+1000 pixels only the drawings stay; point at one and it says its name.
 
-The status bar at the bottom shows your workspace (click it to open the folder), when the launcher last checked for
-updates and which tools are running. On its right are the language switch **CS / EN / DE** and the version of the
-launcher.
+The status bar at the bottom shows when the launcher last checked for updates, your workspace (click it to open the
+folder), which tools are running, and on the right the version of the launcher.
 
 ## The home screen
 
 ![The home screen](../img/en/01-home.png)
 
-The commands at the top right lead to the most common tasks:
+### The railway map
 
-- **Install tools** opens the **Tools** screen,
-- **Preview a file** opens the **Files** screen,
-- **Follow the guide** opens the guide *From OpenStreetMap to a running-time map*.
+The map shows the railway lines of Czechia that are in service, and in blue the lines of the projects on this computer.
+It is part of the launcher and works without the internet.
 
-### Tools
+- **All lines** and **My lines** above the map choose what stands out: the whole network, or only the lines of your
+  projects, also those abroad.
+- **Search for a line, station or project** finds a line by its number or its name, a station or halt, and a project. It
+  does not need the diacritics. Choose with the arrow keys and **Enter**, or with a click.
+- **A click on a blue line opens its project.** When more projects lie at that place, the panel on the right lists them.
+- A click on another line marks it and shows its number, its name and its length on the map. **New project…** then starts
+  a project with the name of that line. Nothing is created before you confirm the window.
+- The wheel and the buttons at the top right change the scale; drag the map to move it. Names of stations and halts
+  appear as you come closer.
 
-The table lists the tools. The **Version** column shows the installed version, and **State** says what you can do
-with the tool:
+![A line without a project](../img/en/02-home-line.png)
 
-| State | Meaning |
-|---|---|
-| **Ready** | Installed and ready to start. |
-| **Update &lt;version&gt;** | A newer release is available. |
-| **Running** | The tool is running (started from the launcher). |
-| **Not installed** | A release exists; click **Install**. |
-| **Not checked** | The launcher has not asked GitHub yet; click **Check for updates**. |
-| **Cannot check now** | Too many requests to GitHub from your network this hour; try later. |
-| **Check failed** | GitHub could not be reached; see [Troubleshooting](07-troubleshooting.md). |
-| **Not public yet** | The program is private for now; the launcher cannot download it. |
-| **No release yet** | The tool has no published release. |
-| **In development** | No installable release; developers run it from source (COYPU Builder). |
-| **From source code** | COYPU Builder is started from a source checkout you chose. |
-| **Coming soon** | Announced, not available (COYPU Designer). |
+The line of a project comes from its files: a LandXML alignment, or else a COYPU Feeder or COYPU Speed project. The
+launcher only reads them. If a line is missing, the panel on the right says why, for example that the project has no
+alignment yet, or that the coordinate system of the file is one the launcher does not know. It knows S-JTSK / Krovak East
+North (EPSG:5514), UTM on ETRS89 or WGS 84, and geographic coordinates.
 
-**Start** starts the tool; **Install** and a click on a row open the **Tools** screen.
+The lines, their numbers and the stations come from © OpenStreetMap contributors and are simplified. A number or a name
+can differ from the newest timetable. **Do not take lengths or positions for a design from this map.**
 
-### Railway network
+### The last project
 
-![What COYPU Karto does to the network](../img/en/02-home-network.png)
+The panel on the right shows the project you opened last:
 
-The map shows the main lines of the Czech railway network with running trains. Point at a tool, in the table or in
-the chain below, and the map shows what that tool does to a line: COYPU Karto, for example, draws running times from
-Praha. Move the pointer over the map to see the names of the stations; click a station to send a train from it.
+- **the alignment strip**: the curvature of the track, right curves above the line and left curves below it, with the
+  stations as rings,
+- **the way from the alignment to the model**: **Track alignment**, **Cant, speed and running time** and **3D model**,
+  each with its newest revision. A step whose source has a newer revision says **Out of date**. Click a step to open its
+  file in the project,
+- **Checks beside the model**: **Affected land** (COYPU Cadastre) and **Substructure and superstructure** (COYPU
+  Designer, which is not released yet).
 
-If animations bother you, choose **Reduced** or **Off** under **Settings → Animations**. With **Same as the system** the launcher reduces them when Windows has *Animation effects* turned off
-(**Settings → Accessibility → Visual effects**).
+**Open the project** opens it, **Another project…** leads to the list of [projects](08-projects.md). A guide you have
+begun stands below. Without a project, the panel offers **New project…**, **Open a project…** and the guide
+*First steps*.
 
-### The chain
+### The tools
 
-**From OpenStreetMap to a map and a 3D model** shows how the tools hand data to each other: OSM data → COYPU
-Feeder → LandXML → COYPU Speed → `.coypu` → COYPU Karto → map, with COYPU Builder (3D model), COYPU Designer
-(substructure and superstructure) and COYPU Cadastre (land parcels) branching off. Click a tool in the chain to open the **Tools**
-screen.
+The bar below the map holds the tools in the order in which they hand data to each other, **From the map to the model**:
+COYPU Feeder, COYPU Speed, COYPU Karto and COYPU Builder. **Checks beside the model** are COYPU Cadastre and COYPU
+Designer. **Start** starts a tool, and the name of a tool, **Install** and
+**Update to &lt;version&gt;** lead to it on the **Tools** screen.
 
 If automatic update checks are off and the launcher has no release information yet, the home screen shows
 **Automatic update checks are off.** with a **Check for updates** button.
@@ -73,7 +74,24 @@ launcher); the status bar shows when that happened.
 
 Every tool has what it does on the left, its state in the middle, with the installed version (**Installed 1.3.0,
 checksum verified**) and the newest release (**Latest 1.3.0, published 10 Oct 2026**), and the button for what you
-can do now on the right. Under the description are links: **Manual** (the tool's manual on GitHub, in English or
+can do now on the right. These states exist:
+
+| State | Meaning |
+|---|---|
+| **Ready** | Installed and ready to start. |
+| **Update &lt;version&gt;** | A newer release is available. |
+| **Running** | The tool is running (started from the launcher). |
+| **Not installed** | A release exists; click **Install**. |
+| **Not checked** | The launcher has not asked GitHub yet; click **Check for updates**. |
+| **Cannot check now** | Too many requests to GitHub from your network this hour; try later. |
+| **Check failed** | GitHub could not be reached; see [Troubleshooting](07-troubleshooting.md). |
+| **Not public yet** | The program is private for now; the launcher cannot download it. |
+| **No release yet** | The tool has no published release. |
+| **In development** | No installable release; developers run it from source (COYPU Builder). |
+| **From source code** | COYPU Builder is started from a source checkout you chose. |
+| **Not released yet** | Announced, not available (COYPU Designer). |
+
+Under the description are links: **Manual** (the tool's manual on GitHub, in English or
 Czech according to the interface language), **Source code**, **Release page**, **Install from a downloaded file…**,
 **Installation folder** and **Uninstall**. **Release notes** unfold the notes of the newest release.
 
@@ -158,7 +176,7 @@ its manual). To let the launcher start it:
 ### COYPU Designer
 
 COYPU Designer, the tool for the design and assessment of the railway substructure and superstructure, is being prepared. It is
-listed with **Coming soon**; it will appear as a normal tool when it is released.
+listed with **Not released yet**; it will appear as a normal tool when it is released.
 
 ### COYPU Cadastre
 
