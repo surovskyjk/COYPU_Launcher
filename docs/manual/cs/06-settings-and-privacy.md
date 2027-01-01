@@ -8,8 +8,15 @@
 
 Každá změna se uloží okamžitě.
 
-**Jazyk** — Čeština, English nebo Deutsch. Totéž jako **Jazyk** na dolním konci nabídky. Příručky
-nástrojů existují česky a anglicky; při němčině launcher otevírá anglické příručky.
+**Vzhled**
+
+- **Jazyk** — Čeština, English nebo Deutsch. Totéž jako **Jazyk** na dolním konci nabídky. Příručky
+  nástrojů existují česky a anglicky; při němčině launcher otevírá anglické příručky.
+- **Motiv** — **Podle systému**, **Světlý** nebo **Tmavý**, stejně jako v COYPU Speed. Výchozí volba se řídí
+  režimem aplikací ve Windows (**Nastavení → Přizpůsobení → Barvy**).
+- **Animace** — **Podle systému** (výchozí), **Omezené** nebo **Vypnuté**. Týká se drobných pohybů rozhraní.
+
+![Úvodní obrazovka v tmavém motivu](../img/cs/01-home-dark.png)
 
 **Aktualizace**
 
@@ -19,14 +26,6 @@ nástrojů existují česky a anglicky; při němčině launcher otevírá angli
 - **Ponechat předchozí verzi každého nástroje pro návrat** — ve výchozím stavu zapnuto. Po aktualizaci zůstane
   verze, ze které jste aktualizovali, nainstalovaná a na obrazovce **Nástroje** se k ní můžete vrátit (**Používat tuto
   verzi**).
-
-**Motiv** — **Podle systému**, **Světlý** nebo **Tmavý**, stejně jako v COYPU Speed. Výchozí volba se řídí
-režimem aplikací ve Windows (**Nastavení → Přizpůsobení → Barvy**).
-
-![Úvodní obrazovka v tmavém motivu](../img/cs/01-home-dark.png)
-
-**Animace** — **Podle systému** (výchozí), **Omezené** nebo **Vypnuté**. Týká se drobných
-pohybů rozhraní.
 
 **Zdrojový kód COYPU Builder** — složka git repozitáře COYPU Builder, ze které ho launcher spouští (viz
 [Úvod a nástroje](02-home-and-tools.md#coypu-builder-ze-zdrojového-kódu)). **Změnit…** ji vybere, **Zapomenout
@@ -106,4 +105,8 @@ musí zkontrolovat kvalifikovaná osoba.
 - **Enter** nebo **mezerník** aktivuje tlačítka a zaškrtávací políčka; **Enter** otevírá odkazy.
 - V železniční mapě šipky posouvají mapu, **+** a **−** mění měřítko a **0** ukáže celou síť. **Tab** přejde na tratě
   vašich projektů a **Enter** projekt otevře. Každou jinou trať a stanici najde vyhledávací pole.
+- V seznamu souborů a předání **Tab** zastaví jen jednou. Uvnitř se pohybují šipky, **Home** a **End** nebo první
+  písmena názvu; **Enter** řádek otevře.
+- Příkaz, který teď není k dispozici, je šedý. Lze na něj přejít klávesou **Tab** a nápověda řekne, proč.
+- V dialogu, který něco maže, je zaměřené tlačítko **Ponechat**, takže **Enter** nic nesmaže.
 - **Esc** zavře dialog a seznam hledání a opustí trať vybranou v mapě.

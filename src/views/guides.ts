@@ -2,7 +2,7 @@
 import { api } from '../api';
 import { guides } from '../content/guides';
 import type { Guide, GuideAction } from '../content/types';
-import { clear, h, md, toast } from '../dom';
+import { clear, h, md, redraw, toast } from '../dom';
 import { czechOf, fmt, lang, loc, plural, t } from '../i18n';
 import { icon } from '../icons';
 import { errorText, manualUrl, openUrl, saveSettings, store, tool, toolState, workspacePath } from '../state';
@@ -39,7 +39,7 @@ function guideList(): View {
   render();
   return {
     el: h('div', { class: 'view guides' }, h('header', { class: 'view-head' }, h('div', null, h('h1', null, d.guides.title), h('p', { class: 'lead' }, d.guides.lead))), list),
-    update: render,
+    update: () => redraw(list, render),
   };
 }
 
@@ -71,7 +71,7 @@ function guideDetail(g: Guide): View {
     }
   }
 
-  const actionButton = (a: GuideAction): HTMLElement | null => {
+  const actionButton = (a: GuideAction, main: boolean): HTMLElement | null => {
     switch (a.kind) {
       case 'install': {
         const tl = tool(a.tool);
@@ -82,13 +82,13 @@ function guideDetail(g: Guide): View {
         if (!tl) return null;
         const s = toolState(tl);
         return h('button', {
-          class: 'btn small primary', type: 'button',
+          class: `btn small${main ? ' primary' : ''}`, type: 'button',
           onclick: () => (s.canLaunch ? api.launchTool(tl.id).then(() => toast(fmt(d.tools.launched, { name: tl.name }), 'ok')).catch(err) : navigate('tools')),
         }, icon('play', 14), fmt(d.guides.actionLaunch, { name: tl.name }));
       }
       case 'folder':
         return h('button', {
-          class: 'btn small ghost', type: 'button',
+          class: 'btn small', type: 'button',
           onclick: async () => {
             try {
               await api.ensureWorkspace();
@@ -100,14 +100,14 @@ function guideDetail(g: Guide): View {
         }, icon('open', 14), fmt(d.guides.actionFolder, { folder: a.folder }));
       case 'manual': {
         const url = manualUrl(a.ref.tool, lang(), a.ref.file);
-        return url ? h('button', { class: 'btn small ghost', type: 'button', onclick: () => openUrl(url, (m) => toast(m, 'error')) }, icon('guide', 14), fmt(d.guides.actionManual, { chapter: loc(a.ref.label) })) : null;
+        return url ? h('button', { class: 'btn small', type: 'button', onclick: () => openUrl(url, (m) => toast(m, 'error')) }, icon('guide', 14), fmt(d.guides.actionManual, { chapter: loc(a.ref.label) })) : null;
       }
       case 'files':
-        return h('a', { class: 'btn small ghost', href: '#/files' }, icon('file', 14), d.guides.actionFiles);
+        return h('a', { class: 'btn small', href: '#/files' }, icon('file', 14), d.guides.actionFiles);
       case 'tools':
-        return h('a', { class: 'btn small ghost', href: '#/tools' }, icon('tools', 14), d.guides.actionTools);
+        return h('a', { class: 'btn small', href: '#/tools' }, icon('tools', 14), d.guides.actionTools);
       case 'settings':
-        return h('a', { class: 'btn small ghost', href: '#/settings' }, icon('settings', 14), d.guides.actionSettings);
+        return h('a', { class: 'btn small', href: '#/settings' }, icon('settings', 14), d.guides.actionSettings);
     }
   };
 
@@ -115,15 +115,19 @@ function guideDetail(g: Guide): View {
     const finished = done(g);
     clear(prog);
     prog.append(progressBar(g));
+    // The first step that is not done is the one to do now; only its program has the filled button
+    const now = g.steps.find((s) => !finished.has(s.id));
     clear(steps);
     g.steps.forEach((s, i) => {
       const isDone = finished.has(s.id);
       const cb = h('input', { type: 'checkbox', checked: isDone, 'aria-label': `${d.guides.stepDone}: ${loc(s.title)}`, onchange: (e: Event) => toggle(s.id, (e.target as HTMLInputElement).checked) });
-      steps.append(h('li', { class: `step${isDone ? ' done' : ''}`, id: `step-${s.id}` },
+      const launch = s === now ? s.actions.find((a) => a.kind === 'launch') : null;
+      steps.append(h('li', { class: `step${isDone ? ' is-done' : ''}`, id: `step-${s.id}`, 'aria-current': s === now ? 'step' : null },
+        icon(isDone ? 'done' : 'waiting', 16),
         h('div', { class: 'step-head' }, h('h3', null, `${i + 1}. ${loc(s.title)}`), h('label', { class: 'check small' }, cb, h('span', null, d.guides.stepDone))),
         h('div', { class: 'step-body' },
           md(loc(s.body)),
-          s.actions.length ? h('div', { class: 'actions' }, ...s.actions.map(actionButton)) : null)));
+          s.actions.length ? h('div', { class: 'actions' }, ...s.actions.map((a) => actionButton(a, a === launch))) : null)));
     });
   };
   render();
@@ -134,6 +138,6 @@ function guideDetail(g: Guide): View {
         h('div', null, h('a', { class: 'back', href: '#/guides' }, '← ', d.guides.title), h('h1', null, loc(g.title)), h('p', { class: 'lead' }, loc(g.summary))),
         h('div', { class: 'head-actions' }, prog, h('button', { class: 'btn', type: 'button', onclick: reset }, icon('refresh'), d.guides.reset))),
       steps),
-    update: render,
+    update: () => redraw(steps, render),
   };
 }

@@ -58,6 +58,31 @@ They keep their place and the focus, and their tooltip says why: `unless(why, ac
 instead of `disabled`. A list that is drawn again while something is running goes through `redraw`, which gives the focus
 back.
 
+## Windows for a decision
+
+`modal` and `formDialog` put the buttons in the order of the manual: the main one, the other ways, and last the one that
+changes nothing. The focus goes to the first field, or to the last button. A window that deletes something has no filled
+button, its last button says **Keep** and has the focus. One window at a time: when a file is added from the list of received
+files, that window closes and comes back.
+
+## Keyboard and tooltips
+
+- A list is one stop of Tab; arrows, Home, End and the first letters move in it (`listKeys` and `listEntry`).
+- The focus is drawn also when the program moves it, as soon as somebody uses the keyboard (`data-keys` on `<html>`).
+- Tooltips come from [`src/tip.ts`](../../src/tip.ts): write a `title`, and it appears after 500 ms under the pointer and at
+  once with the keyboard focus. A click on a command that is not available shows its reason.
+
+## Colours of states
+
+Only the sign or the edge has the colour, the words stay in ink. Orange means "check this", red "this did not work", and
+neither is used for a command, so deleting has no red button. Revisions of a file have no colours of their own, their codes
+tell them apart.
+
+## Formulas
+
+The articles of the Academy write formulas as code. [`src/formula.ts`](../../src/formula.ts) sets the symbols in italics and
+numbers, units and functions upright. Names from files, such as `railway=halt`, stay as code.
+
 ## Texts, numbers and units
 
 [`docs/language.md`](https://github.com/surovskyjk/COYPU_UI/blob/main/docs/language.md) of the manual holds the rules and
@@ -90,8 +115,8 @@ four accents and three sets of chart colours. The styles are ready for them; the
 
 ## Not converted yet
 
-The frame, the home screen and **Tools** follow the manual. The other screens keep their older details inside the new frame.
-They change one by one.
+The states follow in the next step: an empty list, work in progress, out of date (a dashed edge and a circular arrow, not
+orange), refused and failed.
 
 ## Pictures of the manual
 

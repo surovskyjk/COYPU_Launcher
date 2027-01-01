@@ -29,7 +29,7 @@ Vozidlo jedoucí rychlostí \`v\` (m/s) obloukem o poloměru \`R\` (m) potřebuj
 
 Pro \`V\` v km/h (\`v = V / 3,6\`) a \`g = 9,81 m/s²\` vychází konstanta \`1500 / (3,6² · 9,81) ≈ 11,8\`:
 
-\`D_eq = 11,8 · V² / R\` (D v mm, V v km/h, R v m)
+\`D_eq = 11,8 · V² / R\` (\`D\` v mm, \`V\` v km/h, \`R\` v m)
 
 ## Nedostatek a přebytek převýšení
 
@@ -74,7 +74,7 @@ A vehicle running at speed \`v\` (m/s) on a radius \`R\` (m) needs a centripetal
 
 With \`V\` in km/h (\`v = V / 3.6\`) and \`g = 9.81 m/s²\` the constant becomes \`1500 / (3.6² · 9.81) ≈ 11.8\`:
 
-\`D_eq = 11.8 · V² / R\` (D in mm, V in km/h, R in m)
+\`D_eq = 11.8 · V² / R\` (\`D\` in mm, \`V\` in km/h, \`R\` in m)
 
 ## Deficiency and excess
 
@@ -119,7 +119,7 @@ Ein Fahrzeug, das mit der Geschwindigkeit \`v\` (m/s) einen Bogen mit dem Radius
 
 Mit \`V\` in km/h (\`v = V / 3,6\`) und \`g = 9,81 m/s²\` ergibt sich die Konstante \`1500 / (3,6² · 9,81) ≈ 11,8\`:
 
-\`D_eq = 11,8 · V² / R\` (D in mm, V in km/h, R in m)
+\`D_eq = 11,8 · V² / R\` (\`D\` in mm, \`V\` in km/h, \`R\` in m)
 
 ## Fehlbetrag und Überschuss
 

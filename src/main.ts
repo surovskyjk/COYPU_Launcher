@@ -6,6 +6,7 @@ import { fmt, fmtDate, lang, LANGS, onLangChange, setLang, suggestLang, t, dictF
 import { icon, logo, type IconName } from './icons';
 import { checkUpdates, errorText, lastChecked, notify, pollRunning, reducedMotion, refreshInfo, store, subscribe, tool } from './state';
 import { applyTheme } from './theme';
+import { initTips } from './tip';
 import { showConsent } from './views/consent';
 import type { View, ViewFactory } from './views/view';
 import { homeView } from './views/home';
@@ -152,6 +153,10 @@ async function boot() {
     current?.update?.();
   });
   window.addEventListener('hashchange', renderRoute);
+  const root = document.documentElement;
+  document.addEventListener('keydown', () => { root.dataset.keys = ''; }, true);
+  document.addEventListener('pointerdown', () => { delete root.dataset.keys; }, true);
+  initTips();
   window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => notify());
 
   api.onProgress((p) => {

@@ -67,7 +67,7 @@ export function toolsView(params: string[] = []): View {
       links.push(h('button', { class: 'link', type: 'button', onclick: () => pickCheckout(tool) }, icon('open', 16), d.tools.devCheckoutSet),
         h('button', { class: 'link', type: 'button', onclick: () => clearCheckout(tool) }, icon('close', 16), d.tools.devCheckoutClear));
     }
-    if (s.installed) links.push(h('button', { class: 'link danger', ...unless(taken, () => uninstall(tool)) }, icon('delete', 16), d.tools.uninstall));
+    if (s.installed) links.push(h('button', { class: 'link', ...unless(taken, () => uninstall(tool)) }, icon('delete', 16), d.tools.uninstall));
 
     const help: Record<string, string> = {
       notPublic: d.tools.notPublicHelp,
@@ -191,10 +191,10 @@ export function toolsView(params: string[] = []): View {
     const fc = d.tools.fileCheck;
     const text = check.verdict === 'verified' ? fmt(fc.verified, { name: check.assetName }) : check.verdict === 'mismatch' ? fc.mismatch : fc.unknown;
     const buttons = check.verdict === 'mismatch'
-      ? [{ value: 'cancel' as const, label: d.common.close, kind: 'primary' as const }]
+      ? [{ value: 'cancel' as const, label: d.common.close }]
       : check.verdict === 'verified'
-        ? [{ value: 'cancel' as const, label: d.common.cancel }, { value: 'install' as const, label: d.tools.install, kind: 'primary' as const }]
-        : [{ value: 'cancel' as const, label: d.common.cancel, kind: 'primary' as const }, { value: 'install' as const, label: fc.installAnyway, kind: 'danger' as const }];
+        ? [{ value: 'install' as const, label: d.tools.install, kind: 'main' as const }, { value: 'cancel' as const, label: d.common.cancel }]
+        : [{ value: 'install' as const, label: fc.installAnyway, kind: 'loss' as const }, { value: 'cancel' as const, label: d.common.cancel }];
     const answer = await modal({
       title: fc.title,
       body: [
@@ -223,7 +223,7 @@ export function toolsView(params: string[] = []): View {
         h('p', null, fmt(d.tools.confirmUninstall, { name: tool.name })),
         ...(tool.carryOver.length ? [h('p', { class: 'verdict unknown' }, icon('warning', 18), h('span', null, fmt(d.tools.uninstallAlso, { list: tool.carryOver.join(', ') })))] : []),
       ],
-      buttons: [{ value: 'no', label: d.common.cancel, kind: 'primary' }, { value: 'yes', label: d.tools.uninstall, kind: 'danger' }],
+      buttons: [{ value: 'yes', label: `${d.tools.uninstall} ${tool.name}`, kind: 'loss' }, { value: 'no', label: d.common.keep }],
     });
     if (answer !== 'yes') return;
     try {

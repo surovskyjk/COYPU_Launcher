@@ -22,6 +22,7 @@ export const cs: Dict = {
     open: 'Otevřít',
     close: 'Zavřít',
     cancel: 'Zrušit',
+    keep: 'Ponechat',
     continue: 'Pokračovat',
     back: 'Zpět',
     next: 'Další',
@@ -409,6 +410,12 @@ export const cs: Dict = {
       resolve: 'Konflikt vyřešen',
       accepted: 'Přijatá upozornění: {w}',
     },
+    /** Why a command is not available */
+    why: {
+      conflict: 'Nejprve vyberte, která změna platí.',
+      locked: 'Historii teď nelze měnit. Důvod je nahoře na obrazovce.',
+      notShared: 'Nejprve soubor sdílejte.',
+    },
     conflictBox: {
       title: 'Dva lidé změnili tento soubor ve stejnou chvíli',
       help: 'Vyberte změnu, která platí. Verze z té druhé zůstanou uložené a budou označené jako odložené.',
@@ -625,6 +632,7 @@ export const cs: Dict = {
     autoCheck: 'Při spuštění launcheru kontrolovat nová vydání',
     autoCheckHelp: 'Odešle dotaz na GitHub (api.github.com), bez účtu, bez přihlášení a bez osobních údajů.',
     keepPrevious: 'Ponechat předchozí verzi každého nástroje pro návrat',
+    look: 'Vzhled',
     theme: 'Motiv',
     themeAuto: 'Podle systému',
     themeLight: 'Světlý',
@@ -649,6 +657,8 @@ export const cs: Dict = {
   about: {
     title: 'O aplikaci',
     version: 'Verze {v}',
+    role: 'Nástroje rodiny COYPU, projekty a soubory na jednom místě',
+    animal: 'Coypu je anglicky nutrie.',
     license: 'COYPU Launcher je svobodný software pod licencí MIT.',
     privacyTitle: 'Informace o ochraně soukromí',
     privacy: [

@@ -1,7 +1,7 @@
 // Projects: the list of projects on this computer, and one project with its files, states and history.
 import { open } from '@tauri-apps/plugin-dialog';
 import { api, isAppError, type Container, type HistoryEvent, type ProjectIssue, type ProjectView, type RecentProject, type SourceView, type Transmittal, type Version, type WorkingFile } from '../api';
-import { clear, h, modal, toast } from '../dom';
+import { clear, h, listEntry, listKeys, modal, redraw, toast, unless } from '../dom';
 import { fmt, fmtBytes, fmtDate, plural, t } from '../i18n';
 import { icon } from '../icons';
 import { latest, STAGES, usedIn } from '../projects';
@@ -43,7 +43,7 @@ function listView(): View {
       h('code', { class: 'path' }, p.path),
       h('small', { class: 'muted' }, fmt(d.opened, { d: fmtDate(p.openedAt, true) }))),
     h('div', { class: 'actions' },
-      h('button', { class: 'btn primary', type: 'button', onclick: () => navigate(projectLink(p.path)) }, t().common.open),
+      h('button', { class: 'btn', type: 'button', 'aria-label': `${t().common.open} ${p.name}`, onclick: () => navigate(projectLink(p.path)) }, t().common.open),
       h('button', { class: 'icon-btn', type: 'button', title: t().common.openFolder, 'aria-label': `${t().common.openFolder}: ${p.name}`, onclick: () => api.openFolder(p.path).catch(err) }, icon('open', 17)),
       h('button', { class: 'icon-btn', type: 'button', title: d.forget, 'aria-label': `${d.forget}: ${p.name}`, onclick: () => forget(p) }, icon('close', 17))));
 
@@ -120,9 +120,13 @@ function projectView(path: string, selectedId: string | null): View {
   const builderReady = () => { const b = tool('builder'); return !!b && toolState(b).canLaunch; };
   let builderWas = builderReady();
 
+  listKeys(list);
+  listKeys(sent);
+
   const renderHead = () => {
     clear(head);
     const p = project;
+    const wait = p ? null : t().common.loading;
     head.append(
       h('div', null,
         h('a', { class: 'back', href: '#/projects' }, `← ${d.back}`),
@@ -130,10 +134,10 @@ function projectView(path: string, selectedId: string | null): View {
         p?.description ? h('p', { class: 'lead' }, p.description) : null,
         h('code', { class: 'path' }, path)),
       h('div', { class: 'head-actions' },
-        h('button', { class: 'btn', type: 'button', disabled: !p, onclick: () => act(add) }, icon('add', 16), d.add),
+        h('button', { class: 'btn', ...unless(wait, () => act(add)) }, icon('add', 16), d.add),
         h('div', { class: 'head-links' },
-          h('button', { class: 'link', type: 'button', disabled: !p, onclick: () => act(() => editProject(project!)) }, icon('edit', 15), d.details),
-          h('button', { class: 'link', type: 'button', disabled: !p, onclick: verify }, icon('verify', 15), d.verify),
+          h('button', { class: 'link', ...unless(wait, () => act(() => editProject(project!))) }, icon('edit', 15), d.details),
+          h('button', { class: 'link', ...unless(wait, verify) }, icon('verify', 15), d.verify),
           h('button', { class: 'link', type: 'button', onclick: () => api.openFolder(path).catch(err) }, icon('open', 15), t().common.openFolder),
           h('button', { class: 'link', type: 'button', onclick: () => load() }, icon('refresh', 15), d.refresh))));
   };
@@ -169,6 +173,7 @@ function projectView(path: string, selectedId: string | null): View {
             ...STAGES.map((s) => { const v = latest(c, s); return v ? h('span', { class: `rev rev-${s}`, title: d.state[s] }, v.revision) : null; }),
             flag(c)))));
     }
+    listEntry(list);
   };
 
   const renderSent = () => {
@@ -178,7 +183,7 @@ function projectView(path: string, selectedId: string | null): View {
     const x = d.transmittal;
     sentHead.append(
       h('button', { class: 'btn small', type: 'button', onclick: () => act(handOver) }, icon('add', 14), x.add),
-      h('button', { class: 'btn small ghost', type: 'button', onclick: () => act(() => checkReceived(project!)) }, icon('verify', 14), x.check));
+      h('button', { class: 'btn small', type: 'button', onclick: () => act(() => checkReceived(project!)) }, icon('verify', 14), x.check));
     if (!project.transmittals.length) sent.append(h('p', { class: 'muted' }, x.none));
     for (const s of project.transmittals) {
       const active = s.id === selected;
@@ -188,6 +193,7 @@ function projectView(path: string, selectedId: string | null): View {
           h('small', null, `${s.to}, ${fmtDate(s.time)}, ${plural(x.files, s.items.length)}`),
           s.receipts.length ? h('span', { class: 'revs' }, h('span', { class: 'pill small good' }, x.confirmed)) : null)));
     }
+    listEntry(sent);
   };
 
   const stageBox = (c: Container, s: (typeof STAGES)[number]) => {
@@ -248,22 +254,24 @@ function projectView(path: string, selectedId: string | null): View {
       return;
     }
     const p = project;
-    const stuck = c.locked || c.conflict.length > 0;
+    const stuck = c.conflict.length ? d.why.conflict : c.locked ? d.why.locked : null;
+    const changed = !stuck && working?.id === c.id && !!working.file.changed;
     const newest = c.versions.filter((v) => !v.setAside).at(-1);
     const used = usedIn(p, c.id);
     const actions: (HTMLElement | null)[] = [
       BUILDER_TYPES.includes(c.typeKey)
-        ? h('button', { class: 'btn', type: 'button', disabled: !builderReady(), title: builderReady() ? null : t().errors.no_checkout, onclick: () => openInBuilder(c) }, icon('model', 16), fmt(t().tools.openWith, { name: 'COYPU Builder' }))
+        ? h('button', { class: 'btn', ...unless(builderReady() ? null : t().errors.no_checkout, () => openInBuilder(c)) }, icon('model', 16), fmt(t().tools.openWith, { name: 'COYPU Builder' }))
         : null,
-      h('button', { class: 'btn', type: 'button', disabled: stuck, onclick: () => act(() => recordVersion(p, c, working?.id === c.id ? working.file : null)) }, icon('add', 16), d.actions.record),
-      h('button', { class: 'btn', type: 'button', disabled: stuck, onclick: () => act(() => moveOn(p, c, 'shared')) }, icon('export', 16), d.actions.share),
-      h('button', { class: 'btn', type: 'button', disabled: stuck || !latest(c, 'shared'), onclick: () => act(() => moveOn(p, c, 'published')) }, icon('check', 16), d.actions.publish),
-      h('button', { class: 'btn ghost', type: 'button', disabled: stuck, onclick: () => act(() => editDetails(p, c)) }, icon('edit', 16), d.actions.edit),
+      // The one filled button: the working file holds changes that no version has yet
+      h('button', { class: `btn${changed ? ' primary' : ''}`, ...unless(stuck, () => act(() => recordVersion(p, c, working?.id === c.id ? working.file : null))) }, icon('add', 16), d.actions.record),
+      h('button', { class: 'btn', ...unless(stuck, () => act(() => moveOn(p, c, 'shared'))) }, icon('export', 16), d.actions.share),
+      h('button', { class: 'btn', ...unless(stuck ?? (latest(c, 'shared') ? null : d.why.notShared), () => act(() => moveOn(p, c, 'published'))) }, icon('check', 16), d.actions.publish),
+      h('button', { class: 'btn', ...unless(stuck, () => act(() => editDetails(p, c))) }, icon('edit', 16), d.actions.edit),
       // Others may refer to the name of a shared file, so it stays; two files with one name are the exception
       c.versions.every((v) => v.stage === 'wip') || p.issues.some((i) => i.code === 'duplicateName' && i.container === c.id)
-        ? h('button', { class: 'btn ghost', type: 'button', disabled: stuck, onclick: () => act(() => renameContainer(p, c)) }, icon('edit', 16), d.actions.rename)
+        ? h('button', { class: 'btn', ...unless(stuck, () => act(() => renameContainer(p, c))) }, icon('edit', 16), d.actions.rename)
         : null,
-      h('button', { class: 'btn ghost', type: 'button', onclick: () => api.containerReveal(path, c.id, null).catch(err) }, icon('open', 16), t().common.reveal),
+      h('button', { class: 'btn', type: 'button', onclick: () => api.containerReveal(path, c.id, null).catch(err) }, icon('open', 16), t().common.reveal),
     ];
     const archived = c.versions.filter((v) => v.state === 'archived' && !v.setAside).length;
     const col = d.col;
@@ -300,27 +308,30 @@ function projectView(path: string, selectedId: string | null): View {
     h('p', null, d.conflictBox.help),
     h('ul', { class: 'plain' }, ...c.conflict.map((e) => h('li', { class: 'end' },
       h('div', null, h('strong', null, eventText(e)), h('br'), h('small', { class: 'muted' }, `${e.author}, ${fmtDate(e.time, true)}`), e.note && !['describe', 'rename'].includes(e.kind) ? h('div', null, e.note) : null),
-      h('button', { class: 'btn small', type: 'button', disabled: c.locked, onclick: () => act(async () => {
+      h('button', { class: 'btn small', ...unless(c.locked ? d.why.locked : null, () => act(async () => {
         if (!store.info.settings.authorName && !(await askName())) return null;
         const p = await api.containerResolve(path, c.id, c.heads, e.id);
         toast(d.conflictBox.done, 'ok');
         return p;
-      }) }, d.conflictBox.choose)))));
+      })) }, d.conflictBox.choose)))));
 
   const render = () => {
-    renderHead();
+    redraw(head, renderHead);
     renderIssues();
-    renderList();
-    renderSent();
-    renderPanel();
+    renderSide();
+    redraw(panel, renderPanel);
+  };
+
+  const renderSide = () => {
+    redraw(list, renderList);
+    redraw(sent, renderSent);
   };
 
   function select(id: string) {
     selected = id;
     // The address follows, so the back button and a language change return here
     history.replaceState(null, '', `#/${projectLink(path, id)}`);
-    renderList();
-    renderSent();
+    renderSide();
     renderPanel();
     loadWorking();
   }
@@ -332,7 +343,7 @@ function projectView(path: string, selectedId: string | null): View {
       const file = await api.containerWorking(path, id);
       if (disposed || id !== selected) return;
       working = { id, file };
-      renderPanel();
+      redraw(panel, renderPanel);
     } catch (e) {
       if (!disposed) err(e);
     }
@@ -402,7 +413,7 @@ function projectView(path: string, selectedId: string | null): View {
       await modal({
         title: d.verifyTitle,
         body: [h('p', null, d.verifyHelp), h('ul', null, ...r.problems.map((x) => h('li', null, h('code', null, `${x.name} ${x.revision}`), ' – ', d.problem[x.code])))],
-        buttons: [{ value: 'ok', label: t().common.close, kind: 'primary' }],
+        buttons: [{ value: 'ok', label: t().common.close }],
       });
     } catch (e) {
       err(e);
@@ -435,7 +446,7 @@ function projectView(path: string, selectedId: string | null): View {
     update() {
       if (builderReady() !== builderWas) {
         builderWas = builderReady();
-        renderPanel();
+        redraw(panel, renderPanel);
       }
     },
     destroy() {

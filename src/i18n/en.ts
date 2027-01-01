@@ -21,6 +21,7 @@ export const en = {
     open: 'Open',
     close: 'Close',
     cancel: 'Cancel',
+    keep: 'Keep',
     continue: 'Continue',
     back: 'Back',
     next: 'Next',
@@ -408,6 +409,12 @@ export const en = {
       resolve: 'Conflict solved',
       accepted: 'Accepted warnings: {w}',
     },
+    /** Why a command is not available */
+    why: {
+      conflict: 'Choose first which change applies.',
+      locked: 'The history cannot be changed now. The reason is at the top of the screen.',
+      notShared: 'Share the file first.',
+    },
     conflictBox: {
       title: 'Two people changed this file at the same time',
       help: 'Choose the change that counts. The versions of the other one are kept and marked as set aside.',
@@ -624,6 +631,7 @@ export const en = {
     autoCheck: 'Check for new releases when the launcher starts',
     autoCheckHelp: 'Sends a request to GitHub (api.github.com), without an account, without signing in and without personal data.',
     keepPrevious: 'Keep the previous version of each tool, so that you can go back to it',
+    look: 'Appearance',
     theme: 'Theme',
     themeAuto: 'Same as the system',
     themeLight: 'Light',
@@ -648,6 +656,8 @@ export const en = {
   about: {
     title: 'About',
     version: 'Version {v}',
+    role: 'The tools of the COYPU family, projects and files in one place',
+    animal: 'A coypu is a large rodent that lives by the water, also called nutria.',
     license: 'COYPU Launcher is free software under the MIT License.',
     privacyTitle: 'Privacy notice',
     privacy: [

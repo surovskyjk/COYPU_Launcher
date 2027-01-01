@@ -15,7 +15,7 @@ používá a kolik jeho kroků máte hotových.
 | **Z OpenStreetMap do mapy jízdních dob** | Hlavní řetězec: najdete trať v COYPU Feeder, proložíte a exportujete její osu, v COYPU Speed navrhnete převýšení, spočítáte rychlosti a jízdní doby a v COYPU Karto trať vykreslíte do mapy jízdních dob. |
 | **Trať v COYPU Builder** | Otevřete osu nebo projekt COYPU Speed v COYPU Builder a prohlédnete si trať ve 3D. |
 | **Dotčené pozemky v COYPU Cadastre** | Najdete pozemky katastru, kterých se stavba dotýká, a exportujete výsledky; správně naložíte s osobními údaji vlastníků. |
-| **COYPU Designer — připravujeme** | Co bude plánovaný nástroj pro železniční spodek umět. |
+| **COYPU Designer — připravujeme** | Co bude plánovaný nástroj pro železniční spodek a svršek umět. |
 
 ![Návod krok za krokem](../img/cs/10-guide-osm-to-map.png)
 
@@ -27,7 +27,8 @@ rozhraní, a nabízí tlačítka pro daný krok:
 - **Příručka: …** — otevře odpovídající kapitolu příručky nástroje na GitHubu;
 - **Otevřít Soubory**, **Otevřít Nástroje**, **Otevřít Nastavení** — přepnou na danou obrazovku launcheru.
 
-Po dokončení kroku zaškrtněte **Označit jako hotové**. Postup se ukládá v tomto počítači (v nastavení
+Modře podložený je první krok, který ještě není hotový. Po dokončení kroku zaškrtněte **Označit jako hotové**; vedle
+něj se objeví znak hotového kroku. Postup se ukládá v tomto počítači (v nastavení
 launcheru), launcher tedy můžete zavřít a pokračovat později. **Začít znovu** zruší zaškrtnutí celého návodu.
 
 Návody popisují nástroje ve stavu, v jakém byly vydány v době vydání launcheru. Pokud se rozhraní nástroje

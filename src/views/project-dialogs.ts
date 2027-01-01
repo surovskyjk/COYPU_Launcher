@@ -116,7 +116,7 @@ function nameFields(p: ProjectView, start: Record<string, string>) {
   const inputs = p.fields.map(({ name, width }) => ({
     name,
     field: field(labels[name] ?? name, {
-      value: name === 'project' ? p.code : start[name] ?? '', disabled: name === 'project', max: width ?? 24, required: true, mono: true,
+      value: name === 'project' ? p.code : start[name] ?? '', fixed: name === 'project', max: width ?? 24, required: true, mono: true,
       suggestions: name === 'project' || name === 'number' ? [] : usedValues(p, name), onInput: () => refresh(name),
     }),
   }));

@@ -46,6 +46,8 @@ import karto24 from './coypu/logo/icon-small/karto.svg';
 import speed24 from './coypu/logo/icon-small/speed.svg';
 import logoLight from './coypu/logo/icon-window/launcher.svg';
 import logoDark from './coypu/logo/icon-window-on-dark/launcher.svg';
+import headLight from './coypu/logo/mark/head.svg';
+import headDark from './coypu/logo/mark/head-on-dark.svg';
 
 /** Icons the manual does not have yet, drawn by its rules: a grid of 24, a line of 1.75 with round ends */
 const own = (path: string) => `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>`;
@@ -105,10 +107,15 @@ export function badge(toolId: string, size: 16 | 24 | 32): HTMLImageElement {
 }
 
 /** The badge of the Launcher in its two drawings; the stylesheet shows the one for the theme. */
-export function logo(size: number): HTMLElement {
+export const logo = (size: number) => twoDrawings(logoLight, logoDark, size);
+
+/** The head of the coypu, with the orange teeth. It belongs only to the About screen. */
+export const head = (size: number) => twoDrawings(headLight, headDark, size);
+
+function twoDrawings(light: string, dark: string, size: number): HTMLElement {
   const box = document.createElement('span');
   box.className = 'logo';
-  for (const [src, name] of [[logoLight, 'on-light'], [logoDark, 'on-dark']]) {
+  for (const [src, name] of [[light, 'on-light'], [dark, 'on-dark']]) {
     const img = document.createElement('img');
     img.src = src;
     img.alt = '';

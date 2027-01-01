@@ -8,8 +8,16 @@
 
 Every change is saved at once.
 
-**Language** — Čeština, English or Deutsch. The same as **Language** at the lower end of the menu. The
-manuals of the tools exist in English and Czech; with German, the launcher opens the English manuals.
+**Appearance**
+
+- **Language** — Čeština, English or Deutsch. The same as **Language** at the lower end of the menu. The
+  manuals of the tools exist in English and Czech; with German, the launcher opens the English manuals.
+- **Theme** — **Same as the system**, **Light** or **Dark**, as in COYPU Speed. The default follows the
+  app mode of Windows (**Settings → Personalisation → Colours**).
+- **Animations** — **Same as the system** (default), **Reduced** or **Off**. Affects the small movements of the
+  interface.
+
+![The home screen in the dark theme](../img/en/01-home-dark.png)
 
 **Updates**
 
@@ -18,14 +26,6 @@ manuals of the tools exist in English and Czech; with German, the launcher opens
   updates**.
 - **Keep the previous version of each tool, so that you can go back to it** — on by default. After an update, the version you
   updated from stays installed and you can switch back to it on the **Tools** screen (**Use this version**).
-
-**Theme** — **Same as the system**, **Light** or **Dark**, as in COYPU Speed. The default follows the
-app mode of Windows (**Settings → Personalisation → Colours**).
-
-![The home screen in the dark theme](../img/en/01-home-dark.png)
-
-**Animations** — **Same as the system** (default), **Reduced** or **Off**. Affects the small
-movements of the interface.
 
 **Source code of COYPU Builder** — the folder of a COYPU Builder git checkout the launcher starts Builder
 from (see [Home and tools](02-home-and-tools.md#coypu-builder-from-a-source-checkout)). **Change…** chooses
@@ -105,4 +105,8 @@ the COYPU tools must be checked by a qualified person.
 - On the railway map, the arrow keys move the map, **+** and **−** change the scale and **0** shows the whole network.
   **Tab** goes to the lines of your projects, **Enter** opens the project. The search field finds every other line and
   station.
+- In the lists of files and transmittals, **Tab** stops only once. Inside, the arrow keys, **Home** and **End** or the
+  first letters of a name move; **Enter** opens the row.
+- A command that is not available now is grey. **Tab** still reaches it, and its tooltip says why.
+- In a dialog that deletes something, the button **Keep** has the focus, so **Enter** deletes nothing.
 - **Esc** closes a dialog and the list of the search, and leaves a line chosen on the map.
