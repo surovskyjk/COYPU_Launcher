@@ -12,7 +12,7 @@ export const alignmentGeometry: Article = {
   summary: {
     cs: 'Tři základní prvky směrového řešení, proč jsou potřeba přechodnice ve tvaru klotoidy a čím se proložená osa liší od lomené čáry z OpenStreetMap.',
     en: 'The three building blocks of a horizontal alignment, why clothoid transitions are needed, and how a fitted alignment differs from an OpenStreetMap polyline.',
-    de: 'Die drei Grundelemente der Trassierung im Lageplan, warum Übergangsbögen als Klothoiden ausgebildet werden und worin sich eine angepasste Achse von einer OpenStreetMap-Polylinie unterscheidet.',
+    de: 'Die drei Grundelemente der Trassierung im Grundriss, warum Übergangsbögen als Klothoiden ausgebildet werden und worin sich eine angepasste Achse von einer OpenStreetMap-Polylinie unterscheidet.',
   },
   body: {
     cs: `## Tři základní prvky
@@ -105,7 +105,7 @@ Ein typischer Bogen lautet also Gerade → Übergangsbogen → Kreisbogen → Ü
 
 ## Warum Übergangsbögen?
 
-Schließt ein Kreisbogen unmittelbar an eine Gerade an, springt die Krümmung in einem einzigen Punkt von 0 auf \`1/R\`. Ein Zug erfährt dort einen plötzlichen Sprung der Seitenbeschleunigung (\`a = v² / R\`), das Gleis eine stoßartige Querkraft. Auch die Überhöhung – die angehobene äußere Schiene, siehe den Artikel zu Überhöhung und Geschwindigkeit – kann nicht springen, sondern muss über eine Überhöhungsrampe aufgebaut werden. Diese Länge liefert der Übergangsbogen: Krümmung und Überhöhung wachsen gemeinsam, die freie Seitenbeschleunigung nimmt allmählich zu, und ihre zeitliche Änderung (der Ruck) bleibt begrenzt.
+Schließt ein Kreisbogen unmittelbar an eine Gerade an, springt die Krümmung in einem einzigen Punkt von 0 auf \`1/R\`. Ein Zug erfährt dort einen plötzlichen Sprung der Seitenbeschleunigung (\`a = v² / R\`), das Gleis eine stoßartige Querkraft. Auch die Überhöhung – die angehobene äußere Schiene, siehe den Artikel zu Überhöhung und Geschwindigkeit – kann nicht springen, sondern muss über eine Überhöhungsrampe aufgebaut werden. Diese Länge liefert der Übergangsbogen: Krümmung und Überhöhung wachsen gemeinsam, die unausgeglichene Seitenbeschleunigung nimmt allmählich zu, und ihre zeitliche Änderung (der Ruck) bleibt begrenzt.
 
 ## Die Klothoide
 

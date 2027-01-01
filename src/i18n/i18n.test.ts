@@ -103,15 +103,26 @@ describe('the language of the COYPU design manual', () => {
 });
 
 describe('docs/design/german-terms.md', () => {
+  const texts = ['src/i18n/de.ts', ...readdirSync('src/content', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts')).map((f) => `src/content/${f}`)]
+    .map((f) => readFileSync(f, 'utf8'))
+    .join('\n');
+  const page = readFileSync('docs/design/german-terms.md', 'utf8');
+  const column = (text: string, n: number) => text
+    .split('\n')
+    .filter((l) => /^\| (?!Czech|-)/.test(l))
+    .flatMap((l) => l.split('|')[n].split(', ').map((w) => w.trim()));
+
   it('lists only words the program uses', () => {
-    const texts = ['src/i18n/de.ts', ...readdirSync('src/content', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts')).map((f) => `src/content/${f}`)]
-      .map((f) => readFileSync(f, 'utf8'))
-      .join('\n');
-    const words = readFileSync('docs/design/german-terms.md', 'utf8')
-      .split('\n')
-      .filter((l) => /^\| (?!Czech|-)/.test(l))
-      .flatMap((l) => l.split('|')[3].split(', ').map((w) => w.trim()));
+    const words = column(page, 3);
     expect(words.length).toBeGreaterThan(20);
     for (const w of words) expect(texts, w).toContain(w);
+  });
+
+  it('has replaced the words it does not use', () => {
+    // These two also have a meaning of their own: the official kilometres of a line, and a route
+    const words = column(page.split('## Still to be confirmed')[0], 4).filter((w) => !['Kilometrierung', 'Trasse'].includes(w));
+    expect(words.length).toBeGreaterThan(10);
+    // "(Tangentenabrückung)" stays beside Abrückmaß, so a word counts only from its beginning
+    for (const w of words) expect(texts, w).not.toMatch(new RegExp(`(?<![A-Za-zäöüß])${w}`));
   });
 });
