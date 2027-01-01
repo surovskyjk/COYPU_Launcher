@@ -67,7 +67,7 @@ export const glossaryEntries: GlossaryEntry[] = [
       de: 'Technische Einheit des Katasters; eine Gemeinde besteht aus einer oder mehreren Katastralgemeinden.',
     },
   },
-  { cs: 'kilometrická poloha', en: 'kilometre position (kilometrage)', de: 'Kilometrierung (Streckenkilometer)' },
+  { cs: 'kilometrická poloha', en: 'kilometre position (kilometrage)', de: 'Streckenkilometer (Bahnkilometer)' },
   {
     cs: 'klotoida',
     en: 'clothoid',
@@ -152,12 +152,12 @@ export const glossaryEntries: GlossaryEntry[] = [
   },
   {
     cs: 'niveleta',
-    en: 'grade line (vertical alignment)',
+    en: 'vertical alignment (grade line)',
     de: 'Gradiente',
     note: {
       cs: 'Výškové vedení osy koleje: sklony a výškové oblouky podél staničení.',
       en: 'Height of the track along the chainage: gradients and vertical curves.',
-      de: 'Höhenverlauf der Gleisachse entlang der Stationierung: Neigungen und Ausrundungen.',
+      de: 'Höhenverlauf der Gleisachse entlang der Kilometrierung: Neigungen und Ausrundungen.',
     },
   },
   { cs: 'normálový příčný řez', en: 'typical cross-section', de: 'Regelquerschnitt' },
@@ -195,7 +195,7 @@ export const glossaryEntries: GlossaryEntry[] = [
   {
     cs: 'parcela',
     en: 'parcel',
-    de: 'Parzelle (Flurstück)',
+    de: 'Flurstück (Parzelle)',
     note: {
       cs: 'Pozemek vymezený v katastrální mapě a označený parcelním číslem v rámci katastrálního území.',
       en: 'Piece of land delimited in the cadastral map and numbered within its cadastral area.',
@@ -304,7 +304,7 @@ export const glossaryEntries: GlossaryEntry[] = [
       de: 'In Promille angegeben: Meter Höhenunterschied je 1 000 m Länge.',
     },
   },
-  { cs: 'směrové řešení', en: 'horizontal alignment', de: 'Trassierung im Lageplan' },
+  { cs: 'směrové poměry (směrové řešení)', en: 'horizontal alignment', de: 'Trassierung im Grundriss (im Lageplan)' },
   { cs: 'souřadnicový referenční systém', en: 'coordinate reference system (CRS)', de: 'Koordinatenreferenzsystem (KRS)' },
   {
     cs: 'spojitost (C0, C1, C2)',
@@ -329,7 +329,7 @@ export const glossaryEntries: GlossaryEntry[] = [
   {
     cs: 'staničení',
     en: 'chainage (stationing)',
-    de: 'Stationierung',
+    de: 'Kilometrierung (Stationierung)',
     note: {
       cs: 'Vzdálenost měřená po ose od počátku; v nástrojích COYPU v absolutních metrech.',
       en: 'Distance measured along the centreline from the start; in absolute metres in the COYPU tools.',

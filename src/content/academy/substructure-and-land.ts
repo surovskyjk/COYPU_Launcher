@@ -12,7 +12,7 @@ export const substructureAndLand: Article = {
   summary: {
     cs: 'Co leží pod kolejí a proč na tom záleží, jak český katastr nemovitostí popisuje pozemky, které železnice potřebuje, a proč jsou údaje o vlastnících osobními údaji.',
     en: 'What lies beneath the track and why it matters, how the Czech cadastre describes the land a railway needs, and why owner data are personal data.',
-    de: 'Was unter dem Gleis liegt und warum es zählt, wie der tschechische Kataster die Grundstücke beschreibt, die eine Bahn braucht, und warum Eigentümerdaten personenbezogene Daten sind.',
+    de: 'Was unter dem Gleis liegt und warum es zählt, wie das tschechische Kataster die Grundstücke beschreibt, die eine Bahn braucht, und warum Eigentümerdaten personenbezogene Daten sind.',
   },
   body: {
     cs: `## Železniční svršek a spodek
@@ -31,7 +31,7 @@ Zatížení od každé nápravy roznášejí kolejnice, pražce a štěrkové lo
 - **Voda**: nasycené jemnozrnné zeminy ztrácejí pevnost a pod provozem mohou být vytlačovány do štěrkového lože. Příčný sklon pláně a funkční odvodnění drží vodu stranou.
 - **Mráz**: namrzavé zeminy při zamrzání zvětšují objem a při tání měknou. Konstrukční vrstvy dostatečné tloušťky takové zeminy před promrzáním chrání.
 
-Zemní těleso musí být také stabilní: svahy náspů a zářezů se navrhují proti sesuvu a náspy časem sedají. K návrhu a posouzení železničního spodku má sloužit plánovaný nástroj COYPU Designer, který zatím není k dispozici.
+Zemní těleso musí být také stabilní: svahy náspů a zářezů se navrhují proti sesuvu a náspy časem sedají. K návrhu a posouzení železničního spodku a svršku má sloužit plánovaný nástroj COYPU Designer, který zatím není k dispozici.
 
 ## Pozemky a katastr nemovitostí
 
@@ -62,7 +62,7 @@ The load of each axle is spread by the rails, the sleepers and the ballast until
 - **Water**: saturated fine-grained soils lose strength and can be pumped up into the ballast under traffic. A cross-fall of the formation and working drainage keep the water away.
 - **Frost**: frost-susceptible soils heave when they freeze and soften when they thaw. Protective layers of sufficient thickness keep the frost out of such soils.
 
-The earthworks must also stay stable: slopes of embankments and cuttings are designed against sliding, and embankments settle over time. The planned COYPU Designer, which is not available yet, is intended for the design and analysis of railway substructure.
+The earthworks must also stay stable: slopes of embankments and cuttings are designed against sliding, and embankments settle over time. The planned COYPU Designer, which is not available yet, is intended for the design and assessment of the railway substructure and superstructure.
 
 ## Land and the Czech cadastre
 
@@ -93,21 +93,21 @@ Die Last jeder Achse wird über Schienen, Schwellen und Schotter verteilt, bis d
 - **Wasser**: Wassergesättigte feinkörnige Böden verlieren an Festigkeit und können unter Verkehr in das Schotterbett hochgepumpt werden. Ein Quergefälle des Planums und eine funktionierende Entwässerung halten das Wasser fern.
 - **Frost**: Frostempfindliche Böden heben sich beim Gefrieren und erweichen beim Tauen. Ausreichend dicke Schutzschichten halten den Frost von solchen Böden fern.
 
-Der Erdkörper muss außerdem standsicher sein: Böschungen von Dämmen und Einschnitten werden gegen Rutschungen bemessen, und Dämme setzen sich mit der Zeit. Dem Entwurf und der Berechnung des Bahnunterbaus soll das geplante, noch nicht verfügbare Werkzeug COYPU Designer dienen.
+Der Erdkörper muss außerdem standsicher sein: Böschungen von Dämmen und Einschnitten werden gegen Rutschungen bemessen, und Dämme setzen sich mit der Zeit. Entwurf und Nachweis von Unterbau und Oberbau soll das geplante, noch nicht verfügbare Werkzeug COYPU Designer übernehmen.
 
-## Grundstücke und der tschechische Kataster
+## Grundstücke und das tschechische Kataster
 
-Jede neue oder neu trassierte Bahn braucht Grund. In Tschechien werden Grundstücke im **Liegenschaftskataster** (katastr nemovitostí) geführt, den die regionalen Katasterämter unter Leitung des ČÚZK führen. Anders als in Ländern, in denen Kataster und Grundbuch getrennt geführt werden, verbindet er die Katasterkarte mit Angaben zu Eigentümern und Rechten.
+Jede neue oder neu trassierte Bahn braucht Grund. In Tschechien werden Grundstücke im **Liegenschaftskataster** (katastr nemovitostí) geführt, das die regionalen Katasterämter unter Leitung des ČÚZK führen. Anders als in Ländern, in denen Kataster und Grundbuch getrennt geführt werden, verbindet es die Katasterkarte mit Angaben zu Eigentümern und Rechten.
 
 - Das Staatsgebiet ist in **Katastralgemeinden** (katastrální území) gegliedert, jede mit Namen und Zahlencode; eine Gemeinde besteht aus einer oder mehreren davon.
-- Innerhalb einer Katastralgemeinde ist der Boden in **Parzellen** mit Nummern wie 1234/5 aufgeteilt. Bauparzellen (stavební parcely) werden von Grundparzellen (pozemkové parcely) unterschieden.
+- Innerhalb einer Katastralgemeinde ist der Boden in **Flurstücke** (Parzellen) mit Nummern wie 1234/5 aufgeteilt. Bauparzellen (stavební parcely) werden von Grundparzellen (pozemkové parcely) unterschieden.
 - Das Eigentum wird auf dem **Eigentumsblatt** (list vlastnictví, LV) eingetragen: Es nennt die Eigentümer und ihre Anteile, die Liegenschaften und Belastungen wie Dienstbarkeiten (věcná břemena).
 
-Um die betroffenen Parzellen zu ermitteln, wird ein Korridor um die Achse – etwa die Grundfläche des Erdkörpers – mit der Katasterkarte verschnitten. Dauerhaft benötigte Flächen (dauerhafte Inanspruchnahme) werden von nur während des Baus genutzten Flächen (vorübergehende Inanspruchnahme) unterschieden. COYPU Cadastre unterstützt diesen Schritt.
+Um die betroffenen Flurstücke zu ermitteln, wird ein Korridor um die Achse – etwa die Grundfläche des Erdkörpers – mit der Katasterkarte verschnitten. Dauerhaft benötigte Flächen (dauerhafte Inanspruchnahme) werden von nur während des Baus genutzten Flächen (vorübergehende Inanspruchnahme) unterschieden. COYPU Cadastre unterstützt diesen Schritt.
 
 ## Eigentümerdaten sind personenbezogene Daten
 
-Der Kataster ist öffentlich, doch Angaben zu Eigentümern, die natürliche Personen sind – Namen, Anschriften und weitere Kennungen –, sind **personenbezogene Daten** im Sinne der Datenschutz-Grundverordnung (DSGVO). Die öffentliche Zugänglichkeit hebt diesen Schutz nicht auf. Verarbeiten Sie Eigentümerdaten nur für einen festgelegten, rechtmäßigen Zweck, erheben Sie nur, was dieser Zweck erfordert, speichern Sie sie nicht länger als nötig, schützen Sie sie angemessen und geben Sie sie nur an diejenigen weiter, die sie brauchen. Listen von Parzellennummern lassen sich oft ohne Eigentümernamen weitergeben. Zuständige Aufsichtsbehörde in Tschechien ist das Amt für den Schutz personenbezogener Daten (ÚOOÚ). Dieser Artikel ist keine Rechtsberatung.`,
+Das Kataster ist öffentlich, doch Angaben zu Eigentümern, die natürliche Personen sind – Namen, Anschriften und weitere Kennungen –, sind **personenbezogene Daten** im Sinne der Datenschutz-Grundverordnung (DSGVO). Die öffentliche Zugänglichkeit hebt diesen Schutz nicht auf. Verarbeiten Sie Eigentümerdaten nur für einen festgelegten, rechtmäßigen Zweck, erheben Sie nur, was dieser Zweck erfordert, speichern Sie sie nicht länger als nötig, schützen Sie sie angemessen und geben Sie sie nur an diejenigen weiter, die sie brauchen. Listen von Flurstücksnummern lassen sich oft ohne Eigentümernamen weitergeben. Zuständige Aufsichtsbehörde in Tschechien ist das Amt für den Schutz personenbezogener Daten (ÚOOÚ). Dieser Artikel ist keine Rechtsberatung.`,
   },
   sources: [cuzk, gdpr, uoou],
 };

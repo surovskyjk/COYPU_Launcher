@@ -11,11 +11,11 @@ and how many of its steps you have done.
 
 | Guide | What you do |
 |---|---|
-| **First steps** | Set up the launcher, the workspace, the tools and the manuals. |
+| **First steps** | Set up the Launcher, the workspace, the tools and the manuals. |
 | **From OpenStreetMap to a running-time map** | The main chain: find a line in COYPU Feeder, fit and export its alignment, compute cant, speeds and running times in COYPU Speed, and draw the line on a running-time map in COYPU Karto. |
 | **Take the line to COYPU Builder** | Open the alignment or the COYPU Speed project in COYPU Builder and look at the line in 3D. |
 | **Affected land parcels with COYPU Cadastre** | Find the cadastral parcels a construction touches and export the results; handle the owners' personal data correctly. |
-| **COYPU Designer — coming later** | What the planned tool for substructure and superstructure will do. |
+| **COYPU Designer (coming later)** | What the planned tool for substructure and superstructure will do. |
 
 ![A guide, step by step](../img/en/10-guide-osm-to-map.png)
 
@@ -25,14 +25,14 @@ interface, and offers buttons for the step:
 - **Start …** or **Install …** — starts or installs the tool the step needs;
 - **Open …** — opens a workspace folder in Windows Explorer;
 - **Manual: …** — opens the matching chapter of the tool's manual on GitHub;
-- **Open Files**, **Open Tools**, **Open Settings** — switch to that screen of the launcher.
+- **Open Files**, **Open Tools**, **Open Settings** — switch to that screen of the Launcher.
 
 The step with a blue ground is the first one that is not done yet. Tick **Mark as done** when you have finished a step;
 the mark of a finished step appears beside it. Your progress is kept on this computer (in the
-launcher's settings), so you can close the launcher and continue later. **Start over** clears the ticks of
+Launcher's settings), so you can close the Launcher and continue later. **Start over** clears the ticks of
 the guide.
 
-The guides describe the tools as released at the time the launcher was released. If a tool's interface
+The guides describe the tools as released at the time the Launcher was released. If a tool's interface
 differs, its own manual is the reference.
 
 ## Academy
@@ -85,4 +85,4 @@ Official and open sources in five groups: **Open data and maps**, **Czech infras
 (ČSN, EN, TSI) are protected texts; the Academy only names them — consult the current edition from an
 authorised source.
 
-The launcher opens links only to the addresses on its list of allowed sites.
+The Launcher opens links only to the addresses on its list of allowed sites.

@@ -10,7 +10,7 @@ in the **Academy**. Czech, English and German.
 
 ![COYPU Launcher home screen](docs/manual/img/en/01-home.png)
 
-| Tool | What it does | In the launcher |
+| Tool | What it does | In the Launcher |
 |---|---|---|
 | **COYPU Feeder** | OpenStreetMap railway line → C1-continuous alignment, exported as LandXML 1.2 | install, update, start |
 | **COYPU Speed** | Cant, permitted speeds and running-time simulation; `.coypu` projects | install, update, start |
@@ -21,7 +21,7 @@ in the **Academy**. Czech, English and German.
 
 **Projects** supports work by ISO 19650 on your own computer or a shared folder, without a server or an account: files
 are work in progress, shared, published or archived, each with a revision, a check, an approval and a SHA-256, and the
-launcher shows what is out of date. Revisions are handed over with a list and checksums; you send them yourself. See the
+Launcher shows what is out of date. Revisions are handed over with a list and checksums; you send them yourself. See the
 [manual](docs/manual/en/08-projects.md) and the [design](docs/design/project-cde.md).
 
 Repositories that are not public yet are shown as such; a package you received can be installed with
@@ -96,7 +96,7 @@ na kterém nástroje stojí. Česky, anglicky a německy.
 
 ![Úvodní obrazovka COYPU Launcheru](docs/manual/img/cs/01-home.png)
 
-| Nástroj | Co dělá | V launcheru |
+| Nástroj | Co dělá | V Launcheru |
 |---|---|---|
 | **COYPU Feeder** | železniční trať z OpenStreetMap → spojitá osa (C1), export do LandXML 1.2 | instalace, aktualizace, spuštění |
 | **COYPU Speed** | převýšení, dovolené rychlosti a simulace jízdních dob; projekty `.coypu` | instalace, aktualizace, spuštění |
@@ -106,10 +106,10 @@ na kterém nástroje stojí. Česky, anglicky a německy.
 | **COYPU Cadastre** | kontrola vedle modelu: dotčené pozemky z katastru nemovitostí | instalace, aktualizace, spuštění |
 
 **Projekty** podporují práci podle ISO 19650 ve vašem počítači nebo ve sdílené složce, bez serveru a bez účtu: soubory
-jsou rozpracované, sdílené, publikované nebo archivované, každý s revizí, kontrolou, schválením a SHA-256, a launcher
+jsou rozpracované, sdílené, publikované nebo archivované, každý s revizí, kontrolou, schválením a SHA-256, a Launcher
 ukáže, co není aktuální. Revize předáváte se seznamem a kontrolními součty; odesíláte je sami. Viz [příručka](docs/manual/cs/08-projects.md) a [návrh](docs/design/project-cde.md) (anglicky).
 
-Repozitáře, které zatím nejsou veřejné, launcher takto označí; balíček, který jste dostali, nainstalujete
+Repozitáře, které zatím nejsou veřejné, Launcher takto označí; balíček, který jste dostali, nainstalujete
 přes **Nainstalovat ze staženého souboru…**.
 
 ## Instalace

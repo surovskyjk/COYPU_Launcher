@@ -22,7 +22,7 @@ Rozhraní je **česky, anglicky a německy**.
 
 ## Nástroje COYPU
 
-| Nástroj | Co dělá | Stav v launcheru |
+| Nástroj | Co dělá | Stav v Launcheru |
 |---|---|---|
 | **COYPU Feeder** | Z trati v OpenStreetMap proloží spojitou osu; exportuje LandXML 1.2. | instalace, aktualizace, spuštění |
 | **COYPU Speed** | Převýšení, dovolené rychlosti a simulace jízdních dob; ukládá projekty `.coypu`. | instalace, aktualizace, spuštění |
@@ -46,8 +46,8 @@ Ukazují cesty ke složkám testovacího počítače; ve Windows vypadají vaše
 
 ## Obsah
 
-1. [Instalace](01-installation.md) — požadavky, stažení a kontrolní součet, první spuštění, kde launcher
-   ukládá svá data, aktualizace a odebrání launcheru
+1. [Instalace](01-installation.md) — požadavky, stažení a kontrolní součet, první spuštění, kde Launcher
+   ukládá svá data, aktualizace a odebrání Launcheru
 2. [Úvod a nástroje](02-home-and-tools.md) — úvodní obrazovka, instalace, aktualizace, spuštění
    a odinstalace nástrojů, instalace ze souboru, návrat k předchozí verzi, COYPU Builder ze zdrojového kódu
 3. [Soubory](03-files.md) — náhledy os, projektů a tabulek, předání souborů do COYPU Karto a COYPU Builder
@@ -55,7 +55,7 @@ Ukazují cesty ke složkám testovacího počítače; ve Windows vypadají vaše
 5. [Data a složky](05-data-and-folders.md) — pracovní složka a její podsložky, nainstalované nástroje, data
    nástrojů, stažené balíčky
 6. [Nastavení a soukromí](06-settings-and-privacy.md) — jazyk, aktualizace, motiv, animace, odstranění dat
-   launcheru, ochrana soukromí a soulad s předpisy
+   Launcheru, ochrana soukromí a soulad s předpisy
 7. [Řešení potíží](07-troubleshooting.md) — hlášení a co s nimi, jak nahlásit problém
 8. [Projekty](08-projects.md) — projekt jako složka: stavy, revize, kontrola a schválení, historie, spolupráce,
    co není aktuální

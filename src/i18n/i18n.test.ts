@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { cs } from './cs';
 import { de } from './de';
@@ -98,5 +99,19 @@ describe('the language of the COYPU design manual', () => {
       expect(v, k).not.toMatch(/\b(NOT|NICHT|NEODPOVÍDÁ|POZOR|WARNING|ACHTUNG)\b/);
       expect(v, k).not.toMatch(/[⌀≐▲▼▸]|\.\.\./);
     }
+  });
+});
+
+describe('docs/design/german-terms.md', () => {
+  it('lists only words the program uses', () => {
+    const texts = ['src/i18n/de.ts', ...readdirSync('src/content', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts')).map((f) => `src/content/${f}`)]
+      .map((f) => readFileSync(f, 'utf8'))
+      .join('\n');
+    const words = readFileSync('docs/design/german-terms.md', 'utf8')
+      .split('\n')
+      .filter((l) => /^\| (?!Czech|-)/.test(l))
+      .flatMap((l) => l.split('|')[3].split(', ').map((w) => w.trim()));
+    expect(words.length).toBeGreaterThan(20);
+    for (const w of words) expect(texts, w).toContain(w);
   });
 });

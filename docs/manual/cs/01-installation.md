@@ -7,7 +7,7 @@
 - Windows 10 nebo Windows 11, 64bitové.
 - Microsoft Edge WebView2 Runtime. Je součástí aktuálních Windows; pokud chybí, instalátor ho stáhne od
   Microsoftu.
-- Připojení k internetu pro stažení nástrojů a kontrolu aktualizací. Bez něj launcher dál spouští už
+- Připojení k internetu pro stažení nástrojů a kontrolu aktualizací. Bez něj Launcher dál spouští už
   nainstalované nástroje, zobrazuje náhledy souborů, návody i Akademii a umí nainstalovat balíček nástroje,
   který jste do počítače zkopírovali.
 - Žádná práva správce. Launcher i nástroje, které instaluje, se instalují jen pro váš uživatelský účet.
@@ -39,7 +39,7 @@
 
 ## První spuštění
 
-Při prvním spuštění launcher zobrazí uvítací okno. Dokud jej nepotvrdíte, nic se nikam neodesílá.
+Při prvním spuštění Launcher zobrazí uvítací okno. Dokud jej nepotvrdíte, nic se nikam neodesílá.
 
 ![Uvítací okno při prvním spuštění](../img/cs/00-first-start.png)
 
@@ -47,8 +47,8 @@ Při prvním spuštění launcher zobrazí uvítací okno. Dokud jej nepotvrdít
    změníte v seznamu **Jazyk** dole v nabídce vlevo.
 2. **Vaše data zůstávají u vás** — krátké shrnutí ochrany soukromí. **Informace o ochraně soukromí** otevře
    celý text.
-3. **Při spuštění launcheru automaticky kontrolovat nová vydání** — ve výchozím stavu vypnuto. Necháte-li
-   volbu vypnutou, launcher kontaktuje GitHub jen po kliknutí na **Zkontrolovat aktualizace**; zapnutá volba
+3. **Při spuštění Launcheru automaticky kontrolovat nová vydání** — ve výchozím stavu vypnuto. Necháte-li
+   volbu vypnutou, Launcher kontaktuje GitHub jen po kliknutí na **Zkontrolovat aktualizace**; zapnutá volba
    kontroluje při každém spuštění. Kontrola je anonymní dotaz HTTPS na GitHub; viz
    [Nastavení a soukromí](06-settings-and-privacy.md).
 4. **Vaše pracovní složka COYPU** — složka, kde se potkávají vstupy a výstupy všech nástrojů. Výchozí je
@@ -56,7 +56,7 @@ Při prvním spuštění launcher zobrazí uvítací okno. Dokud jej nepotvrdít
 5. Klikněte na **Začít**. Launcher vytvoří podsložky pracovní složky (viz [Data a složky](05-data-and-folders.md))
    a otevře úvodní obrazovku.
 
-## Kde launcher ukládá svá data
+## Kde Launcher ukládá svá data
 
 | Co | Kde (výchozí) |
 |---|---|
@@ -70,21 +70,21 @@ Při prvním spuštění launcher zobrazí uvítací okno. Dokud jej nepotvrdít
 
 Pracovní složku, nainstalované nástroje a stažené balíčky najdete i s velikostí na obrazovce **Data a složky**.
 
-## Aktualizace launcheru
+## Aktualizace Launcheru
 
 Když je kontrola aktualizací zapnutá (nebo po kliknutí na **Zkontrolovat aktualizace**), ukáže úvodní
 obrazovka **Je k dispozici COYPU Launcher &lt;verze&gt;.** s tlačítkem **Stránka vydání**. Z této stránky
 stáhněte nový instalátor, ověřte jej postupem výše a spusťte. Nahradí program; nastavení, nainstalované
 nástroje i pracovní složka zůstanou, jak jsou.
 
-## Odebrání launcheru
+## Odebrání Launcheru
 
-Odinstalátor Windows odebere jen programové soubory. Nainstalované nástroje, nastavení a dočasná data launcheru
-i vaše pracovní složka zůstanou na disku. Chcete-li odstranit vše, co launcher uložil:
+Odinstalátor Windows odebere jen programové soubory. Nainstalované nástroje, nastavení a dočasná data Launcheru
+i vaše pracovní složka zůstanou na disku. Chcete-li odstranit vše, co Launcher uložil:
 
-1. V launcheru otevřete **Nastavení** a klikněte na **Odstranit data launcheru…**. V dialogu zaškrtněte
-   **Odinstalovat také všechny nástroje nainstalované launcherem** a potvrďte tlačítkem **Odstranit data
-   launcheru**. Pracovní složky se launcher nikdy nedotkne.
+1. V Launcheru otevřete **Nastavení** a klikněte na **Odstranit data Launcheru…**. V dialogu zaškrtněte
+   **Odinstalovat také všechny nástroje nainstalované Launcherem** a potvrďte tlačítkem **Odstranit data
+   Launcheru**. Pracovní složky se Launcher nikdy nedotkne.
 2. Odinstalujte **COYPU Launcher** v **Nastavení Windows → Aplikace → Nainstalované aplikace**.
    V odinstalátoru zaškrtněte **Smazat data aplikace**, aby se odstranila i data webového zobrazení.
 3. Pokud chcete, smažte pracovní složku sami — obsahuje vaše vlastní projekty.
