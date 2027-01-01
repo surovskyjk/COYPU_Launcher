@@ -240,7 +240,7 @@ Agreed with Builder in its page
   in `client/addons/coypu_core/core/cli_args.gd` of the source checkout, which Builder keeps stable for this. If it is not there, the
   Launcher does not start Builder and says that Builder needs an update.
 - **The version** comes from Builder's own program in `backend/.venv` of the checkout, called with `--version`. That needs no network. It
-  still runs a program, so the Launcher asks only when the user clicks, waits 20 seconds at most, and keeps the answer until it is
+  still runs a program, so the Launcher asks only when the user clicks, waits a minute at most, and keeps the answer until it is
   closed or another checkout is chosen. Without that program the backend is not set up yet, and the Launcher says so.
 - **Recent projects.** `recent-projects.json` (format `coypu-recent-projects`, version 1) is only read, with a limit on its size. A
   file that is missing means no list. Projects opened for reading are not in it. Paths are shown on this computer only and never

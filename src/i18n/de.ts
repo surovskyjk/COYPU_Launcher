@@ -671,6 +671,7 @@ export const de: Dict = {
     folders_overlap: 'Bitte einen anderen Ordner wählen. Im Werkzeugordner und im Download-Cache löscht der Launcher Dateien, daher darf dieser Ordner nicht dort liegen: {d}',
     no_checkout: 'Bitte zuerst in den Einstellungen den Quellcode-Ordner wählen.',
     builder_too_old: 'Dieser Builder kann ein Projekt noch nicht schreibgeschützt öffnen und würde es zum Bearbeiten öffnen, daher wurde er nicht gestartet. Aktualisieren Sie zuerst seinen Quellcode.',
+    builder_slow: 'COYPU Builder hat seine Version nicht innerhalb einer Minute genannt. Versuchen Sie es erneut; beim ersten Mal nach der Einrichtung dauert es am längsten.',
     builder_no_answer: 'COYPU Builder hat seine Version nicht genannt. Richten Sie sein Backend nach seinem Handbuch neu ein.',
     not_a_project: 'Dieser Ordner ist kein COYPU-Projekt ({d}).',
     project_newer: 'Das Projekt wurde mit einem neueren Launcher geändert. Bitte zuerst den Launcher aktualisieren.',

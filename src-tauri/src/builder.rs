@@ -14,8 +14,9 @@ const READ_ONLY: &str = "--read-only";
 /// A Builder has the switch exactly when this file holds its text in quotes. Builder keeps both as they are for this.
 const SWITCHES: &str = "client/addons/coypu_core/core/cli_args.gd";
 const BACKEND: &str = if cfg!(windows) { "backend/.venv/Scripts/coypu-builder-backend.exe" } else { "backend/.venv/bin/coypu-builder-backend" };
-/// Python has to start, and Builder waits up to 3 seconds for git, twice.
-const ANSWER_TIME: Duration = Duration::from_secs(20);
+/// Builder loads its whole server before it answers. On a busy computer that took 26 seconds without Python's compiled
+/// files, as in the first run after a set-up.
+const ANSWER_TIME: Duration = Duration::from_secs(60);
 const MAX_FILE: u64 = 1024 * 1024;
 /// Builder lists 8 at most.
 const MAX_RECENT: usize = 20;
@@ -57,7 +58,10 @@ pub fn version(checkout: &Path) -> AppResult<Version> {
     }
     let mut cmd = Command::new(&program);
     cmd.arg("--version");
-    let text = answer(cmd, ANSWER_TIME).map_err(|e| AppError::new("builder_no_answer", e.to_string()))?;
+    let text = answer(cmd, ANSWER_TIME).map_err(|e| {
+        let slow = e.kind() == std::io::ErrorKind::TimedOut;
+        AppError::new(if slow { "builder_slow" } else { "builder_no_answer" }, e.to_string())
+    })?;
     parse_version(&text).ok_or_else(|| AppError::new("builder_no_answer", text.chars().take(100).collect::<String>()))
 }
 

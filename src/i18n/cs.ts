@@ -671,6 +671,7 @@ export const cs: Dict = {
     folders_overlap: 'Zvolte jinou složku. Ve složce nástrojů a v mezipaměti stahování launcher maže soubory, proto v nich nesmí ležet tato složka: {d}',
     no_checkout: 'Nejprve v Nastavení zvolte složku se zdrojovým kódem.',
     builder_too_old: 'Tento Builder ještě neumí otevřít projekt jen pro čtení a otevřel by ho k úpravám, proto se nespustil. Nejprve aktualizujte jeho zdrojový kód.',
+    builder_slow: 'COYPU Builder do minuty nesdělil svou verzi. Zkuste to znovu; poprvé po přípravě to trvá nejdéle.',
     builder_no_answer: 'COYPU Builder nesdělil svou verzi. Připravte jeho backend znovu podle jeho příručky.',
     not_a_project: 'Tato složka není projekt COYPU ({d}).',
     project_newer: 'Projekt byl změněn v novějším launcheru. Nejprve launcher aktualizujte.',

@@ -53,6 +53,9 @@ repozitářem COYPU Builder.
 **Tento Builder ještě neumí otevřít projekt jen pro čtení…** — starší Builder by projekt otevřel k úpravám, proto ho
 launcher nespustí. Aktualizujte zdrojový kód podle příručky Builderu (`git pull` a kroky po něm).
 
+**COYPU Builder do minuty nesdělil svou verzi.** — Builder před odpovědí načte celý svůj backend a poprvé po přípravě to trvá
+nejdéle. Zkuste to znovu.
+
 **COYPU Builder nesdělil svou verzi.** — jeho backend neběží. Zopakujte krok příručky Builderu, který ho připraví.
 
 **Z bezpečnostních důvodů launcher tento typ souboru neotevírá.** — launcher otevírá ve výchozím programu jen

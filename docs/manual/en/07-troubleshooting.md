@@ -53,6 +53,9 @@ COYPU Builder checkout.
 **This Builder cannot open a project read-only yet…** — an older Builder would open the project for editing, so the
 launcher does not start it. Update the source checkout as Builder's manual describes (`git pull` and the steps after it).
 
+**COYPU Builder did not tell its version within a minute.** — Builder loads its whole backend before it answers, and the
+first time after a set-up takes longest. Try again.
+
 **COYPU Builder did not tell its version.** — its backend does not run. Repeat the step of Builder's manual that sets it up.
 
 **For your safety, the launcher does not open this type of file.** — the launcher opens only documents and

@@ -670,6 +670,7 @@ export const en = {
     folders_overlap: 'Choose another folder. The launcher deletes files in the tools folder and in the download cache, so this folder must not lie there: {d}',
     no_checkout: 'Choose the source checkout in Settings first.',
     builder_too_old: 'This Builder cannot open a project read-only yet and would open it for editing, so it was not started. Update its source checkout first.',
+    builder_slow: 'COYPU Builder did not tell its version within a minute. Try again; the first time after a set-up takes longest.',
     builder_no_answer: 'COYPU Builder did not tell its version. Set its backend up again as its manual describes.',
     not_a_project: 'This folder is not a COYPU project ({d}).',
     project_newer: 'The project was changed with a newer launcher. Update the launcher first.',
