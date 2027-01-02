@@ -46,11 +46,15 @@ export const en = {
     english: 'English',
     czech: 'Czech',
   },
+  unfinished: {
+    label: 'In development',
+    note: 'COYPU Launcher is still in development. Functions, files and results may change. A qualified person must check the results before they are used.',
+  },
   status: {
     installed: 'Ready',
     update: 'Update {v}',
     notInstalled: 'Not installed',
-    development: 'In development',
+    development: 'No release yet',
     planned: 'Not released yet',
     notPublic: 'Not public yet',
     noRelease: 'No release yet',
@@ -75,7 +79,7 @@ export const en = {
     },
     builder: {
       role: '3D model, drawings and IFC',
-      summary: '3D track model with terrain and aerial images, playback of the runs from COYPU Speed and exchange of models in the open format IFC 4.3. Early development, started from the source code.',
+      summary: '3D track model with terrain and aerial images, playback of the runs from COYPU Speed and exchange of models in the open format IFC 4.3. Started from the source code.',
     },
     designer: {
       role: 'Railway substructure and superstructure',

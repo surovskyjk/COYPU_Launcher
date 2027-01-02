@@ -55,7 +55,8 @@ installation goes with the tools. If the tools stay, the Launcher also remembers
 
 ![The About screen with the privacy notice](../img/en/18-about.png)
 
-The **About** screen holds the full privacy notice. In short:
+The **About** screen says at the top that the Launcher is still in development, and holds the full privacy
+notice. In short:
 
 - The authors of the Launcher receive no personal data. It has no accounts, analytics, tracking or advertising.
 - If you use [Projects](08-projects.md), the names you type are written into the project folder, where everyone who

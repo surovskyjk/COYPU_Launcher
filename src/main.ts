@@ -89,7 +89,7 @@ function renderShell() {
     nav,
     failures,
     main,
-    h('footer', { class: 'statusbar' }, status, h('span', { class: 'version' }, fmt(d.about.version, { v: store.info.version })), spoken),
+    h('footer', { class: 'statusbar' }, status, h('span', { class: 'version' }, fmt(d.about.version, { v: store.info.version }), h('span', { class: 'pill', title: d.unfinished.note }, d.unfinished.label)), spoken),
   );
   renderStatus();
   renderRoute();

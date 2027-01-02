@@ -58,6 +58,16 @@ important than the others. An update is a link under the version, so a tool with
 COYPU Builder runs from source code, so its version is not known until somebody asks: **Show version** is among its less frequent
 commands. The answer stands where the other tools have their version, here and on the home screen, and the details add the commit.
 
+## In development
+
+Everything here is unfinished, and the Launcher says so without a window at the start:
+
+- **About** has the whole note at the top, the README too. The words are `unfinished` in `src/i18n/`; a test compares the
+  README with them.
+- A short label stands beside the version of the Launcher, in the status bar and in **About**.
+- Every tool has the label beside its name on the **Tools** screen and under its version on the home screen. It says nothing
+  about an installation: whether there is a release is the state of the tool.
+
 ## Commands that are not available
 
 They keep their place and the focus, and their tooltip says why: `unless(why, act)` in [`src/dom.ts`](../../src/dom.ts)

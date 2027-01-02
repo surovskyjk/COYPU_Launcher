@@ -7,7 +7,8 @@ The menu on the left leads to every screen: **Home**, **Tools**, **Projects**, *
 1000 pixels only the drawings stay; point at one and it says its name.
 
 The status bar at the bottom shows when the Launcher last checked for updates, your workspace (click it to open the
-folder), which tools are running, and on the right the version of the Launcher.
+folder), which tools are running, and on the right the version of the Launcher with the
+label **In development**; rest the pointer on it to read what that means.
 
 ## The home screen
 
@@ -59,7 +60,8 @@ begun stands below. Without a project, the panel offers **New project…**, **Op
 The bar below the map holds the tools in the order in which they hand data to each other, **From the map to the model**:
 COYPU Feeder, COYPU Speed, COYPU Karto and COYPU Builder. **Checks beside the model** are COYPU Cadastre and COYPU
 Designer. **Start** starts a tool, and the name of a tool, **Install** and
-**Update to &lt;version&gt;** lead to it on the **Tools** screen.
+**Update to &lt;version&gt;** lead to it on the **Tools** screen. Every tool is marked **In development**: its functions,
+files and results may still change.
 
 If automatic update checks are off and the Launcher has no release information yet, the home screen shows
 **Automatic update checks are off.** with a **Check for updates** button.
@@ -73,9 +75,9 @@ The **Tools** screen lists every tool, in the order of the work: **From the map 
 **Check for updates** at the top right asks GitHub for the newest release of every tool (and of the
 Launcher); the status bar shows when that happened.
 
-Every tool is one row: its name and what it does, its state, and the button for what you can do now. The state of an
-installed tool is its version, and when a newer release exists, **Update to &lt;version&gt;** stands under it, so the tool
-can still be started without the update. These states exist:
+Every tool is one row: its name with the label **In development**, what it does, its state, and the button for
+what you can do now. The state of an installed tool is its version, and when a newer release exists,
+**Update to &lt;version&gt;** stands under it, so the tool can still be started without the update. These states exist:
 
 | State | Meaning |
 |---|---|
@@ -87,8 +89,7 @@ can still be started without the update. These states exist:
 | **Cannot check now** | Too many requests to GitHub from your network this hour; try later. |
 | **Check failed** | GitHub could not be reached; click **Check** to try again, or see [Troubleshooting](07-troubleshooting.md). |
 | **Not public yet** | The program is private for now; the Launcher cannot download it. |
-| **No release yet** | The tool has no published release. |
-| **In development** | No installable release; developers run it from source (COYPU Builder). |
+| **No release yet** | The tool has no published release. Developers run COYPU Builder from source. |
 | **From source code** | COYPU Builder is started from a source checkout you chose. |
 | **Not released yet** | Announced, not available (COYPU Designer). |
 

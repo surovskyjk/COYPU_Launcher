@@ -80,6 +80,7 @@ a { color: var(--accent); }
 .statusbar b { color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 .statusbar .place { display: flex; align-items: center; gap: 4px; min-width: 60px; }
 .statusbar .place .link { display: block; overflow: hidden; text-overflow: ellipsis; padding: 0; line-height: 24px; text-decoration: underline; }
+.statusbar .version { display: flex; align-items: center; gap: 8px; flex: none; }
 .statusbar .on { color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
 
 /* a narrow window has room for the drawings of the menu only; the names stay for the pointer and for readers */
@@ -394,6 +395,7 @@ dialog .message.failed { margin-bottom: 12px; }
 .tool:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .tool-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) 260px 150px 32px; align-items: center; gap: 8px 16px; min-height: 64px; padding: 8px var(--gap); }
 .tool-name { display: flex; flex-direction: column; min-width: 0; }
+.tool-name .title { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
 .tool-name .role { color: var(--ink-soft); }
 .tool-state { display: flex; flex-direction: column; align-items: flex-start; }
 .tool-state .on { font-weight: 600; }
@@ -643,6 +645,7 @@ dialog.form { max-height: calc(100vh - 40px); overflow-y: auto; }
 .look { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 10px 24px; }
 .settings .look .radio { padding: 0; }
 .look > span { color: var(--ink-soft); }
+.about > .message { margin: 14px var(--gap) 0; }
 .about .who { display: flex; align-items: flex-start; gap: 40px; padding: 20px var(--gap); border-bottom: 1px solid var(--line); }
 .who .logo { flex: 0 0 220px; justify-content: center; }
 .who h2 { font-size: var(--size-display); font-weight: 400; line-height: 1.2; }

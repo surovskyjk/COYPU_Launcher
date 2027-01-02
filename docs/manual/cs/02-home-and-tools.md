@@ -7,7 +7,7 @@ a **Data a složky**, na jejím dolním konci jsou **Nastavení**, **O aplikaci*
 zůstanou jen kresby; najeďte na kresbu a ukáže svůj název.
 
 Stavový řádek dole ukazuje, kdy Launcher naposledy ověřil aktualizace, pracovní složku (kliknutím ji otevřete), které
-nástroje běží, a vpravo verzi Launcheru.
+nástroje běží, a vpravo verzi Launcheru s označením **Ve vývoji**; co to znamená, ukáže nápověda po najetí myší.
 
 ## Úvodní obrazovka
 
@@ -55,6 +55,7 @@ začali. Bez projektu panel nabízí **Nový projekt…**, **Otevřít projekt�
 Lišta pod mapou obsahuje nástroje v pořadí, v jakém si předávají data, **Od mapy k modelu**: COYPU Feeder, COYPU Speed,
 COYPU Karto a COYPU Builder. **Kontroly vedle modelu** jsou COYPU Cadastre a COYPU Designer. **Spustit** nástroj spustí;
 název nástroje, **Nainstalovat** a **Aktualizovat na &lt;verze&gt;** vedou k němu na obrazovku **Nástroje**.
+Každý nástroj je označen **Ve vývoji**: jeho funkce, soubory i výsledky se ještě mohou změnit.
 
 Je-li automatická kontrola aktualizací vypnutá a Launcher ještě nemá informace o vydáních, ukáže úvodní
 obrazovka **Automatická kontrola aktualizací je vypnutá.** s tlačítkem **Zkontrolovat aktualizace**.
@@ -67,9 +68,9 @@ Obrazovka **Nástroje** vypisuje všechny nástroje, v pořadí práce: **Od map
 **Kontroly vedle modelu**. **Zkontrolovat aktualizace** vpravo nahoře se zeptá GitHubu na nejnovější vydání všech nástrojů
 (i Launcheru); stavový řádek ukazuje kdy.
 
-Každý nástroj má jeden řádek: název a k čemu slouží, stav a tlačítko pro to, co lze právě udělat. Stavem
-nainstalovaného nástroje je jeho verze. Existuje-li novější vydání, je pod ní **Aktualizovat na &lt;verze&gt;**; nástroj
-lze spustit i bez aktualizace. Stavy jsou tyto:
+Každý nástroj má jeden řádek: název s označením **Ve vývoji**, k čemu slouží, stav a tlačítko pro to, co lze
+právě udělat. Stavem nainstalovaného nástroje je jeho verze. Existuje-li novější vydání, je pod ní
+**Aktualizovat na &lt;verze&gt;**; nástroj lze spustit i bez aktualizace. Stavy jsou tyto:
 
 | Stav | Význam |
 |---|---|
@@ -81,8 +82,7 @@ lze spustit i bez aktualizace. Stavy jsou tyto:
 | **Teď nelze ověřit** | Příliš mnoho dotazů na GitHub z vaší sítě za poslední hodinu; zkuste to později. |
 | **Kontrola selhala** | GitHub nebyl dostupný; klikněte na **Zkontrolovat** a zkuste to znovu, nebo viz [Řešení potíží](07-troubleshooting.md). |
 | **Zatím neveřejné** | Program je zatím soukromý; Launcher ho nemůže stáhnout. |
-| **Zatím bez vydání** | Nástroj nemá zveřejněné vydání. |
-| **Ve vývoji** | Bez instalovatelného vydání; vývojáři ho spouštějí ze zdrojového kódu (COYPU Builder). |
+| **Zatím bez vydání** | Nástroj nemá zveřejněné vydání. COYPU Builder spouštějí vývojáři ze zdrojového kódu. |
 | **Ze zdrojového kódu** | COYPU Builder se spouští ze zvolené složky se zdrojovým kódem. |
 | **Zatím nevydán** | Ohlášeno, zatím není k dispozici (COYPU Designer). |
 

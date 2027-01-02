@@ -47,11 +47,15 @@ export const de: Dict = {
     english: 'Englisch',
     czech: 'Tschechisch',
   },
+  unfinished: {
+    label: 'In Entwicklung',
+    note: 'COYPU Launcher ist noch in Entwicklung. Funktionen, Dateien und Ergebnisse können sich ändern. Eine qualifizierte Person muss die Ergebnisse prüfen, bevor sie verwendet werden.',
+  },
   status: {
     installed: 'Bereit',
     update: 'Update {v}',
     notInstalled: 'Nicht installiert',
-    development: 'In Entwicklung',
+    development: 'Noch kein Release',
     planned: 'Noch nicht erschienen',
     notPublic: 'Noch nicht öffentlich',
     noRelease: 'Noch kein Release',
@@ -76,7 +80,7 @@ export const de: Dict = {
     },
     builder: {
       role: '3D-Modell, Pläne und IFC',
-      summary: '3D-Gleismodell mit Gelände und Luftbild, Wiedergabe der Fahrten aus COYPU Speed und Austausch von Modellen im offenen Format IFC 4.3. Frühe Entwicklung, Start aus dem Quellcode.',
+      summary: '3D-Gleismodell mit Gelände und Luftbild, Wiedergabe der Fahrten aus COYPU Speed und Austausch von Modellen im offenen Format IFC 4.3. Start aus dem Quellcode.',
     },
     designer: {
       role: 'Unterbau und Oberbau',
