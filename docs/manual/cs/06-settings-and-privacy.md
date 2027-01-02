@@ -55,7 +55,8 @@ s nástroji. Pokud nástroje zůstanou, Launcher si ponechá i zvolenou složku 
 
 ![Obrazovka O aplikaci s informacemi o ochraně soukromí](../img/cs/18-about.png)
 
-Obrazovka **O aplikaci** obsahuje úplné informace o ochraně soukromí. Stručně:
+Obrazovka **O aplikaci** nahoře uvádí, že Launcher je stále ve vývoji, a obsahuje úplné informace
+o ochraně soukromí. Stručně:
 
 - Autoři Launcheru žádné osobní údaje nedostávají. Launcher nemá účty, analytiku, sledování ani reklamu.
 - Používáte-li [Projekty](08-projects.md), zapisují se jména, která zadáte, do složky projektu, kde si je přečte

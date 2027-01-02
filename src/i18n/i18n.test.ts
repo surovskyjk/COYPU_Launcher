@@ -45,6 +45,13 @@ describe('translations', () => {
   }
 });
 
+describe('the note that the Launcher is unfinished', () => {
+  it('stands at the top of the README with the words of the app', () => {
+    const top = readFileSync('README.md', 'utf8').split('\n![')[0];
+    for (const { unfinished: u } of [en, cs, de]) expect(top).toContain(`> **${u.label}.** ${u.note}\n`);
+  });
+});
+
 describe('plural', () => {
   it('picks one, few and other in Czech and one and other in English', async () => {
     const { czechOf, plural, setLang } = await import('./index');

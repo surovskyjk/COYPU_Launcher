@@ -22,12 +22,14 @@ The interface is in **Czech, English and German**.
 
 ## The COYPU tools
 
+All tools are in development, and so is the Launcher: functions, files and results may change.
+
 | Tool | What it does | Status in the Launcher |
 |---|---|---|
 | **COYPU Feeder** | Takes a railway line from OpenStreetMap and fits a continuous alignment; exports LandXML 1.2. | install, update, start |
 | **COYPU Speed** | Cant, permitted speeds and running-time simulation; saves `.coypu` projects. | install, update, start |
 | **COYPU Karto** | Draws running-time maps of the Czech network from `.coypu` projects. | install, update, start |
-| **COYPU Builder** | 3D model and open BIM (IFC 4.3). Early development. | start from a source checkout |
+| **COYPU Builder** | 3D model and open BIM (IFC 4.3). | start from a source checkout |
 | **COYPU Designer** | Railway substructure and superstructure. | announced, no program to download yet |
 | **COYPU Cadastre** | Check beside the model: land parcels of the Czech cadastre affected by a construction. | install, update, start |
 

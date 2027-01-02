@@ -255,7 +255,7 @@ export function homeView(): View {
     const files = (list: string[]) => list.map(typeLabel).join(', ');
     const tip = [role, tl.consumes.length ? fmt(d.toolReads, { list: files(tl.consumes) }) : '', tl.produces.length ? fmt(d.toolMakes, { list: files(tl.produces) }) : ''].filter(Boolean).join('\n');
     return h('li', { 'data-tool': tl.id },
-      h('div', { class: 'who' }, badge(tl.id, 32), h('div', null, h('a', { href: `#/tools/${tl.id}`, title: tip }, tl.name), h('small', { class: s.running ? 'on' : null }, versionOf(tl)))),
+      h('div', { class: 'who' }, badge(tl.id, 32), h('div', null, h('a', { href: `#/tools/${tl.id}`, title: tip }, tl.name), h('small', { class: s.running ? 'on' : null }, versionOf(tl)), h('small', null, t().unfinished.label))),
       h('p', { class: 'role' }, role),
       h('div', { class: 'act' }, toolButton(tl), s.key === 'update' ? h('a', { href: `#/tools/${tl.id}` }, fmt(t().tools.update, { v: s.latest?.version ?? '' })) : null));
   };

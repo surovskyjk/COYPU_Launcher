@@ -2,6 +2,13 @@
 
 *[Česká verze níže](#cesky)*
 
+> [!IMPORTANT]
+> **In development.** COYPU Launcher is still in development. Functions, files and results may change. A qualified person must check the results before they are used.
+>
+> **Ve vývoji.** COYPU Launcher je stále ve vývoji. Funkce, soubory i výsledky se mohou změnit. Výsledky musí před použitím zkontrolovat kvalifikovaná osoba.
+>
+> **In Entwicklung.** COYPU Launcher ist noch in Entwicklung. Funktionen, Dateien und Ergebnisse können sich ändern. Eine qualifizierte Person muss die Ergebnisse prüfen, bevor sie verwendet werden.
+
 One desktop app for the whole COYPU railway toolchain: it **installs and updates** the tools, **starts** them,
 **passes files between them** with built-in previews, keeps the files of a **project** with states, revisions and
 a history, walks you through the chain from OpenStreetMap to
@@ -10,14 +17,14 @@ in the **Academy**. Czech, English and German.
 
 ![COYPU Launcher home screen](docs/manual/img/en/01-home.png)
 
-| Tool | What it does | In the Launcher |
-|---|---|---|
-| **COYPU Feeder** | OpenStreetMap railway line → C1-continuous alignment, exported as LandXML 1.2 | install, update, start |
-| **COYPU Speed** | Cant, permitted speeds and running-time simulation; `.coypu` projects | install, update, start |
-| **COYPU Karto** | Running-time maps of the Czech network (PDF, PNG, HTML) | install, update, start; “Add to COYPU Karto” |
-| **COYPU Builder** | 3D model and open BIM (IFC 4.3) — early development | start from a source checkout; “Open in COYPU Builder” |
-| **COYPU Designer** | Railway substructure and superstructure | announced, no program to download yet |
-| **COYPU Cadastre** | Check beside the model: affected land parcels from the Czech cadastre | install, update, start |
+| Tool | What it does | State | In the Launcher |
+|---|---|---|---|
+| **COYPU Feeder** | OpenStreetMap railway line → C1-continuous alignment, exported as LandXML 1.2 | In development | install, update, start |
+| **COYPU Speed** | Cant, permitted speeds and running-time simulation; `.coypu` projects | In development | install, update, start |
+| **COYPU Karto** | Running-time maps of the Czech network (PDF, PNG, HTML) | In development | install, update, start; “Add to COYPU Karto” |
+| **COYPU Builder** | 3D model and open BIM (IFC 4.3) | In development | start from a source checkout; “Open in COYPU Builder” |
+| **COYPU Designer** | Railway substructure and superstructure | In development | announced, no program to download yet |
+| **COYPU Cadastre** | Check beside the model: affected land parcels from the Czech cadastre | In development | install, update, start |
 
 **Projects** supports work by ISO 19650 on your own computer or a shared folder, without a server or an account: files
 are work in progress, shared, published or archived, each with a revision, a check, an approval and a SHA-256, and the
@@ -98,14 +105,14 @@ na kterém nástroje stojí. Česky, anglicky a německy.
 
 ![Úvodní obrazovka COYPU Launcheru](docs/manual/img/cs/01-home.png)
 
-| Nástroj | Co dělá | V Launcheru |
-|---|---|---|
-| **COYPU Feeder** | železniční trať z OpenStreetMap → spojitá osa (C1), export do LandXML 1.2 | instalace, aktualizace, spuštění |
-| **COYPU Speed** | převýšení, dovolené rychlosti a simulace jízdních dob; projekty `.coypu` | instalace, aktualizace, spuštění |
-| **COYPU Karto** | mapy cestovních dob po české síti (PDF, PNG, HTML) | instalace, aktualizace, spuštění; „Přidat do COYPU Karto“ |
-| **COYPU Builder** | 3D model a otevřený BIM (IFC 4.3) — v rané fázi vývoje | spuštění ze zdrojového kódu; „Otevřít v COYPU Builder“ |
-| **COYPU Designer** | železniční spodek a svršek | ohlášen, program ke stažení zatím není |
-| **COYPU Cadastre** | kontrola vedle modelu: dotčené pozemky z katastru nemovitostí | instalace, aktualizace, spuštění |
+| Nástroj | Co dělá | Stav | V Launcheru |
+|---|---|---|---|
+| **COYPU Feeder** | železniční trať z OpenStreetMap → spojitá osa (C1), export do LandXML 1.2 | Ve vývoji | instalace, aktualizace, spuštění |
+| **COYPU Speed** | převýšení, dovolené rychlosti a simulace jízdních dob; projekty `.coypu` | Ve vývoji | instalace, aktualizace, spuštění |
+| **COYPU Karto** | mapy cestovních dob po české síti (PDF, PNG, HTML) | Ve vývoji | instalace, aktualizace, spuštění; „Přidat do COYPU Karto“ |
+| **COYPU Builder** | 3D model a otevřený BIM (IFC 4.3) | Ve vývoji | spuštění ze zdrojového kódu; „Otevřít v COYPU Builder“ |
+| **COYPU Designer** | železniční spodek a svršek | Ve vývoji | ohlášen, program ke stažení zatím není |
+| **COYPU Cadastre** | kontrola vedle modelu: dotčené pozemky z katastru nemovitostí | Ve vývoji | instalace, aktualizace, spuštění |
 
 **Projekty** podporují práci podle ISO 19650 ve vašem počítači nebo ve sdílené složce, bez serveru a bez účtu: soubory
 jsou rozpracované, sdílené, publikované nebo archivované, každý s revizí, kontrolou, schválením a SHA-256, a Launcher

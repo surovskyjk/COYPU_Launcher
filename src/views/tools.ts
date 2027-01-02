@@ -123,7 +123,7 @@ export function toolsView(params: string[] = []): View {
     return h('li', { id: `tool-${tool.id}`, tabindex: '-1', class: `tool${open ? ' open' : ''}` },
       h('div', { class: 'tool-row' },
         badge(tool.id, 32),
-        h('div', { class: 'tool-name' }, h('h3', null, tool.name), h('span', { class: 'role' }, p.role)),
+        h('div', { class: 'tool-name' }, h('div', { class: 'title' }, h('h3', null, tool.name), h('span', { class: 'pill' }, d.unfinished.label)), h('span', { class: 'role' }, p.role)),
         h('div', { class: 'tool-state' }, p.progress ?? [h('span', { class: p.s.running ? 'on' : p.s.key === 'failed' ? 'bad' : null }, p.s.key === 'failed' ? icon('error', 16) : null, p.state), p.update, p.unverified]),
         h('div', { class: 'tool-actions' }, p.next()),
         toggle),

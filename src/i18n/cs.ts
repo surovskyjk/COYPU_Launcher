@@ -47,11 +47,15 @@ export const cs: Dict = {
     english: 'anglicky',
     czech: 'česky',
   },
+  unfinished: {
+    label: 'Ve vývoji',
+    note: 'COYPU Launcher je stále ve vývoji. Funkce, soubory i výsledky se mohou změnit. Výsledky musí před použitím zkontrolovat kvalifikovaná osoba.',
+  },
   status: {
     installed: 'Připraven',
     update: 'Aktualizace {v}',
     notInstalled: 'Nenainstalováno',
-    development: 'Ve vývoji',
+    development: 'Zatím bez vydání',
     planned: 'Zatím nevydán',
     notPublic: 'Zatím neveřejné',
     noRelease: 'Zatím bez vydání',
@@ -76,7 +80,7 @@ export const cs: Dict = {
     },
     builder: {
       role: '3D model, výkresy a IFC',
-      summary: '3D model koleje s terénem a ortofotem, přehrávání jízd z COYPU Speed a výměna modelů v otevřeném formátu IFC 4.3. Raná fáze vývoje, spouští se ze zdrojového kódu.',
+      summary: '3D model koleje s terénem a ortofotem, přehrávání jízd z COYPU Speed a výměna modelů v otevřeném formátu IFC 4.3. Spouští se ze zdrojového kódu.',
     },
     designer: {
       role: 'Železniční spodek a svršek',

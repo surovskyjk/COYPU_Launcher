@@ -22,12 +22,14 @@ Rozhraní je **česky, anglicky a německy**.
 
 ## Nástroje COYPU
 
+Všechny nástroje i Launcher jsou ve vývoji: funkce, soubory i výsledky se mohou změnit.
+
 | Nástroj | Co dělá | Stav v Launcheru |
 |---|---|---|
 | **COYPU Feeder** | Z trati v OpenStreetMap proloží spojitou osu; exportuje LandXML 1.2. | instalace, aktualizace, spuštění |
 | **COYPU Speed** | Převýšení, dovolené rychlosti a simulace jízdních dob; ukládá projekty `.coypu`. | instalace, aktualizace, spuštění |
 | **COYPU Karto** | Z projektů `.coypu` kreslí mapy jízdních dob po české síti. | instalace, aktualizace, spuštění |
-| **COYPU Builder** | 3D model a otevřený BIM (IFC 4.3). V rané fázi vývoje. | spuštění ze zdrojového kódu |
+| **COYPU Builder** | 3D model a otevřený BIM (IFC 4.3). | spuštění ze zdrojového kódu |
 | **COYPU Designer** | Železniční spodek a svršek. | ohlášen, program ke stažení zatím není |
 | **COYPU Cadastre** | Kontrola vedle modelu: pozemky katastru nemovitostí dotčené stavbou. | instalace, aktualizace, spuštění |
 
